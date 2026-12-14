@@ -566,10 +566,84 @@ function rosterName(team,name){
     const sc=ws.filter(w=>pw.some(v=>eq(w,v))).length;if(sc>bs){bs=sc;best=p;}});
   return best;
 }
+// ---------- Wikidata ile hızlı kontrol (yalnızca kendi sitemizde; claude.ai sürümünde kapalı)
+const HAS_WD=true;
+const WDC={};
+function wdGet(q){const k=normN(q);if(!k)return Promise.resolve(null);if(!WDC[k]){WDC[k]=(async()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);
+  try{const r=await fetch('/api/wd?q='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)return null;const j=await r.json();return Array.isArray(j.players)?j.players:null;}catch(e){return null;}finally{clearTimeout(tm);}})();
+  WDC[k].then(v=>{if(!v)delete WDC[k];});}return WDC[k];}
+const YEAR_NOW=new Date().getFullYear();
+const BAD_TEAM=/under|\bu-?\d\d|youth|women|kadin|reserve|\bb\b|\bii\b|a2|olympic|basket|volley/;
+const clubN=c=>normN(c);
+// bir kulüpte belirli yıldan sonra oynamış mı (bitiş yılı yoksa hâlâ orada sayılır)
+function wdPlayed(P,club,y){const cn=normN(club);return P.clubs.some(c=>{const n=clubN(c.c);if(!n.includes(cn)||BAD_TEAM.test(n)||/national/.test(n))return false;const e=c.e!=null?c.e:(c.s!=null?YEAR_NOW:null);return e!=null&&e>=y;});}
+function wdActive(P,y){return P.clubs.some(c=>{const e=c.e!=null?c.e:(c.s!=null?YEAR_NOW:null);return e!=null&&e>=y;});}
+function wdTurk(P){return P.nat.some(n=>/^turkey$|turkiye/.test(normN(n)));}
+function wdNatTeam(P,cn,y){return P.clubs.some(c=>{const n=clubN(c.c);if(!n.includes(cn)||!/national/.test(n)||BAD_TEAM.test(n))return false;const e=c.e!=null?c.e:YEAR_NOW;return e>=y;});}
+const BIGN=['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'];
+function wdBigCount(P,y){return BIGN.filter(b=>wdPlayed(P,b,y)).length;}
+function wdLetter(P,typed,L){const l=normN(L);const ws=[P.name,typed,...P.aliases.slice(0,4)].map(x=>normN(bareNm(x)).split(/\s+/).filter(Boolean));
+  return ws.some(w=>w.length&&(w[0].startsWith(l)||w[w.length-1].startsWith(l)));}
+// kısıtı oyuncunun verisiyle değerlendir: true = uyuyor, false = uymuyor, null = karar verilemiyor (yapay zekaya sor)
+function wdRule(P,typed){
+  const k=S.kisit;let m;
+  if(!P.clubs.length)return null;
+  if((m=k.match(/^(\d{4}) sonrası aktif oynamış, adı ya da soyadı (\S) harfiyle başlayan/)))return wdActive(P,+m[1])&&wdLetter(P,typed,m[2])?true:(wdLetter(P,typed,m[2])?null:false);
+  if((m=k.match(/^(\d{4}) sonrası aktif oynamış/))&&!k.includes(','))return wdActive(P,+m[1])||null;
+  const big4=/4 büyük/.test(k);
+  if(big4&&/en az ikisinde/.test(k))return wdBigCount(P,2000)>=2;
+  if(/Galatasaray, Fenerbahçe ve Beşiktaş'tan en az ikisinde/.test(k))return BIGN.slice(0,3).filter(b=>wdPlayed(P,b,2000)).length>=2;
+  if(/Türkiye A Milli Takımı'nda oynamış ama 4 büyüklerin/.test(k))return wdBigCount(P,2000)>0?false:(wdNatTeam(P,'turkey',2000)||null);
+  if(/Süper Lig'de oynamış ama 4 büyüklerin/.test(k))return wdBigCount(P,2000)>0?false:null;
+  if(/^2000 sonrası Türkiye A Milli Takımı'nda forma giymiş/.test(k))return wdNatTeam(P,'turkey',2000)||null;
+  if((m=k.match(/^2000 sonrası hem (\S+) hem (\S+?)'/)))return wdPlayed(P,m[1],2000)&&wdPlayed(P,m[2].replace(/'.*/,''),2000);
+  const club=BIG.find(x=>k.includes(x.loc));
+  if(club&&(m=k.match(/^(\d{4}) sonrası/))){const y=+m[1],pl=wdPlayed(P,club.n,y);
+    if(!pl)return false;
+    if(new RegExp(club.loc+' oynamış futbolcular$').test(k))return true;
+    if(/oynamış yabancı futbolcular$/.test(k))return P.nat.length?!wdTurk(P):null;
+    if(/oynamış Türk futbolcular$/.test(k))return P.nat.length?wdTurk(P):null;
+    if(/dışında 4 büyüklerden hiçbirinde/.test(k))return BIGN.filter(b=>b!==club.n).every(b=>!wdPlayed(P,b,2000));
+    return null;}
+  const club2=BIG.find(x=>k.includes(x.n+' formasıyla'));if(club2)return wdPlayed(P,club2.n,2000)?null:false;
+  return null;
+}
+// mevki: Wikidata'daki mevkiler bu kodla uyumluysa true, bilinmiyorsa/uyumsuzsa null (yapay zeka karar versin)
+const WDPOS=[[/goalkeeper/,['KL']],[/centre back|center back|central defender|sweeper/,['STP']],[/left back/,['SLB']],[/right back/,['SĞB']],[/full back|wing back/,['SLB','SĞB']],[/^defender/,['STP','SLB','SĞB']],
+  [/defensive midfield/,['MO','STP']],[/attacking midfield/,['MO','SLO','SĞO','SLK','SĞK']],[/left midfield/,['SLO','SLK']],[/right midfield/,['SĞO','SĞK']],[/wing half/,[]],[/midfielder|playmaker|half back/,['MO','SLO','SĞO']],
+  [/left wing/,['SLK','SLO','SĞK']],[/right wing/,['SĞK','SĞO','SLK']],[/winger|wide/,['SLK','SĞK','SLO','SĞO']],[/forward|striker|centre forward|second striker/,['FV','SLK','SĞK']]];
+function wdPos(P,code){if(!P.pos.length)return code==='KL'?null:true;const ok=new Set();P.pos.forEach(p=>{const n=normN(p).replace(/-/g,' ');for(const [re,cs] of WDPOS)if(re.test(n)){cs.forEach(c=>ok.add(c));break;}});
+  if(!ok.size)return code==='KL'?null:true;/* mevki bilgisi yok ya da belirsiz: kısıta uyuyorsa kabul */if(code==='KL'||ok.has('KL'))return ok.has(code)?true:false;return ok.has(code)?true:null;}
+function wdShort(P){return {ad:P.name,dogum:P.born,mevki:P.pos.slice(0,3),uyruk:P.nat.slice(0,2),kulupler:P.clubs.filter(c=>!BAD_TEAM.test(normN(c.c))).slice(-14).map(c=>c.c+' '+(c.s||'?')+'-'+(c.e||''))};}
+// bir kaydı Wikidata ile karara bağla; olmazsa null döner ve yapay zekaya bilgi notu bırakır
+async function wdDecide(it){
+  const P0=await wdGet(bareNm(it.typed));if(!P0||!P0.length)return {res:null,facts:null};
+  const hint=(String(it.typed).match(/[\(\[](.*?)[\)\]]/)||[])[1];
+  let C=P0.filter(P=>sameName(it.typed,P.name)||P.aliases.some(a=>sameName(it.typed,a)));
+  if(hint){const h=normN(hint);const H=C.filter(P=>[...P.clubs.map(c=>c.c),...P.nat,String(P.born)].some(x=>normN(x).includes(h)));if(H.length)C=H;else return {res:null,facts:C.slice(0,3).map(wdShort)};}
+  const facts=(C.length?C:P0).slice(0,3).map(wdShort);
+  if(!C.length)return {res:null,facts};
+  for(const P of C){const r=wdRule(P,it.typed),p=r?wdPos(P,it.code):null;
+    if(r===true&&p===true){const nm=sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,msg:'Uygun',src:'wd'},facts};}}
+  // reddi burada vermek için: isme uyan ve kariyer verisi olan tüm adaylar kısıta uymamalı
+  const D=C.filter(x=>x.clubs.length>=3),multi=bareNm(it.typed).split(/\s+/).length>1;
+  if(D.length&&D.every(x=>wdRule(x,it.typed)===false)&&(multi||(P0[0]===D[0]&&D[0].clubs.length>=6)))
+    return {res:{slot:it.slot,status:'constraint',name:D[0].name,msg:'Kariyer kaydına göre bu kısıta uymuyor.',src:'wd'},facts};
+  return {res:null,facts};
+}
 // İsim kontrolü (yapay zeka). Sonuçlar kısıt+mevki+isim için saklanır; aynı şey tekrar sorulmaz.
 const PRE={};
 const preKey=it=>S.kisit+'|'+it.code+'|'+normN(it.typed);
 async function checkItems(items){
+  let fast=[],facts={};
+  if(HAS_WD){const d=await Promise.all(items.map(it=>wdDecide(it).catch(()=>({res:null,facts:null}))));
+    items.forEach((it,i)=>{if(d[i].res)fast.push(d[i].res);else if(d[i].facts&&d[i].facts.length)facts[it.slot]=d[i].facts;});
+    items=items.filter(it=>!fast.some(r=>r.slot===it.slot));if(!items.length)return fast;}
+  const wdNote=Object.keys(facts).length?`
+Wikidata'dan gelen kariyer bilgileri (kulüp yılları başlangıç-bitiş; doğru kabul et, isim aynı kişiyi gösteriyorsa bu bilgiye göre karar ver; mevki bilgisi eksik ya da hatalı olabilir): ${JSON.stringify(facts).slice(0,6000)}`:'';
+  return (await checkItemsAI(items,wdNote)).concat(fast);
+}
+async function checkItemsAI(items,wdNote){
         const mk=(items,extra)=>`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".${extra||''}
 Her kayıt için karar ver:
 1) Bu isim gerçek bir futbolcuyu gösteriyor mu? Tek kelime (soyad ya da lakap) yazılmışsa o adı taşıyan ve kısıta uyan en bilinen futbolcuyu al. Yazım hatası varsa doğru tam adı bul.
@@ -589,11 +663,11 @@ Her kayıt için bir sonuç döndür:
 - status "position": gerçek ve kısıta uyuyor ama bu mevkiye uymuyor. "alt" alanına oynayabileceği mevki kodlarını yaz.
 "msg": Türkçe, en fazla 12 kelimelik kısa açıklama (ör. "Lukaku forvet, orta sahada oynamadı").
 Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":"...","alt":[]}]}`;
-        const j=await ask(mk(items),'quick');let res=Array.isArray(j.results)?j.results:[];
+        const j=await ask(mk(items,wdNote),'quick');let res=Array.isArray(j.results)?j.results:[];
         // hızlı model "kurala uymuyor" ya da "bulunamadı" dediyse daha bilgili modele (gerekirse internette arayarak) bir kez daha sor
         const doubt=items.filter(it=>{const r=res.find(x=>+x.slot===it.slot);return r&&(r.status==='constraint'||r.status==='unknown');});
         if(doubt.length){try{
-          const j2=await ask(mk(doubt,`
+          const j2=await ask(mk(doubt,wdNote+`
 ÖNEMLİ: Bu isimler hızlı bir ilk kontrolde reddedildi ama ilk kontrol sık hata yapıyor. Oyuncunun kariyerini (oynadığı kulüpler, yıllar, milli takım, mevki) dikkatlice, gerekiyorsa internetten arayarak kontrol et. Kısıta gerçekten uymuyorsa reddet; uyuyorsa "ok" ver.`),'verify');
           const r2=Array.isArray(j2.results)?j2.results:[];
           r2.forEach(x=>{const k=res.findIndex(y=>+y.slot===+x.slot);if(k>=0&&x&&x.status)res[k]=x;});
@@ -674,7 +748,8 @@ async function callAI(prompt,tier){
   if(!r.ok)throw {code:j.error==='rate_limited'?'rate_limited':'server',message:j.error||('Sunucu hatası '+r.status)};
   return j.text||'';
 }
-function parseJSON(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<a)throw new Error('Yapay zekanın cevabı okunamadı.');return JSON.parse(txt.slice(a,b+1));}
+function parseJSON(txt){const la=txt.indexOf('['),lb=txt.lastIndexOf(']');if(la>=0&&lb>la&&(txt.indexOf('{')<0||la<txt.indexOf('{'))){try{const arr=JSON.parse(txt.slice(la,lb+1));if(Array.isArray(arr))return {results:arr};}catch(e){}}
+  const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<a)throw new Error('Yapay zekanın cevabı okunamadı.');return JSON.parse(txt.slice(a,b+1));}
 async function ask(prompt,tier){
   return parseJSON(await callAI(prompt,tier));
 }
