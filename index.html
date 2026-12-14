@@ -576,7 +576,7 @@ async function runQueue(t){
       if(!items.length)continue;
       let res=[];
       try{
-        const prompt=`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".
+        const mk=(items,extra)=>`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".${extra||''}
 Her kayıt için karar ver:
 1) Bu isim gerçek bir futbolcuyu gösteriyor mu? Tek kelime (soyad ya da lakap) yazılmışsa o adı taşıyan ve kısıta uyan en bilinen futbolcuyu al. Yazım hatası varsa doğru tam adı bul.
 Yazılan ismin yanında parantez içinde ipucu olabilir, ör. "Adriano (Beşiktaş)" ya da "Ronaldo (Brezilya)". Bu ipucu takım, ülke ya da yıl olabilir; aynı adı taşıyan futbolcular arasından ipucuna uyanı seç ve "name" alanına parantezsiz tam adını yaz (ör. "Adriano Correia").
@@ -595,7 +595,15 @@ Her kayıt için bir sonuç döndür:
 - status "position": gerçek ve kısıta uyuyor ama bu mevkiye uymuyor. "alt" alanına oynayabileceği mevki kodlarını yaz.
 "msg": Türkçe, en fazla 12 kelimelik kısa açıklama (ör. "Lukaku forvet, orta sahada oynamadı").
 Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":"...","alt":[]}]}`;
-        const j=await ask(prompt,'quick');res=Array.isArray(j.results)?j.results:[];
+        const j=await ask(mk(items),'quick');res=Array.isArray(j.results)?j.results:[];
+        // hızlı model "kurala uymuyor" ya da "bulunamadı" dediyse daha bilgili modele (gerekirse internette arayarak) bir kez daha sor
+        const doubt=items.filter(it=>{const r=res.find(x=>+x.slot===it.slot);return r&&(r.status==='constraint'||r.status==='unknown');});
+        if(doubt.length){try{
+          const j2=await ask(mk(doubt,`
+ÖNEMLİ: Bu isimler hızlı bir ilk kontrolde reddedildi ama ilk kontrol sık hata yapıyor. Oyuncunun kariyerini (oynadığı kulüpler, yıllar, milli takım, mevki) dikkatlice, gerekiyorsa internetten arayarak kontrol et. Kısıta gerçekten uymuyorsa reddet; uyuyorsa "ok" ver.`),'verify');
+          const r2=Array.isArray(j2.results)?j2.results:[];
+          r2.forEach(x=>{const k=res.findIndex(y=>+y.slot===+x.slot);if(k>=0&&x&&x.status)res[k]=x;});
+        }catch(e){}}
       }catch(e){res=[];HL_ERR=(e&&e.message)||String(e);}
       for(const it of items){
         const i=it.slot,c=t.chk[i];

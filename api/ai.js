@@ -39,25 +39,31 @@ async function modelOrder(quick) {
   return ok.length ? ok : out;
 }
 
-async function gemini(model, prompt, ms) {
+async function gemini(model, prompt, ms, search) {
   // daha hızlı cevap için düşünmeyi azalt; model bunu desteklemezse ayarsız tekrar dene
   const t0 = Date.now();
+  if (search) {
+    // internette arama (Google Search) ile doğrulama; desteklenmezse aramasız dene
+    const o = await gemini1(model, prompt, ms, !noThink.has(model), true);
+    if (o.status !== 400) return o;
+    if (/thinking/i.test(o.error || '')) noThink.add(model);
+  }
   if (noThink.has(model)) return gemini1(model, prompt, ms, false);
   const out = await gemini1(model, prompt, ms, true);
   if (out.status === 400 && /thinking/i.test(out.error || '')) { noThink.add(model); return gemini1(model, prompt, Math.max(3000, ms - (Date.now() - t0)), false); }
   return out;
 }
-async function gemini1(model, prompt, ms, fast) {
+async function gemini1(model, prompt, ms, fast, search) {
   const ac = new AbortController(); const to = setTimeout(() => ac.abort(), ms);
   let r;
   try {
     r = await fetch(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
-      body: JSON.stringify({
+      body: JSON.stringify(Object.assign({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: Object.assign({ responseMimeType: 'application/json', temperature: 0.8 }, fast ? { thinkingConfig: { thinkingLevel: 'low' } } : {})
-      }),
+        generationConfig: Object.assign(search ? { temperature: 0.3 } : { responseMimeType: 'application/json', temperature: 0.8 }, fast ? { thinkingConfig: { thinkingLevel: 'low' } } : {})
+      }, search ? { tools: [{ google_search: {} }] } : {})),
       signal: ac.signal
     });
   } catch (e) { clearTimeout(to); return { status: 504, text: '', error: model + ': zaman aşımı' }; }
@@ -71,7 +77,7 @@ const good = {};
 const cool = {}; // model -> bu zamana kadar deneme (kota doldu)
 const noThink = new Set(); // düşünme ayarını desteklemeyen modeller
 async function ask(prompt, tier) {
-  const quick = tier === 'quick', t0 = Date.now();
+  const quick = tier === 'quick', verify = tier === 'verify', t0 = Date.now();
   let list = await modelOrder(quick);
   if (good[tier]) list = [good[tier], ...list.filter(m => m !== good[tier])];
   const errors = [];
@@ -80,7 +86,7 @@ async function ask(prompt, tier) {
     if (left < 4000) break;
     // ilk modele zamanın çoğunu ver, yedeklere kalanı
     const ms = Math.min(left, i === 0 ? (quick ? 20000 : 42000) : left);
-    const m = list[i], out = await gemini(m, prompt, ms);
+    const m = list[i], out = await gemini(m, prompt, ms, verify);
     if (out.status === 200 && out.text) { good[tier] = m; return { ...out, model: m, errors }; }
     errors.push({ model: m, status: out.status, error: out.error || ('boş cevap ' + out.status) });
     if (out.status === 429) cool[m] = Date.now() + (/limit: 0\b|per day|PerDay/i.test(out.error || '') ? 3600e3 : 60e3);
@@ -104,7 +110,7 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const prompt = String(body.prompt || '');
     if (!prompt || prompt.length > 20000 || !/futbol/i.test(prompt)) return res.status(400).json({ error: 'Geçersiz istek' });
-    const out = await ask(prompt, body.tier === 'quick' ? 'quick' : 'judge');
+    const out = await ask(prompt, ['quick', 'verify'].includes(body.tier) ? body.tier : 'judge');
     if (out.status === 200 && out.text) return res.status(200).json({ text: out.text, model: out.model });
     if (out.status === 429) return res.status(429).json({ error: 'rate_limited', detail: (out.errors || []).map(e => e.model + ' ' + e.status + ' ' + String(e.error).slice(0, 160)) });
     return res.status(502).json({ error: out.error || ('Gemini hatası ' + out.status), detail: (out.errors || []).map(e => e.model + ' ' + e.status + ' ' + String(e.error).slice(0, 160)) });
