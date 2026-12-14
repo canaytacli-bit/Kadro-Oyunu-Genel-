@@ -118,7 +118,10 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 .editor .st:empty{display:none}
 .editor .st.bad{color:#ff8a8a}.editor .st.ok{color:#7dff9e}.editor .st.wait,.editor .st.typo,.editor .st.err{color:var(--warn)}
 .editor .st button{min-height:40px;padding:6px 14px;margin:6px 6px 0 0;font-size:15px}
-.edNav{display:grid;grid-template-columns:56px 72px minmax(0,1fr);gap:8px;margin-top:10px}
+.pickHint{margin-top:12px;text-align:center;font-weight:800;color:var(--warn);background:rgba(0,0,0,.2);border-radius:12px;padding:12px}
+.editor{display:none}
+.editor.open{display:block;position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.edNav{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;margin-top:10px}
 .edNav button{min-height:50px;padding:6px}
 .tip{background:rgba(255,255,255,.05);border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
 .tip summary{font-weight:800;cursor:pointer}
@@ -258,8 +261,9 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
         <div class="edHead"><span class="edCode" id="edCode">KL</span><div class="edTitle"><b id="edPos">Kaleci</b><small id="edCount"></small></div></div>
         <input type="text" id="ed" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Futbolcu adı, örn: Adriano (Beşiktaş)">
         <div class="st" id="edSt"></div>
-        <div class="edNav"><button class="ghost" id="edPrev" aria-label="Önceki mevki">◀</button><button class="ghost" id="edClear">Sil</button><button id="edNext">Kaydet, sonraki ▶</button></div>
+        <div class="edNav"><button class="ghost" id="edClear">Sil</button><button id="edNext">Kaydet</button></div>
       </div>
+      <div class="pickHint" id="pickHint">👆 Sahada bir mevkiye dokun ve futbolcuyu yaz</div>
       <details class="tip" id="tipBox" open><summary>💡 Yapay zeka oyuncuyu bulamazsa</summary>
         <p>Aynı isimde birden fazla futbolcu varsa yanına parantez içinde <b>takımını, ülkesini ya da yılını</b> yaz:</p>
         <p class="ex"><span>Adriano (Beşiktaş)</span><span>Ronaldo (Brezilya)</span><span>Emre (Fenerbahçe 2010)</span></p>
@@ -430,6 +434,7 @@ function color(i){return i===0?'var(--a)':'var(--b)';}
 const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function openBuild(){
   const t=curTeam();sel=0;locked=false;
+  $('editor').classList.remove('open');$('pickHint').style.display='';
   $('buildWho').innerHTML=`<span class="team-tag" style="background:${color(S.turn)}">${esc(t.name)}</span> kadrosunu kuruyor. Kural:`;
   $('buildKisit').textContent=S.kisit;
   $('formSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===t.form));
@@ -444,11 +449,11 @@ function openBuild(){
 function drawClock(){$('clock').textContent=fmt(Math.max(0,left));$('clock').classList.toggle('low',left<=30);}
 function timeUp(){
   locked=true;
-  $('ed').disabled=true;document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=true);
+  $('ed').disabled=true;$('editor').classList.remove('open');document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=true);
   $('buildMsg').textContent='Süre bitti! Kadro kilitlendi.';
   setTimeout(()=>finish(true),1200);
 }
-function renderBuildPitch(){const t=curTeam();$('buildPitch').innerHTML=pitchHTML(t,color(S.turn),{sel,chk:t.chk});}
+function renderBuildPitch(){const t=curTeam(),open=$('editor').classList.contains('open');$('buildPitch').innerHTML=pitchHTML(t,color(S.turn),{sel:open?sel:-1,chk:t.chk});document.querySelectorAll('#slots .srow').forEach(r=>r.classList.toggle('sel',open&&+r.dataset.i===sel));}
 function renderSlots(){
   const t=curTeam(),f=FORMS[t.form];
   $('slots').innerHTML=f.map((p,i)=>`<button class="srow" id="row${i}" data-i="${i}"><span class="c">${esc(p[0])}</span><span class="n" id="rn${i}"></span><span class="i" id="ri${i}"></span></button>`).join('');
@@ -462,11 +467,14 @@ function selectSlot(i,focus){
   $('edCode').textContent=code;$('edCode').style.setProperty('--tc',color(S.turn));
   $('edPos').textContent=POSNAME[code];
   $('ed').value=t.players[sel]||(c&&c.st==='bad'?c.v:'');
-  $('ed').enterKeyHint=sel<10?'next':'done';
+  $('ed').enterKeyHint='done';
   document.querySelectorAll('#slots .srow').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
   drawChk(sel);renderBuildPitch();
-  if(focus){$('ed').focus({preventScroll:true});$('editor').scrollIntoView({block:'nearest',behavior:'smooth'});}
+  if(focus)openEditor();
 }
+function openEditor(){$('editor').classList.add('open');$('pickHint').style.display='none';renderBuildPitch();$('ed').focus({preventScroll:true});}
+// Kaydet: kontrol başlat, kutuyu kapat, sahaya dön
+function closeEditor(){queueCheck(sel);$('editor').classList.remove('open');$('pickHint').style.display='';$('ed').blur();renderBuildPitch();$('buildPitch').scrollIntoView({block:'center',behavior:'smooth'});}
 function nextSlot(){const t=curTeam();for(let k=1;k<=11;k++){const j=(sel+k)%11;if(!t.players[j].trim())return j;}return (sel+1)%11;}
 function setSlotText(i,v){if(i===sel)$('ed').value=v;}
 // Kontrol durumu: {v:kontrol edilen yazı, st:'wait'|'ok'|'typo'|'bad'|'err', msg, fix, alt}
@@ -501,9 +509,8 @@ seg($('formSeg'),v=>{if(locked)return;const t=curTeam();t.form=v;
   renderSlots();renderBuildPitch();});
 $('ed').addEventListener('input',()=>{if(locked)return;const t=curTeam(),i=sel;t.players[i]=$('ed').value;t.chk[i]=null;drawChk(i);renderBuildPitch();});
 $('ed').addEventListener('change',()=>queueCheck(sel));
-$('ed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();queueCheck(sel);if(sel<10||curTeam().players.some(x=>!x.trim()))selectSlot(nextSlot(),true);else $('ed').blur();}});
-$('edNext').onclick=()=>{if(locked)return;queueCheck(sel);selectSlot(nextSlot(),true);};
-$('edPrev').onclick=()=>{if(locked)return;queueCheck(sel);selectSlot((sel+10)%11,true);};
+$('ed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeEditor();}});
+$('edNext').onclick=()=>{if(locked)return;closeEditor();};
 $('edClear').onclick=()=>{if(locked)return;const t=curTeam();t.players[sel]='';t.chk[sel]=null;$('ed').value='';drawChk(sel);renderBuildPitch();$('ed').focus();};
 $('slots').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r||locked)return;queueCheck(sel);selectSlot(+r.dataset.i,true);});
 $('editor').addEventListener('click',e=>{
