@@ -489,8 +489,10 @@ $('handBtn').onclick=openBuild;
 // ---------- yapay zeka
 async function callAI(prompt,tier){
   let r;
-  try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,tier})});}
-  catch(e){throw {code:'network',message:'İnternet bağlantısı yok gibi görünüyor.'};}
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),tier==='quick'?40000:90000);
+  try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,tier}),signal:ac.signal});}
+  catch(e){clearTimeout(to);throw {code:'network',message:ac.signal.aborted?'Yapay zeka cevap vermedi (zaman aşımı)':'İnternet bağlantısı yok gibi görünüyor.'};}
+  clearTimeout(to);
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw {code:j.error==='rate_limited'?'rate_limited':'server',message:j.error||('Sunucu hatası '+r.status)};
   return j.text||'';
