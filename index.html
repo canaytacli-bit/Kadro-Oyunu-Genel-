@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kadro Düellosu</title>
-<meta name="description" content="Telefonda oynanan bir futbol kadro kurma oyunu. Her turda bir kısıt çıkar, oyuncular bu kısıta uyan futbolcu isimlerini 4-4-2, 4-3-3 veya 4-5-1 dizilişine yazar. Yapay zeka hakem iki kadroyu karşılaştırıp maçın skorunu ve kazananı belirler. Bilgisayara karşı ya da aynı telefonda bir arkadaşla oynanır.">
+<title>Kadro Düellosu – Futbol Bilgi Yarışması</title>
+<meta name="description" content="Arkadaşlarla oynanan bir futbol bilgi yarışması. Her turda bir soru (kısıt) çıkar; oyuncular bu kurala uyan futbolcuları bilip 4-4-2, 4-3-3 veya 4-5-1 dizilişine yazar. Kim daha çok ve daha doğru futbolcu bilirse onun kadrosu güçlenir, yapay zeka hakem kazananı belirler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg">
@@ -107,6 +107,7 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 .stHead{font-weight:700;margin-top:4px}
 .stBar{display:flex;gap:4px;height:8px}.stBar i{border-radius:4px;display:block}
 .topRow{display:flex;gap:10px;align-items:stretch}.topRow .kisit{flex:1}
+.quizTag{display:inline-block;margin:2px 0 6px;padding:4px 10px;border-radius:999px;background:var(--a);color:#fff;font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
@@ -117,7 +118,8 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
   <div class="hero">
     <div>
       <h1>Kadro Düellosu</h1>
-      <p>Kısıtı oku, kurala uyan futbolcuları yaz, en güçlü on biri kur. Hangi kadronun kazanacağına yapay zeka hakem karar verir.</p>
+      <p class="quizTag">⚽ Futbol Bilgi Yarışması</p>
+      <p>Futbol bilgine güveniyor musun? Her turda bir soru çıkar: kurala uyan futbolcuları bil, sahaya diz. Ne kadar çok ve doğru futbolcu bilirsen kadron o kadar güçlü olur. Kimin daha iyi bildiğine yapay zeka hakem karar verir.</p>
     </div>
     <div class="pitch" id="heroPitch"></div>
   </div>
@@ -174,7 +176,8 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 
   <details class="card">
     <summary>Nasıl oynanır?</summary>
-    <p>1. Bir kısıt çıkar, mesela "2000 sonrası oynamış, adı ya da soyadı D ile başlayan futbolcular".</p>
+    <p>Bu oyun bir futbol bilgi yarışmasıdır. Puanı futbolcuları bilmek getirir; maç da bilgi yarışmasının sonucunu eğlenceli şekilde göstermek için oynanır.</p>
+    <p>1. Bir soru (kısıt) çıkar, mesela "2000 sonrası Beşiktaş'ta oynamış futbolcular" ya da "4 büyüklerden en az ikisinde oynamış futbolcular".</p>
     <p>2. 4-4-2, 4-3-3 veya 4-5-1 dizilişlerinden birini seç ve her mevkiye bir futbolcu yaz.</p>
     <p>3. Her ismi yazıp bir sonrakine geçtiğinde yapay zeka hemen kontrol eder: oyuncu gerçek mi, kısıta uyuyor mu, o mevkide oynamış mı? Uymayan isim kadroya yazılmaz. Yanlış yazdıysan doğrusunu önerir.</p>
     <p>4. Süre bitince kadro olduğu gibi kilitlenir. Boş bırakılan mevkilere hepsi aynı seviyede, zayıf amatör oyuncular konur. Yani ne kadar çok boş bırakırsan o kadar zayıf olursun ama maç yine oynanır.</p>
@@ -286,9 +289,34 @@ const FIXED=[
  '2000 sonrası Ajax altyapısından çıkmış futbolcular',
  '2005 sonrası Fransa, İspanya veya Portekiz milli takımında oynamış futbolcular'
 ];
+// 4 büyükler (kulüp soruları sadece bu dört takımla)
+const BIG=[{n:'Galatasaray',loc:"Galatasaray'da",abl:"Galatasaray'dan",gen:"Galatasaray'ın"},{n:'Fenerbahçe',loc:"Fenerbahçe'de",abl:"Fenerbahçe'den",gen:"Fenerbahçe'nin"},{n:'Beşiktaş',loc:"Beşiktaş'ta",abl:"Beşiktaş'tan",gen:"Beşiktaş'ın"},{n:'Trabzonspor',loc:"Trabzonspor'da",abl:"Trabzonspor'dan",gen:"Trabzonspor'un"}];
+const pick=a=>a[Math.random()*a.length|0];
+function bigKisit(){
+  const c=pick(BIG),y=pick(['2000','2000','2005','2010']);
+  const o=BIG.filter(x=>x!==c),d=pick(o);
+  const T=[
+    ()=>`${y} sonrası ${c.loc} oynamış futbolcular`,
+    ()=>`${y} sonrası ${c.loc} oynamış futbolcular`,
+    ()=>`2000 sonrası ${c.loc} oynamış yabancı futbolcular`,
+    ()=>`2000 sonrası ${c.loc} oynamış Türk futbolcular`,
+    ()=>`2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az ikisinde oynamış futbolcular`,
+    ()=>`2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az ikisinde oynamış futbolcular`,
+    ()=>`2000 sonrası hem ${c.n} hem ${d.loc} oynamış futbolcular`,
+    ()=>`2000 sonrası Süper Lig'de oynamış ama 4 büyüklerin (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) hiçbirinde oynamamış futbolcular`,
+    ()=>`2000 sonrası Türkiye A Milli Takımı'nda oynamış ama 4 büyüklerin (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) hiçbirinde oynamamış futbolcular`,
+    ()=>`2000 sonrası ${c.loc} oynamış ve Avrupa'nın 5 büyük liginden (İngiltere, İspanya, İtalya, Almanya, Fransa) birinde de oynamış futbolcular`,
+    ()=>`2000 sonrası ${c.loc} oynamış Güney Amerikalı ya da Afrikalı futbolcular`,
+    ()=>`2000 sonrası ${c.n} formasıyla Avrupa kupalarında (Şampiyonlar Ligi, UEFA/Avrupa Ligi, Konferans Ligi) sahaya çıkmış futbolcular`,
+    ()=>`2000 sonrası ${c.loc} oynamış, ${c.n} dışında 4 büyüklerden hiçbirinde oynamamış futbolcular`,
+  ];
+  return pick(T)();
+}
 function randKisit(){
-  if(Math.random()<.5){const e=ERAS[Math.random()*ERAS.length|0],l=LETTERS[Math.random()*LETTERS.length|0];return e+', adı ya da soyadı '+l+' harfiyle başlayan futbolcular';}
-  return FIXED[Math.random()*FIXED.length|0];
+  const r=Math.random();
+  if(r<.5)return bigKisit();
+  if(r<.7){const e=pick(ERAS),l=pick(LETTERS);return e+', adı ya da soyadı '+l+' harfiyle başlayan futbolcular';}
+  return pick(FIXED);
 }
 const LINES=['Oyuncuların kartlarına bakılıyor...','Mevkilere uygunluk kontrol ediliyor...','Kısıta uymayanlar ayıklanıyor...','Taktik tahtası çiziliyor...','Hakem düdüğü ağzına götürdü...','Maç simüle ediliyor...'];
 

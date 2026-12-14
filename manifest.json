@@ -1,9 +1,16 @@
 {
-  "name": "Kadro Düellosu",
+  "name": "Kadro Düellosu – Futbol Bilgi Yarışması",
   "short_name": "Kadro Düellosu",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d3a22",
   "theme_color": "#0d3a22",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "description": "Arkadaşlarla futbol bilgi yarışması: kurala uyan futbolcuları bil, kadronu kur."
 }
