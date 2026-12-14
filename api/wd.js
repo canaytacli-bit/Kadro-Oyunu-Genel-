@@ -2,7 +2,6 @@
 // GET /api/wd?q=Alex  ->  { players:[{id,name,aliases,born,pos:[...],nat:[...],clubs:[{c,s,e}]}] }
 const UA = 'KadroDuellosu/1.0 (football quiz game; https://kadroduellosu.vercel.app)';
 const API = 'https://www.wikidata.org/w/api.php';
-const SPARQL = 'https://query.wikidata.org/sparql';
 const mem = new Map(); // sıcak sunucuda kısa süreli önbellek
 const TTL = 6 * 60 * 60 * 1000;
 
@@ -22,34 +21,34 @@ async function search(q) {
   return ((j.query && j.query.search) || []).map(x => x.title).filter(t => /^Q\d+$/.test(t));
 }
 
+// Wikidata API ile oyuncu ayrıntıları (kulüpler + yıllar, mevki, uyruk, doğum yılı)
+const ent = (ids, props, langs) => getJSON(`${API}?action=wbgetentities&format=json&ids=${ids.join('|')}&props=${props}&languages=${langs}`, 5000).then(j => j.entities || {});
+const labelMem = new Map();
+async function labels(qids) {
+  const need = [...new Set(qids)].filter(q => !labelMem.has(q));
+  const chunks = []; for (let i = 0; i < need.length; i += 50) chunks.push(need.slice(i, i + 50));
+  await Promise.all(chunks.map(async c => { const e = await ent(c, 'labels', 'en|tr');
+    for (const q of c) { const L = e[q] && e[q].labels || {}; labelMem.set(q, (L.en || L.tr || {}).value || q); } }));
+  if (labelMem.size > 20000) labelMem.clear();
+}
+const yr = v => { const t = v && v.datavalue && v.datavalue.value && v.datavalue.value.time; return t ? +t.slice(1, 5) : null; };
+const qid = sn => sn && sn.datavalue && sn.datavalue.value && sn.datavalue.value.id;
 async function details(ids) {
-  const vals = ids.map(i => 'wd:' + i).join(' ');
-  const q = `SELECT ?item ?k ?v ?vLabel ?s ?e WHERE { VALUES ?item { ${vals} }
- { ?item p:P54 ?st. ?st ps:P54 ?v. OPTIONAL{?st pq:P580 ?s} OPTIONAL{?st pq:P582 ?e} BIND("c" AS ?k) }
- UNION { ?item wdt:P413 ?v. BIND("p" AS ?k) }
- UNION { ?item wdt:P27 ?v. BIND("n" AS ?k) }
- UNION { ?item wdt:P1532 ?v. BIND("n" AS ?k) }
- UNION { ?item wdt:P569 ?s. BIND("b" AS ?k) }
- UNION { ?item rdfs:label ?v. FILTER(LANG(?v) IN ("tr","en")) BIND("l" AS ?k) }
- UNION { ?item skos:altLabel ?v. FILTER(LANG(?v) IN ("tr","en")) BIND("a" AS ?k) }
- SERVICE wikibase:label { bd:serviceParam wikibase:language "en,tr". } }`;
-  const j = await getJSON(`${SPARQL}?format=json&query=${encodeURIComponent(q)}`, 6000);
-  const by = {};
-  ids.forEach((id, i) => by[id] = { id, rank: i, name: '', en: '', aliases: [], born: null, pos: [], nat: [], clubs: [] });
-  const yr = x => x ? +String(x).slice(0, 4) : null;
-  for (const b of (j.results && j.results.bindings) || []) {
-    const id = b.item.value.split('/').pop(), P = by[id]; if (!P) continue;
-    const v = b.v && b.v.value, lab = b.vLabel ? b.vLabel.value : v;
-    if (b.k.value === 'c') P.clubs.push({ c: lab, s: yr(b.s && b.s.value), e: yr(b.e && b.e.value) });
-    else if (b.k.value === 'p') { if (!P.pos.includes(lab)) P.pos.push(lab); }
-    else if (b.k.value === 'n') { if (!P.nat.includes(lab)) P.nat.push(lab); }
-    else if (b.k.value === 'b') P.born = yr(b.s.value);
-    else if (b.k.value === 'l') { if (b.v['xml:lang'] === 'tr') P.name = v; else P.en = v; }
-    else if (b.k.value === 'a') { if (P.aliases.length < 12 && !P.aliases.includes(v)) P.aliases.push(v); }
-  }
-  return Object.values(by).map(P => { P.name = P.name || P.en; delete P.en;
-    P.clubs.sort((a, b) => (a.s || 0) - (b.s || 0)); return P; })
-    .filter(P => P.name).sort((a, b) => a.rank - b.rank);
+  const E = await ent(ids, 'labels|aliases|claims', 'tr|en');
+  const ps = ids.map((id, rank) => {
+    const e = E[id]; if (!e || !e.claims) return null; const C = e.claims, L = e.labels || {};
+    const P = { id, rank, name: (L.tr || L.en || {}).value || '', aliases: [], born: null, pos: [], nat: [], clubs: [] };
+    for (const l of ['tr', 'en']) for (const a of (e.aliases && e.aliases[l]) || []) if (P.aliases.length < 12 && !P.aliases.includes(a.value)) P.aliases.push(a.value);
+    P.born = yr((C.P569 || [])[0] && C.P569[0].mainsnak);
+    P.clubs = (C.P54 || []).map(st => ({ q: qid(st.mainsnak), s: yr(((st.qualifiers || {}).P580 || [])[0]), e: yr(((st.qualifiers || {}).P582 || [])[0]) })).filter(x => x.q);
+    P.pos = (C.P413 || []).map(st => qid(st.mainsnak)).filter(Boolean);
+    P.nat = [...(C.P27 || []), ...(C.P1532 || [])].map(st => qid(st.mainsnak)).filter(Boolean);
+    return P;
+  }).filter(P => P && P.name);
+  await labels(ps.flatMap(P => [...P.clubs.map(c => c.q), ...P.pos, ...P.nat]));
+  const lb = q => labelMem.get(q) || q;
+  return ps.map(P => ({ ...P, pos: [...new Set(P.pos.map(lb))], nat: [...new Set(P.nat.map(lb))],
+    clubs: P.clubs.map(c => ({ c: lb(c.q), s: c.s, e: c.e })).sort((a, b) => (a.s || 0) - (b.s || 0)) }));
 }
 
 export default async function handler(req, res) {
