@@ -991,12 +991,11 @@ function buildScript(e,T,R){
 }
 // maçı uzatan ara anlar: atak kurulur ama kesilir, ofsayt ya da faulle biter
 function addFillers(ev,R){
-  const out=[],pts=[0,...ev.map(e=>e.min),91];
-  for(let i=0;i<pts.length-1;i++){
-    const a=pts[i],b=pts[i+1],gap=b-a,n=Math.floor(gap/7);
-    for(let j=1;j<=n;j++){const m=Math.round(a+gap*j/(n+1));if(m<=1||m>=90||m===45)continue;
-      out.push({min:m,team:R()<.5?0:1,type:'lost',v:['kesildi','kesildi','kesildi','ofsayt','faul'][R()*5|0],how:'',player:'',assist:'',text:''});}
-  }
+  // hedef: 1x hızda maç ~100-150 sn (toplam ~13 an); ara anlar en boş aralıklara konur
+  const want=Math.max(0,11-ev.length),out=[],mins=[0,...ev.map(e=>e.min),91];
+  for(let n=0;n<want;n++){let bi=-1,bg=6;for(let i=0;i<mins.length-1;i++){const g=mins[i+1]-mins[i];if(g>bg){bg=g;bi=i;}}
+    if(bi<0)break;const m=Math.round((mins[bi]+mins[bi+1])/2);mins.splice(bi+1,0,m);if(m<=1||m>=90||m===45)continue;
+    out.push({min:m,team:R()<.5?0:1,type:'lost',v:['kesildi','kesildi','kesildi','ofsayt','faul'][R()*5|0],how:'',player:'',assist:'',text:''});}
   return ev.concat(out).sort((x,y)=>x.min-y.min||(x.type==='lost'?-1:1));
 }
 function initHL(r,T){
@@ -1085,7 +1084,7 @@ function tickRestart(dt){
     const p=Math.min(1,HL.pt/1.4);HL.ball.x=HL.from.x+(.5-HL.from.x)*ease(p);HL.ball.y=HL.from.y+(.5-HL.from.y)*ease(p);HL.ball.h=0;
     moveHome(dt,t);
     const far=HL.pos.some((ps,tk)=>ps.some((q,i)=>Math.hypot(q.x-HL.home[tk][i].x,q.y-HL.home[tk][i].y)>.03&&!(tk===t&&i===fvIdx(t))));
-    if((HL.pt>1.6&&!far)||HL.pt>5.5){HL.phase='kickoff';HL.pt=0;HL.ball={x:.5,y:.5,h:0};const k=fvIdx(t);HL.carrier=[t,k];
+    if((HL.pt>1.6&&!far)||HL.pt>4){HL.phase='kickoff';HL.pt=0;HL.ball={x:.5,y:.5,h:0};const k=fvIdx(t);HL.carrier=[t,k];
       feed(HL.i===0?HL.T[t].name+' santrayla oyunu başlattı.':'Santra: '+HL.T[t].name+' oyunu yeniden başlatıyor.');
       if(HL.i>0)try{SND.whistle(1,false);}catch(e){}}
     return;}
@@ -1114,10 +1113,10 @@ function tickRestart(dt){
 function toReset(){HL.phase='reset';HL.pt=0;HL.from={...HL.ball};HL.possT=HL.rs?HL.rs.t:null;HL.rs=null;}
 // herkes kendi diziliş yerine; santrayı yapan forvet orta noktada
 function moveHome(dt,kt){[0,1].forEach(tk=>HL.pos[tk].forEach((q,i)=>{let w=HL.home[tk][i];
-  if(tk===kt&&i===fvIdx(kt))w={x:.5,y:.5+(kt===0?.02:-.02)};
-  step(q,w,dt,.48);}));}
+  const J=jit(tk,i);if(tk===kt&&i===fvIdx(kt))w={x:.5,y:.5+(kt===0?.02:-.02)};else w={x:w.x+J.x*.6,y:w.y+J.f*.6};
+  const d=Math.hypot(w.x-q.x,w.y-q.y);step(q,w,dt,Math.min(.48,(.06+d*1.8)*J.s));}));}
 function tick(dt){
-  const c=HL.cur;HL.pt+=dt;
+  const c=HL.cur;HL.pt+=dt;HL.tt=(HL.tt||0)+dt;
   if(RESTART_PH.includes(HL.phase)){tickRestart(dt);return;}
   if(HL.phase==='reset'){ // dakika ilerler, top bir sonraki atak için hazırlanır
     if(HL.possT!=null){if(HL.possT!==c.k&&c.how!=='lost'&&!['penalti','duran','kontra'].includes(c.how))feed(HL.T[c.k].name+' baskı yaptı ve topu geri kazandı.');HL.possT=null;}
@@ -1169,20 +1168,33 @@ function moveTeams(dt,k){
   [k,o].forEach(tk=>{
     const att=tk===k,pos=HL.pos[tk],home=HL.home[tk];
     let presser=-1;
-    if(!att){let best=9;pos.forEach((q,i)=>{if(!i)return;const d=Math.hypot(q.x-b.x,q.y-b.y);if(d<best){best=d;presser=i;}});}
+    if(!att){const ds=pos.map((q,i)=>[i?Math.hypot(q.x-b.x,q.y-b.y):9,i]).sort((x,y)=>x[0]-y[0]);presser=ds[0][1];HL.cover=ds[1][1];}
+    else{HL.sup=HL.sup||[];const cr=HL.carrier&&HL.carrier[0]===tk?HL.carrier[1]:-1;
+      HL.sup[tk]=cr>0?pos.map((q,i)=>[i&&i!==cr?Math.hypot(q.x-b.x,q.y-b.y):9,i]).sort((x,y)=>x[0]-y[0]).slice(0,2).map(x=>x[1]):[];}
     pos.forEach((q,i)=>{
       const h=F2(tk,home[i]);let tx,tf;
       if(i===0){const w=W2(tk,.5+(F2(tk,b).x-.5)*.3,.035);
         if(HL.phase==='act'&&c&&c.acts[HL.ai]&&c.acts[HL.ai].t==='out'&&tk===c.o)return; // kaleci uçuyor
         step(q,w,dt,.35);return;}
-      const bF=F2(tk,b);
-      if(att){tf=h.f+.16+(bF.f-.5)*.5;tx=h.x+(bF.x-.5)*.3;const code=FORMS[HL.T[tk].form][i][0];
-        if(bF.f>.74&&['FV','SLK','SĞK','MO','SLO','SĞO'].includes(code)){const deep=code==='FV'?.9:code==='MO'?.74:.83;tf=Math.max(tf,deep);tx=.5+(tx-.5)*.55;}}
+      const bF=F2(tk,b),code=FORMS[HL.T[tk].form][i][0],J=jit(tk,i);
+      // topa yakın oyuncular topa daha çok kayar (takım blok halinde değil, top tarafına sıkışır)
+      const nb=Math.exp(-Math.hypot(h.x-bF.x,h.f-bF.f)/.28);
+      if(att){tf=h.f+.14+(bF.f-.5)*.5+nb*(bF.f-h.f)*.25;tx=h.x+(bF.x-.5)*.3+nb*(bF.x-h.x)*.3;const code=FORMS[HL.T[tk].form][i][0];
+        if(bF.f>.74&&['FV','SLK','SĞK','MO','SLO','SĞO'].includes(code)){const deep=code==='FV'?.9:code==='MO'?.74:.83;tf=Math.max(tf,deep);tx=.5+(tx-.5)*.55;}
+        // top sahibine pas seçeneği: yakın iki takım arkadaşı açıya koşar
+        const cr=HL.carrier&&HL.carrier[0]===tk?HL.carrier[1]:-1;
+        if(cr>0&&cr!==i&&HL.sup&&HL.sup[tk]&&HL.sup[tk].includes(i)){const side=(i%2?1:-1)*(bF.x<.5?-1:1);tx=bF.x+side*.17;tf=bF.f+(HL.sup[tk][0]===i?.12:-.02);}
+        // bekler hücumda bindirme yapar
+        if((code==='SLB'||code==='SĞB')&&bF.f>.55&&Math.abs(h.x-bF.x)<.3)tf+=.12;}
       else{tf=h.f-.06+(bF.f-.5)*.45;tx=h.x+(bF.x-.5)*.4;
         // adam tutma: bölgesindeki en yakın rakibe doğru, kalesine yakın tarafta
         let near=null,nd=.18;HL.pos[1-tk].forEach((r,j)=>{if(!j)return;const rf=F2(tk,r),d=Math.hypot(rf.x-tx,rf.f-tf);if(d<nd){nd=d;near=rf;}});
         if(near){tx=tx*.4+near.x*.6;tf=Math.min(tf,near.f-.025)*.5+tf*.5;}
-        if(i===presser&&HL.phase==='act'){tx=bF.x;tf=bF.f-.03;}}
+        if(i===presser&&HL.phase!=='after'){tx=bF.x;tf=bF.f-.03;}
+        else if(i===HL.cover&&HL.phase!=='after'){tx=tx*.5+bF.x*.5;tf=Math.min(tf,bF.f-.08);}
+        tf=tf*(1-nb*.25)+(bF.f-.05)*nb*.25;}
+      // her oyuncunun kendine özgü küçük hareketleri (yerinde sabit durmaz)
+      tx+=J.x;tf+=J.f;
       if(HL.cele!=null&&HL.phase==='after'&&c){ // gol sevinci
         if(tk===c.k){const s=HL.pos[tk][HL.cele];if(i===HL.cele){const cf=W2(tk,b.x<.5?.04:.96,.97);step(q,cf,dt,.3);return;}if(Math.hypot(q.x-s.x,q.y-s.y)<.45){step(q,{x:s.x+(i%3-1)*.025,y:s.y+((i>>2)%3-1)*.025},dt,.28);return;}}
       }
@@ -1190,10 +1202,13 @@ function moveTeams(dt,k){
       const w=W2(tk,tx,tf),ov=HL.over[tk+':'+i];
       if(ov){step(q,ov,dt,Math.max(.25,Math.hypot(ov.x-q.x,ov.y-q.y)/Math.max(.2,ov.t-HL.pt)));return;}
       if(HL.carrier&&HL.carrier[0]===tk&&HL.carrier[1]===i)return;
-      step(q,w,dt,.16);
+      const d=Math.hypot(w.x-q.x,w.y-q.y);step(q,w,dt,Math.min(.34,(.05+d*1.6)*J.s*(i===presser?1.5:1)));
     });
   });
 }
+// oyuncuya özgü yavaş dalgalanma: yerinde sayma, sağa sola kayma
+function jit(tk,i){const t=HL.tt||0,a=i*1.7+tk*5.3,amp=i===0?.006:['FV','MO','SLK','SĞK','SLO','SĞO'].includes(FORMS[HL.T[tk].form][i][0])?.045:.03;
+  return {x:amp*(Math.sin(t*(.5+.13*(i%4))+a)+.5*Math.sin(t*1.3+a*2.1)),f:amp*(Math.sin(t*(.4+.11*(i%3))+a*1.3)+.5*Math.sin(t*1.1+a*.7)),s:.85+.3*((i*37+tk*11)%10)/10};}
 function step(q,t,dt,sp){const dx=t.x-q.x,dy=t.y-q.y,d=Math.hypot(dx,dy);if(d<1e-4)return;const m=Math.min(d,sp*dt);q.x+=dx/d*m;q.y+=dy/d*m;}
 function draw(){
   if(!HL)return;const cv=HL.cv,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
