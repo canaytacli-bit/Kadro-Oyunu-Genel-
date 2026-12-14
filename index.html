@@ -388,7 +388,7 @@ function pitchHTML(team,color,opts={}){
 $('heroPitch').innerHTML=pitchHTML({form:'4-3-3',players:['Dida','Dani Alves','Diego Godín','David Luiz','Dimarco','De Jong','De Bruyne','Deco','Di María','Drogba','Dembélé']},'var(--a)');
 $('heroPitch').querySelectorAll('.chip').forEach(c=>c.tabIndex=-1);
 
-function show(id){if(id!=='result'&&typeof HL!=='undefined'&&HL){HL.playing=false;}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+function show(id){if(id!=='result'&&typeof HL!=='undefined'&&HL){HL.playing=false;try{SND.setCrowd(false);}catch(e){}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
 function seg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);});}
 
 // ---------- kurulum
@@ -753,7 +753,7 @@ function renderResult(){
     <div class="hlTop"><span id="hlScore"></span><span id="hlMin" class="hlClock"></span></div>
     <div class="hlBar" id="hlBar"></div>
     <div class="hlWrap"><canvas id="hl" aria-label="Maçın önemli anları, kuşbakışı saha animasyonu"></canvas></div>
-    <div class="row hlBtns"><button id="hlPlay">Oynat</button><button class="ghost" id="hlNext">Sonraki an</button><button class="ghost" id="hlSpeed">1x</button><button class="ghost" id="hlRe">Baştan</button><button class="ghost" id="hlSkip">Sonucu göster</button></div>
+    <div class="row hlBtns"><button id="hlPlay">Oynat</button><button class="ghost" id="hlNext">Sonraki an</button><button class="ghost" id="hlSpeed">1x</button><button class="ghost" id="hlRe">Baştan</button><button class="ghost" id="hlSkip">Sonucu göster</button><button class="ghost" id="hlSnd" aria-label="Ses">🔊</button></div>
     <ul id="hlFeed" class="hlFeed"></ul>
   </div>
   <div id="resRest" hidden>
@@ -849,6 +849,37 @@ function keepNames(r){
   if(r.motm){const n=rosterName(T[0],r.motm)||rosterName(T[1],r.motm);if(n)r.motm=bareNm(n);}
   return r;
 }
+// ---------- SES: taraftar uğultusu, düdük, gol efekti (hepsi tarayıcıda üretilir, ses dosyası yok)
+const LS={get(k){try{return window.localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}};
+const SND={ctx:null,on:LS.get('kd-mute')!=='1',crowdOn:false,
+  init(){if(this.ctx)return this.ctx.state==='suspended'&&this.ctx.resume();const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    const c=this.ctx=new AC();this.master=c.createGain();this.master.gain.value=this.on?1:0;this.master.connect(c.destination);
+    const len=c.sampleRate*3,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b=.97*b+.03*w;d[i]=w*.5+b*3;}
+    this.noise=buf;
+    // uğultu: iki katman filtrelenmiş gürültü + yavaş dalgalanma
+    this.crowd=c.createGain();this.crowd.gain.value=0;this.crowd.connect(this.master);
+    [[450,.7,1],[1100,.9,.55]].forEach(([f,q,v])=>{const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.playbackRate.value=.9+Math.random()*.2;
+      const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const g=c.createGain();g.gain.value=v;
+      const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.12+Math.random()*.1;lg.gain.value=v*.35;lfo.connect(lg);lg.connect(g.gain);lfo.start();
+      n.connect(bp);bp.connect(g);g.connect(this.crowd);n.start();});
+    // tezahürat: ritmik "ole" benzeri vuruşlar için ayrı kanal
+    this.chant=c.createGain();this.chant.gain.value=0;this.chant.connect(this.master);
+  },
+  t(){return this.ctx.currentTime;},
+  ramp(g,v,s){const t=this.t();g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(v,t+s);},
+  setCrowd(on){if(!this.ctx)return;this.crowdOn=on;this.ramp(this.crowd,on?.16:0,on?1.2:.6);clearInterval(this.chT);if(on)this.chT=setInterval(()=>{if(Math.random()<.35)this.clapRun();},5000);},
+  clapRun(){if(!this.ctx||!this.crowdOn)return;const c=this.ctx,t0=this.t();for(let i=0;i<6;i++){const tt=t0+i*.42+(i>2?.21:0);const n=c.createBufferSource();n.buffer=this.noise;const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=1600;hp.Q.value=.8;const g=c.createGain();g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.22,tt+.01);g.gain.exponentialRampToValueAtTime(.001,tt+.18);n.connect(hp);hp.connect(g);g.connect(this.master);n.start(tt,Math.random()*2,.25);}},
+  swell(v,hold){if(!this.ctx)return;const g=this.crowd.gain,t=this.t(),base=this.crowdOn?.16:0;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+.35);g.setValueAtTime(v,t+.35+hold);g.linearRampToValueAtTime(base,t+1.8+hold);},
+  ooh(){this.swell(.42,.4);},
+  goal(){if(!this.ctx)return;this.swell(.85,2.6);const c=this.ctx,t0=this.t()+.15;
+    // korna: üç sesli akor, iki kez
+    for(let k=0;k<2;k++){const tt=t0+k*.75;[233,294,349].forEach(f=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const g=c.createGain();g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.07,tt+.04);g.gain.setValueAtTime(.07,tt+.5);g.gain.linearRampToValueAtTime(0,tt+.62);o.connect(lp);lp.connect(g);g.connect(this.master);o.start(tt);o.stop(tt+.7);});}
+    setTimeout(()=>this.clapRun(),2600);},
+  whistle(n,long){if(!this.ctx)return;const c=this.ctx;let tt=this.t()+.05;for(let i=0;i<n;i++){const d=long&&i===n-1?1.1:.32;const o=c.createOscillator();o.frequency.value=2950;const tr=c.createOscillator(),tg=c.createGain();tr.frequency.value=32;tg.gain.value=90;tr.connect(tg);tg.connect(o.frequency);const g=c.createGain();g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.12,tt+.02);g.gain.setValueAtTime(.12,tt+d-.04);g.gain.linearRampToValueAtTime(0,tt+d);o.connect(g);g.connect(this.master);o.start(tt);tr.start(tt);o.stop(tt+d);tr.stop(tt+d);tt+=d+.18;}},
+  toggle(){this.on=!this.on;LS.set('kd-mute',this.on?'0':'1');this.init();if(this.master)this.ramp(this.master,this.on?1:0,.15);return this.on;}
+};
+// tarayıcılar sesi ancak bir dokunuştan sonra açar: ilk dokunuşta sesi hazırla
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{try{SND.init();}catch(e){}},{passive:true}));
 // maç animasyonunun temel hızı (1 = eski hız; 0.8 = %20 daha yavaş)
 const TEMPO=0.8;
 function fixEvents(r){
@@ -934,6 +965,7 @@ function initHL(r,T){
   HL.ball={x:.5,y:.5,h:0};HL.carrier=null;
   $('hlPlay').onclick=()=>{if(HL.done){initHL(r,T);HL.playing=true;}else HL.playing=!HL.playing;syncBtns();if(HL.playing)loop();};
   $('hlNext').onclick=()=>{if(HL.done)return;HL.skip=true;HL.playing=true;syncBtns();loop();};
+  $('hlSnd').onclick=()=>{SND.toggle();syncBtns();};
   $('hlSpeed').onclick=()=>{HL.speed=HL.speed===1?2:HL.speed===2?4:1;$('hlSpeed').textContent=HL.speed+'x';};
   $('hlRe').onclick=()=>{initHL(r,T);};
   $('hlSpeed').textContent='1x';
@@ -943,13 +975,14 @@ function initHL(r,T){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){HL.reduced=true;ev.forEach(e=>feed(e.min+"' "+(e.text||{goal:'Gol',save:'Kurtarış',miss:'Kaçan pozisyon',post:'Direk'}[e.type]+' – '+e.player)));}
   syncBtns();draw();
 }
-function syncBtns(){$('hlPlay').textContent=HL.done?'Tekrar izle':HL.playing?'Durdur':'Oynat';}
+function syncBtns(){$('hlPlay').textContent=HL.done?'Tekrar izle':HL.playing?'Durdur':'Oynat';$('hlSnd').textContent=SND.on?'🔊':'🔇';
+  try{SND.init();const live=HL.playing&&!HL.done;if(live&&!HL.kicked){HL.kicked=1;SND.whistle(1,true);}SND.setCrowd(live);}catch(e){}}
 function board(){$('hlScore').innerHTML=`<span style="color:var(--a)">${esc(HL.T[0].name)}</span> <b>${HL.score[0]} – ${HL.score[1]}</b> <span style="color:var(--b)">${esc(HL.T[1].name)}</span>`;$('hlMin').textContent=Math.round(HL.minute)+"'";const pg=$('hlProg');if(pg)pg.style.left=(HL.minute/90*100)+'%';}
 function feed(t){HL.feed.unshift(t.replace('__S0__',HL.score[0]).replace('__S1__',HL.score[1]));HL.feed=HL.feed.slice(0,6);$('hlFeed').innerHTML=HL.feed.map((x,i)=>`<li style="opacity:${1-i*.14}">${esc(x)}</li>`).join('');}
 // sıradaki an: önce oyuncular yerine dönerken dakika ilerler
 function nextEv(){
   HL.i++;
-  if(HL.i>=HL.ev.length){HL.done=true;HL.banner=null;HL.net=null;setTimeout(revealResult,600);HL.playing=false;HL.cur=null;HL.minute=90;board();
+  if(HL.i>=HL.ev.length){if(!HL.done&&HL.playing){try{SND.whistle(3,true);}catch(e){}}HL.done=true;HL.banner=null;HL.net=null;setTimeout(revealResult,600);HL.playing=false;HL.cur=null;HL.minute=90;board();
     feed('Hakem maçı bitirdi! Son skor: '+HL.score.join(' – ')+((HL.r&&HL.r.penalties)?', penaltılarda '+HL.r.penalties:'')+'.');syncBtns();return;}
   const e=HL.ev[HL.i];
   HL.cur=buildScript(e,HL.T,HL.R);HL.ai=-1;HL.phase='reset';HL.pt=0;HL.from={...HL.ball};HL.m0=HL.minute;HL.m1=e.min;HL.carrier=null;HL.over={};HL.cele=null;HL.net=null;HL.dive=0;
@@ -985,7 +1018,7 @@ function ease(p){return p<.5?2*p*p:1-((-2*p+2)**2)/2;}
 function tick(dt){
   const c=HL.cur;HL.pt+=dt;
   if(HL.phase==='reset'){ // dakika ilerler, top bir sonraki atak için hazırlanır
-    if(HL.m0<45&&HL.m1>45&&!HL.ht){HL.ht=1;HL.htT=0;feed('İlk yarı sona erdi: '+HL.score.join(' – ')+'. Takımlar soyunma odasına gidiyor.');}
+    if(HL.m0<45&&HL.m1>45&&!HL.ht){HL.ht=1;HL.htT=0;try{SND.whistle(2,true);}catch(e){}feed('İlk yarı sona erdi: '+HL.score.join(' – ')+'. Takımlar soyunma odasına gidiyor.');}
     if(HL.ht===1){HL.htT+=dt;HL.minute=45;board();HL.banner={t:'DEVRE ARASI',k:0,goal:false,t0:HL.banner&&HL.banner.t==='DEVRE ARASI'?HL.banner.t0:performance.now()};moveTeams(dt,c.k);if(HL.htT<2.4)return;HL.ht=2;HL.banner=null;HL.m0=45;HL.pt=0;feed('İkinci yarı başladı!');}
     const p=Math.min(1,HL.pt/1.1);HL.minute=HL.m0+(HL.m1-HL.m0)*ease(p);board();
     const st=W2(c.k,.5,.3);HL.ball.x=HL.from.x+(st.x-HL.from.x)*ease(p);HL.ball.y=HL.from.y+(st.y-HL.from.y)*ease(p);HL.ball.h=0;
@@ -1017,6 +1050,7 @@ function tick(dt){
       feed(a.say);if(a.kind==='goal'&&c.e.text)feed(c.e.text);
       const mk=$('hlBar').children[HL.i];if(mk)mk.style.opacity=1;
       HL.banner={t:{goal:'GOL!',save:'KURTARIŞ!',post:'DİREK!',miss:'AUT'}[a.kind],k:c.k,goal:a.kind==='goal',t0:performance.now()};
+      try{a.kind==='goal'?SND.goal():SND.ooh();}catch(e){}
       HL.dive=0;HL.phase='after';HL.pt=0;return;
     }
     if(a.t==='pass'||a.t==='cross')HL.carrier=[c.k,a.to];
