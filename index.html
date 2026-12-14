@@ -154,10 +154,10 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
     </div>
   </div>
 
-  <div class="lbl">Bu turun kısıtı</div>
-  <div class="kisit"><small>Sadece bu kurala uyan futbolcular sayılır</small><b id="kisitTxt"></b></div>
+  <div class="lbl" id="kisitLbl">Örnek kısıt sorusu</div>
+  <div class="kisit"><small id="kisitSmall">Sadece fikir vermek için. Bu turun gerçek sorusu "Maça başla"ya basınca açılır.</small><b id="kisitTxt"></b></div>
   <div class="row" style="margin-top:10px">
-    <button class="ghost" id="shuffle">Başka kısıt</button>
+    <button class="ghost" id="shuffle">Başka örnek</button>
     <button class="ghost" id="customBtn">Kendi kısıtını yaz</button>
   </div>
   <div id="customBox" style="display:none;margin-top:10px">
@@ -199,9 +199,8 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
     <div id="lobPeople" style="margin-top:8px"></div>
   </div>
   <div id="lobHost">
-    <div class="lbl">Bu turun kısıtı</div>
-    <div class="kisit"><small>Sadece bu kurala uyan futbolcular sayılır</small><b id="lobKisit"></b></div>
-    <div class="row" style="margin-top:10px"><button class="ghost" id="lobShuffle">Başka kısıt</button></div>
+    <div class="lbl">Bu turun sorusu</div>
+    <div class="kisit"><small>Gizli</small><b id="lobKisit"></b></div>
     <button id="lobStart" style="width:100%;margin-top:16px;font-size:19px;min-height:56px" disabled>Rakip bekleniyor...</button>
   </div>
   <p id="lobGuest" style="color:var(--mute);text-align:center"></p>
@@ -322,7 +321,7 @@ function randKisit(){
 }
 const LINES=['Oyuncuların kartlarına bakılıyor...','Mevkilere uygunluk kontrol ediliyor...','Kısıta uymayanlar ayıklanıyor...','Taktik tahtası çiziliyor...','Hakem düdüğü ağzına götürdü...','Maç simüle ediliyor...'];
 
-let S={mode:'bot',diff:'orta',time:180,kisit:randKisit(),turn:0,teams:[],tally:[0,0,0]};
+let S={mode:'bot',diff:'orta',time:180,kisit:'',example:randKisit(),custom:'',turn:0,teams:[],tally:[0,0,0]};
 function newTeam(name){return {name,form:'4-4-2',players:Array(11).fill(''),chk:Array(11).fill(null)};}
 
 // ---------- saha çizimi
@@ -344,8 +343,13 @@ function show(id){if(id!=='result'&&typeof HL!=='undefined'&&HL){HL.playing=fals
 function seg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);});}
 
 // ---------- kurulum
+// tur başlarken gerçek soru seçilir (örnek sorudan farklı); kendi sorusunu yazdıysa o kullanılır
+function freshKisit(){if(S.custom){S.kisit=S.custom;return;}let k;do{k=randKisit();}while(k===S.example||k===S.kisit);S.kisit=k;}
 function renderSetup(){
-  $('kisitTxt').textContent=S.kisit;
+  $('kisitLbl').textContent=S.custom?'Senin sorun (bu turda kullanılacak)':'Örnek kısıt sorusu';
+  $('kisitSmall').textContent=S.custom?'Kendi yazdığın soru. Rakibin de bu soruyla oynar.':'Sadece fikir vermek için. Bu turun gerçek sorusu "Maça başla"ya basınca açılır.';
+  $('kisitTxt').textContent=S.custom||S.example;
+  const lk=$('lobKisit');if(lk)lk.textContent=S.custom?S.custom:'Maç başlayınca açılacak';
   $('diffBox').style.display=S.mode==='bot'?'':'none';
   $('nameBBox').style.display=S.mode==='pvp'?'':'none';
   $('onlineBox').style.display=S.mode==='online'?'':'none';
@@ -357,9 +361,9 @@ const customSec=()=>{const m=Math.round(+$('customMin').value||0);return Math.ma
 seg($('timeSeg'),v=>{const c=v==='custom';$('customTime').style.display=c?'':'none';S.time=c?customSec():+v;if(c)$('customMin').focus();});
 $('customMin').addEventListener('input',()=>{S.time=customSec();});
 $('customMin').addEventListener('change',()=>{$('customMin').value=S.time/60;});
-$('shuffle').onclick=()=>{let k;do{k=randKisit();}while(k===S.kisit);S.kisit=k;renderSetup();};
+$('shuffle').onclick=()=>{let k;do{k=randKisit();}while(k===S.example);S.example=k;S.custom='';$('customIn').value='';renderSetup();};
 $('customBtn').onclick=()=>{$('customBox').style.display='';$('customIn').focus();};
-$('customOk').onclick=()=>{const v=$('customIn').value.trim();if(v){S.kisit=v;$('customBox').style.display='none';renderSetup();}};
+$('customOk').onclick=()=>{const v=$('customIn').value.trim();if(v){S.custom=v;$('customBox').style.display='none';renderSetup();}};
 renderSetup();
 
 let botPromise=null;
@@ -373,7 +377,7 @@ function startRound(){
   if(S.mode==='bot'){S.teams[1].form=['4-4-2','4-3-3','4-5-1'][Math.random()*3|0];botPromise=makeBot(S.teams[1]);botPromise.catch(()=>{});}
   openBuild();
 }
-$('startBtn').onclick=startRound;
+$('startBtn').onclick=()=>{freshKisit();startRound();};
 
 // ---------- kadro kurma
 let sel=0,timer=null,left=0,locked=false;
@@ -1008,7 +1012,7 @@ function draw(){
   if(HL.done){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,H*.42,W,H*.16);g.fillStyle='#fff';g.font=`800 ${Math.round(W*.09)}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('MAÇ SONU  '+HL.score.join(' – '),W/2,H*.5);}
 }
 
-$('nextBtn').onclick=()=>{let k;do{k=randKisit();}while(k===S.kisit);S.kisit=k;renderSetup();S.mode==='online'?hostRound():startRound();};
+$('nextBtn').onclick=()=>{S.custom='';freshKisit();renderSetup();S.mode==='online'?hostRound():startRound();};
 $('againBtn').onclick=()=>S.mode==='online'?hostRound():startRound();
 $('homeBtn').onclick=()=>{netLeave();S.tally=[0,0,0];S.teams=[];renderSetup();show('setup');};
 
@@ -1028,7 +1032,6 @@ async function netJoin(code,host){
     $('lobCode').textContent=code;
     $('lobHint').textContent=host?'Bu kodu arkadaşına söyle. Arkadaşın oyunu kendi telefonunda açıp "Online" seçsin ve kodu yazsın.':'Odaya girdin. Odayı kuran maçı başlatınca kadro kurma ekranı kendiliğinden açılacak.';
     $('lobHost').style.display=host?'':'none';
-    $('lobKisit').textContent=S.kisit;
     $('netMsg').textContent='';
     show('lobby');netUpdate();
   }catch(e){
@@ -1038,8 +1041,7 @@ async function netJoin(code,host){
 }
 $('hostBtn').onclick=()=>netJoin(randCode(),true);
 $('joinBtn').onclick=()=>{const c=$('codeIn').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('netMsg').textContent='Kod 4 harf ya da rakam olmalı.';return;}netJoin(c,false);};
-$('lobShuffle').onclick=()=>{let k;do{k=randKisit();}while(k===S.kisit);S.kisit=k;$('lobKisit').textContent=k;renderSetup();};
-$('lobStart').onclick=()=>hostRound();
+$('lobStart').onclick=()=>{freshKisit();hostRound();};
 $('lobLeave').onclick=()=>{netLeave();renderSetup();show('setup');};
 // Canlı oda: Supabase Realtime (veritabanı tablosu gerekmez)
 let SB=null;
