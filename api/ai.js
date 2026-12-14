@@ -93,6 +93,7 @@ async function ask(prompt, tier) {
     if (out.status === 200 && out.text) { good[tier] = m; return { ...out, model: m, errors }; }
     errors.push({ model: m, status: out.status, error: out.error || ('boş cevap ' + out.status) });
     if (out.status === 429) cool[m] = Date.now() + (/limit: 0\b|per day|PerDay/i.test(out.error || '') ? 3600e3 : 60e3);
+    if (out.status === 503 || out.status === 500) cool[m] = Date.now() + 30e3; // Google yoğun: bu modeli kısa süre atla
     if (out.status === 400 && /api key/i.test(out.error || '')) break; // anahtar hatalı: diğer modeller de olmaz
     if (good[tier] === m) delete good[tier];
   }

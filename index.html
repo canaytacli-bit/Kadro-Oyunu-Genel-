@@ -573,7 +573,7 @@ function wdGet(q){const k=normN(q);if(!k)return Promise.resolve(null);if(!WDC[k]
   try{const r=await fetch('/api/wd?q='+encodeURIComponent(q),{signal:ac.signal});if(!r.ok)return null;const j=await r.json();return Array.isArray(j.players)?j.players:null;}catch(e){return null;}finally{clearTimeout(tm);}})();
   WDC[k].then(v=>{if(!v)delete WDC[k];});}return WDC[k];}
 const YEAR_NOW=new Date().getFullYear();
-const BAD_TEAM=/under|\bu-?\d\d|youth|women|kadin|reserve|\bb\b|\bii\b|a2|olympic|basket|volley/;
+const BAD_TEAM=/castilla|atletic|under|\bu-?\d\d|youth|women|kadin|reserve|\bb\b|\bii\b|a2|olympic|basket|volley/;
 const clubN=c=>normN(c);
 // bir kulüpte belirli yıldan sonra oynamış mı (bitiş yılı yoksa hâlâ orada sayılır)
 function wdPlayed(P,club,y){const cn=normN(club);return P.clubs.some(c=>{const n=clubN(c.c);if(!n.includes(cn)||BAD_TEAM.test(n)||/national/.test(n))return false;const e=c.e!=null?c.e:(c.s!=null?YEAR_NOW:null);return e!=null&&e>=y;});}
@@ -605,6 +605,8 @@ function wdRule(P,typed){
     if(/oynamış Türk futbolcular$/.test(k))return P.nat.length?wdTurk(P):null;
     if(/dışında 4 büyüklerden hiçbirinde/.test(k))return BIGN.filter(b=>b!==club.n).every(b=>!wdPlayed(P,b,2000));
     return null;}
+  if(/Real Madrid ya da Barcelona'da oynamış/.test(k))return wdPlayed(P,'real madrid',2000)||wdPlayed(P,'barcelona',2000)?null:false;
+  if((m=k.match(/^(\d{4}) sonrası Fransa, İspanya veya Portekiz milli takımında/)))return ['france','spain','portugal'].some(c=>wdNatTeam(P,c+' men',+m[1])||wdNatTeam(P,c+' national football',+m[1]))||(P.clubs.length>=6?false:null);
   const club2=BIG.find(x=>k.includes(x.n+' formasıyla'));if(club2)return wdPlayed(P,club2.n,2000)?null:false;
   return null;
 }
