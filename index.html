@@ -671,6 +671,33 @@ function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.
 function shirtNums(form){const used={},pref={KL:[1],SLB:[3],SĞB:[2],STP:[4,5],MO:[8,6,10],SLO:[11],SĞO:[7],SLK:[11],SĞK:[7],FV:[9,10,19]};
   return FORMS[form].map(p=>{const n=(pref[p[0]]||[]).find(x=>!used[x])||[14,15,16,17,18,20,21,22].find(x=>!used[x]);used[n]=1;return n;});}
 const sur=n=>{n=String(n||'Amatör');return n.length<=13?n:n.split(/\s+/).pop();};
+// sahadaki kısa isim: soyadı, uzunsa kısaltılmış
+const shortNm=n=>{n=String(n||'Amatör').trim();let w=n.split(/\s+/);let s=w[w.length-1];if(w.length>1&&(s.length<=2||/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st)$/i.test(w[w.length-2])))s=w.slice(-2).join(' ');if(/^amat/i.test(n))s='Amatör';return s.length>10?s.slice(0,9)+'.':s;};
+// tüm oyuncu isimleri: önce topla ilgili oyuncular (büyük), sonra diğerleri (küçük); üst üste binen etiket çizilmez ya da yeri değişir
+function drawLabels(g,spots,r,W,H,cols){
+  const placed=[],hit=(a)=>a.x<2||a.x+a.w>W-2||a.y<2||a.y+a.h>H-2||placed.some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h);
+  // önce tüm oyuncu dairelerini engel say, böylece isim kimsenin üstüne gelmez
+  spots.forEach(p=>placed.push({x:p.x-r,y:p.y-r,w:2*r,h:2*r}));
+  const big=Math.max(11,Math.round(W*.032)),small=Math.max(9,Math.round(W*.022));
+  const order=spots.filter(p=>p.key).concat(spots.filter(p=>!p.key));
+  g.textAlign='center';g.textBaseline='middle';
+  order.forEach(p=>{
+    const fs=p.key?big:small,nm=p.key?sur(HL.T[p.tk].players[p.i]||'Amatör'):shortNm(HL.T[p.tk].players[p.i]);
+    g.font=`${p.key?800:700} ${fs}px Inter,sans-serif`;
+    const w=g.measureText(nm).width+(p.key?10:6),h=fs+(p.key?6:3);
+    const tries=[[0,r+2+h/2],[0,-(r+2+h/2)],[r+2+w/2,0],[-(r+2+w/2),0],[0,r+4+h*1.5],[0,-(r+4+h*1.5)]];
+    for(const [dx,dy] of tries){
+      const a={x:p.x+dx-w/2,y:p.y+dy-h/2,w,h};
+      if(hit(a))continue;
+      placed.push(a);
+      g.fillStyle=p.key?'rgba(0,0,0,.78)':'rgba(0,0,0,.45)';g.beginPath();g.roundRect?g.roundRect(a.x,a.y,w,h,3):g.rect(a.x,a.y,w,h);g.fill();
+      if(!p.key){g.fillStyle=cols[p.tk];g.fillRect(a.x,a.y+h-2,w,2);}
+      g.fillStyle='#fff';g.fillText(nm,a.x+w/2,a.y+h/2+1);
+      return;
+    }
+    if(p.key){const a={x:p.x-w/2,y:p.y-r-4-h,w,h};g.fillStyle='rgba(0,0,0,.78)';g.fillRect(a.x,a.y,w,h);g.fillStyle='#fff';g.fillText(nm,p.x,a.y+h/2+1);}
+  });
+}
 // Türkçe ekler: 'e/'a, 'de/'da/'te/'ta, 'in/'ın/'un/'ün
 function vow(n){const m=String(n).toLowerCase().match(/[aeıioöuüáéíóúâ]/g);const v=m?m[m.length-1]:'e';return v;}
 const endsV=n=>/[aeıioöuüáéíóú]$/i.test(n);
@@ -925,18 +952,18 @@ function draw(){
   HL.trail.push({x:HL.ball.x,y:HL.ball.y});if(HL.trail.length>14)HL.trail.shift();
   HL.trail.forEach((p,i)=>{g.fillStyle=`rgba(255,255,255,${i/40})`;g.beginPath();g.arc(X(p.x),Y(p.y),2,0,7);g.fill();});
   const all=[];[0,1].forEach(tk=>HL.pos[tk].forEach((q,i)=>all.push([tk,i,q])));
+  const spots=[];
   all.sort((a,b)=>a[2].y-b[2].y).forEach(([tk,i,q])=>{
-    const x=X(q.x),y=Y(q.y),gkD=i===0&&HL.dive&&c&&tk===c.o;
+    const x=X(q.x),y=Y(q.y);spots.push({tk,i,x,y,key:key.includes(tk+':'+i)});const gkD=i===0&&HL.dive&&c&&tk===c.o;
     g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(x+2,y+3,gkD?r*1.6:r,r*.8,0,0,7);g.fill();
     g.save();g.translate(x,y);if(gkD)g.rotate(HL.dive*.9);
     g.fillStyle=i===0?gkc[tk]:cols[tk];g.strokeStyle=i===0?'#333':dark[tk];g.lineWidth=2.5;
     g.beginPath();if(gkD)g.ellipse(0,0,r*1.5,r*.8,0,0,7);else g.arc(0,0,r,0,7);g.fill();g.stroke();
     g.fillStyle=i===0?'#222':'#fff';g.font=`800 ${Math.round(r*1.05)}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(HL.nums[tk][i],0,1);
     g.restore();
-    if(key.includes(tk+':'+i)){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke();
-      const nm=sur(HL.T[tk].players[i]||'Amatör');g.font=`700 ${Math.max(11,Math.round(W*.032))}px Inter,sans-serif`;g.textBaseline='alphabetic';const tw=g.measureText(nm).width+10;
-      g.fillStyle='rgba(0,0,0,.7)';g.fillRect(x-tw/2,y-r-22,tw,17);g.fillStyle='#fff';g.fillText(nm,x,y-r-9);}
+    if(key.includes(tk+':'+i)){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke();}
   });
+  drawLabels(g,spots,r,W,H,cols);
   // top: yükseldikçe büyür, gölgesi ayrılır
   const bh=HL.ball.h||0,br=Math.max(4,W*.014)*(1+bh*6);
   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(X(HL.ball.x)+2+bh*PW*.6,Y(HL.ball.y)+3+bh*PH*.6,br*.9,br*.6,0,0,7);g.fill();
