@@ -1124,7 +1124,9 @@ async function netJoin(code,host){
   $('netMsg').textContent='Bağlanılıyor...';
   try{
     const r=await openRoom(code);
-    NET={r,code,host,round:0,shown:0,judging:0,opp:null,lastOpp:null};
+    NET={r,code,host,round:0,shown:0,judging:0,opp:null,lastOpp:null,meReady:0};
+    // güvenlik ağı: bir güncelleme kaybolursa diye beklerken her 3 saniyede durumu yeniden gönder ve kontrol et
+    clearInterval(NETHB);NETHB=setInterval(()=>{if(!NET)return;const w=$('judging').classList.contains('on');if(w&&NET.r.resync)NET.r.resync();netUpdate();},3000);
     r.onPeers(netUpdate,e=>{$('lobGuest').textContent='Bağlantı koptu: '+e.message;});
     await r.presence({role:host?'host':'guest',name:myName()});
     S.mode='online';S.tally=[0,0,0];
@@ -1142,6 +1144,7 @@ $('hostBtn').onclick=()=>netJoin(randCode(),true);
 $('joinBtn').onclick=()=>{const c=$('codeIn').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('netMsg').textContent='Kod 4 harf ya da rakam olmalı.';return;}netJoin(c,false);};
 $('lobStart').onclick=()=>{freshKisit();hostRound();};
 $('lobLeave').onclick=()=>{netLeave();renderSetup();show('setup');};
+let NETHB=0;
 // Canlı oda: Supabase Realtime (veritabanı tablosu gerekmez)
 let SB=null;
 async function getSB(){
@@ -1164,10 +1167,11 @@ async function openRoom(code){
     all:()=>list,peers:()=>list,
     onPeers:f=>{subs.push(f);setTimeout(sync,0);},
     presence:async patch=>{for(const k in patch){if(patch[k]===null)delete state[k];else state[k]=patch[k];}await ch.track(Object.assign({},state));},
+    resync:()=>{ch.track(Object.assign({},state)).catch(()=>{});sync();},
     leave:()=>{try{ch.untrack();sb.removeChannel(ch);}catch(e){}}
   };
 }
-function netLeave(){if(NET){try{NET.r.leave();}catch(e){}NET=null;}if(S.mode==='online'){S.mode='online';}}
+function netLeave(){clearInterval(NETHB);if(NET){try{NET.r.leave();}catch(e){}NET=null;}if(S.mode==='online'){S.mode='online';}}
 function oppPeer(){if(!NET)return null;const want=NET.host?'guest':'host';return NET.r.peers().find(p=>!p.isMe&&p.presence&&p.presence.role===want)||null;}
 function hostRound(){
   if(!NET||!NET.host)return;
@@ -1181,6 +1185,7 @@ function teamFrom(p){const t=newTeam(clean(p.name,24)||'Rakip');t.form=FORMS[p.f
   t.players=Array.from({length:11},(_,i)=>clean(Array.isArray(p.players)?p.players[i]:'',40));return t;}
 function netReady(){
   const t=curTeam();
+  NET.meReady=NET.round;
   NET.r.presence({ready:NET.round,form:t.form,players:t.players.map(x=>clean(x,40))});
   $('judgeTitle').textContent='Rakibin kadrosunu bitirmesi bekleniyor';
   $('judgeLine').textContent='Kadron gönderildi. Rakibin hazır olunca hakem karar verecek.';
@@ -1206,10 +1211,10 @@ function netUpdate(){
   // rakip hazırsa kadrosunu al
   const oi=NET.host?1:0;
   if(+op.ready===NET.round&&NET.round>0&&S.teams.length&&Array.isArray(op.players)){const t=teamFrom(op);S.teams[oi].form=t.form;S.teams[oi].players=t.players;S.teams[oi].name=t.name;}
-  if($('judging').classList.contains('on')&&+op.ready!==NET.round)$('judgeLine').textContent='Rakip hâlâ kadrosunu kuruyor...';
+  if($('judging').classList.contains('on')&&NET.shown!==NET.round)$('judgeLine').textContent=+op.ready!==NET.round?'Rakip hâlâ kadrosunu kuruyor...':(NET.host?'İki kadro da hazır, hakem karar veriyor...':'Rakibin kadrosu da hazır. Hakemin kararı bekleniyor...');
   // ev sahibi: iki taraf da hazırsa hakem
-  const mine=NET.r.peers().find(p=>p.sameTab);
-  if(NET.host&&NET.round>0&&+op.ready===NET.round&&mine&&+mine.presence.ready===NET.round&&NET.judging!==NET.round){NET.judging=NET.round;judge();}
+  // kendi hazır olduğumuzu yerelde tutuyoruz (sunucunun bize geri yansıtmasını beklemeden)
+  if(NET.host&&NET.round>0&&+op.ready===NET.round&&NET.meReady===NET.round&&NET.judging!==NET.round){NET.judging=NET.round;judge();}
   // misafir: sonuç geldi mi?
   if(!NET.host&&op.rc&&+op.rc.r===NET.round&&NET.shown!==NET.round){
     const rc=op.rc;if(!NET.parts||NET.parts.r!==NET.round)NET.parts={r:NET.round,d:[]};
