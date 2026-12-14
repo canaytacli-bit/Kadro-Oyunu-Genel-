@@ -1223,7 +1223,9 @@ async function openRoom(code){
   return {
     all:()=>list,peers:()=>list,
     onPeers:f=>{subs.push(f);setTimeout(sync,0);},
-    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete state[k];else state[k]=patch[k];}sync();await track();send();},
+    presence:async patch=>{const before=JSON.stringify(state);for(const k in patch){if(patch[k]===null)delete state[k];else state[k]=patch[k];}
+      if(JSON.stringify(state)===before)return; // değişiklik yoksa gönderme (döngüyü ve gereksiz mesajı önler)
+      setTimeout(sync,0);await track();send();},
     resync:()=>{send();sync();},
     leave:()=>{left=true;clearInterval(hb);clearTimeout(rec);try{ch.untrack();sb.removeChannel(ch);}catch(e){}}
   };
