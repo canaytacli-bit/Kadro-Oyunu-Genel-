@@ -950,7 +950,8 @@ let SB=null;
 async function getSB(){
   if(SB)return SB;
   const c=await fetch('/api/config').then(r=>r.json()).catch(()=>({}));
-  if(!c.supabaseUrl||!window.supabase)throw {code:'no_room',message:'Online sunucu ayarlı değil.'};
+  if(!window.supabase)throw {code:'no_room',message:'Online kütüphanesi yüklenemedi (internet ya da reklam engelleyici).'};
+  if(!c.supabaseUrl||!c.supabaseKey)throw {code:'no_room',message:'Vercel ayarlarında SUPABASE_URL ya da SUPABASE_ANON_KEY eksik.'};
   SB=window.supabase.createClient(c.supabaseUrl,c.supabaseKey);return SB;
 }
 const ME=Math.random().toString(36).slice(2,10);
@@ -961,7 +962,7 @@ async function openRoom(code){
   const sync=()=>{const ps=ch.presenceState();list=Object.keys(ps).map(k=>({peer:k,isMe:k===ME,sameTab:k===ME,presence:(ps[k][ps[k].length-1])||{}}));subs.forEach(f=>f({peers:list}));};
   ch.on('presence',{event:'sync'},sync);
   await new Promise((ok,bad)=>{const t=setTimeout(()=>bad({code:'timeout',message:'Online sunucuya 15 saniyede bağlanılamadı.'}),15000);
-    ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(t);ok();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(t);bad({code:'server',message:'Online oda açılamadı.'});}});});
+    ch.subscribe((st,err)=>{if(st==='SUBSCRIBED'){clearTimeout(t);ok();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){clearTimeout(t);bad({code:'server',message:'Online oda açılamadı ('+st+(err&&err.message?': '+err.message:'')+')'});}});});
   return {
     all:()=>list,peers:()=>list,
     onPeers:f=>{subs.push(f);setTimeout(sync,0);},
