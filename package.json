@@ -1,0 +1,6 @@
+{
+  "name": "kadro-duellosu",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
