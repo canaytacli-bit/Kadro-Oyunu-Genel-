@@ -752,6 +752,8 @@ function keepNames(r){
   if(r.motm){const n=rosterName(T[0],r.motm)||rosterName(T[1],r.motm);if(n)r.motm=n;}
   return r;
 }
+// maç animasyonunun temel hızı (1 = eski hız; 0.8 = %20 daha yavaş)
+const TEMPO=0.8;
 function fixEvents(r){
   const sc=Array.isArray(r.score)?r.score.map(n=>+n||0):[0,0];
   const HOW=['orta','kanat','kontra','uzak','duran','penalti'];
@@ -829,8 +831,6 @@ function initHL(r,T){
   const cv=$('hl');if(!cv)return;
   const ev=fixEvents(r);
   const seed=hashStr(JSON.stringify(ev)+T[0].name+T[1].name);
-// maç animasyonunun temel hızı (1 = eski hız; 0.8 = %20 daha yavaş)
-const TEMPO=0.8;
   HL={cv,T,ev,r,R:rng(seed),i:-1,playing:false,speed:1,score:[0,0],raf:0,minute:0,feed:[],trail:[],nums:T.map(t=>shirtNums(t.form))};
   HL.home=T.map((t,k)=>FORMS[t.form].map(p=>W2(k,p[1]/100,.5-p[2]/200+.02)));
   HL.pos=HL.home.map(a=>a.map(p=>({x:p.x,y:p.y})));
