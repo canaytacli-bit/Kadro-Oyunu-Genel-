@@ -521,7 +521,7 @@ function dupOf(i,name){const n=normN(bareNm(name));return !!n&&curTeam().players
 seg($('formSeg'),v=>{if(locked)return;const t=curTeam();t.form=v;
   for(let i=5;i<11;i++){t.chk[i]=null;if(t.players[i].trim())queueCheck(i);}
   renderSlots();renderBuildPitch();});
-$('ed').addEventListener('input',()=>{if(locked)return;$('edSt').innerHTML='';$('edSt').className='st';$('ed').className='';});
+$('ed').addEventListener('input',()=>{if(locked)return;$('edSt').innerHTML='';$('edSt').className='st';$('ed').className='';prefetch();});
 $('ed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!locked)saveSlot();}});
 $('ed').addEventListener('focus',()=>setTimeout(kbFit,300));
 $('edNext').onclick=()=>{if(!locked)saveSlot();};
@@ -566,16 +566,10 @@ function rosterName(team,name){
     const sc=ws.filter(w=>pw.some(v=>eq(w,v))).length;if(sc>bs){bs=sc;best=p;}});
   return best;
 }
-async function runQueue(t){
-  if(busy)return;busy=true;
-  try{
-    while(queue.size){
-      const ids=[...queue];queue.clear();
-      const f=FORMS[t.form];
-      const items=ids.filter(i=>t.chk[i]&&t.chk[i].st==='wait').map(i=>({slot:i,position:POSNAME[f[i][0]],code:f[i][0],typed:t.chk[i].v}));
-      if(!items.length)continue;
-      let res=[];
-      try{
+// İsim kontrolü (yapay zeka). Sonuçlar kısıt+mevki+isim için saklanır; aynı şey tekrar sorulmaz.
+const PRE={};
+const preKey=it=>S.kisit+'|'+it.code+'|'+normN(it.typed);
+async function checkItems(items){
         const mk=(items,extra)=>`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".${extra||''}
 Her kayıt için karar ver:
 1) Bu isim gerçek bir futbolcuyu gösteriyor mu? Tek kelime (soyad ya da lakap) yazılmışsa o adı taşıyan ve kısıta uyan en bilinen futbolcuyu al. Yazım hatası varsa doğru tam adı bul.
@@ -595,7 +589,7 @@ Her kayıt için bir sonuç döndür:
 - status "position": gerçek ve kısıta uyuyor ama bu mevkiye uymuyor. "alt" alanına oynayabileceği mevki kodlarını yaz.
 "msg": Türkçe, en fazla 12 kelimelik kısa açıklama (ör. "Lukaku forvet, orta sahada oynamadı").
 Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":"...","alt":[]}]}`;
-        const j=await ask(mk(items),'quick');res=Array.isArray(j.results)?j.results:[];
+        const j=await ask(mk(items),'quick');let res=Array.isArray(j.results)?j.results:[];
         // hızlı model "kurala uymuyor" ya da "bulunamadı" dediyse daha bilgili modele (gerekirse internette arayarak) bir kez daha sor
         const doubt=items.filter(it=>{const r=res.find(x=>+x.slot===it.slot);return r&&(r.status==='constraint'||r.status==='unknown');});
         if(doubt.length){try{
@@ -604,6 +598,27 @@ Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":
           const r2=Array.isArray(j2.results)?j2.results:[];
           r2.forEach(x=>{const k=res.findIndex(y=>+y.slot===+x.slot);if(k>=0&&x&&x.status)res[k]=x;});
         }catch(e){}}
+        return res;
+}
+// yazarken, kısa bir duraksamadan sonra kontrolü arka planda başlat (Kaydet'e basınca cevap hazır olsun)
+let preT=0;
+function prefetch(){clearTimeout(preT);preT=setTimeout(()=>{if(locked||!edOpen())return;const t=curTeam(),v=$('ed').value.trim();if(bareNm(v).length<3)return;
+  const f=FORMS[t.form],it={slot:sel,position:POSNAME[f[sel][0]],code:f[sel][0],typed:v},k=preKey(it);if(PRE[k])return;
+  PRE[k]=checkItems([it]).then(r=>{const x=r.find(y=>+y.slot===it.slot)||r[0];if(!x)delete PRE[k];return x;},e=>{delete PRE[k];throw e;});PRE[k].catch(()=>{});},800);}
+async function runQueue(t){
+  if(busy)return;busy=true;
+  try{
+    while(queue.size){
+      const ids=[...queue];queue.clear();
+      const f=FORMS[t.form];
+      const items=ids.filter(i=>t.chk[i]&&t.chk[i].st==='wait').map(i=>({slot:i,position:POSNAME[f[i][0]],code:f[i][0],typed:t.chk[i].v}));
+      if(!items.length)continue;
+      let res=[];
+      try{
+        // daha önce (yazarken) başlatılmış kontrol varsa onu bekle, yoksa şimdi sor
+        const need=items.filter(it=>!PRE[preKey(it)]);
+        if(need.length){const pr=checkItems(need);need.forEach(it=>{const k=preKey(it);PRE[k]=pr.then(r=>{const x=r.find(y=>+y.slot===it.slot);if(!x)delete PRE[k];return x;},e=>{delete PRE[k];throw e;});});}
+        for(const it of items){try{const x=await PRE[preKey(it)];if(x)res.push(Object.assign({},x,{slot:it.slot}));}catch(e){HL_ERR=(e&&e.message)||String(e);}}
       }catch(e){res=[];HL_ERR=(e&&e.message)||String(e);}
       for(const it of items){
         const i=it.slot,c=t.chk[i];
