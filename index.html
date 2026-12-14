@@ -938,6 +938,18 @@ function buildScript(e,T,R){
   const wx=side?.86:.14,gx=.42+R()*.16,A=[];
   const P=(from,to,x,f,kind,say)=>A.push({t:'pass',from,to,at:{x,f},kind,say});
   const D=(p,x,f,say)=>A.push({t:'drib',p,at:{x,f},say});
+  if(e.type==='lost'){ // ara an: paslaşma, sonra top kaybı
+    const od=sur(T[o].players[idxOf(T[o],'',['STP','SLB','SĞB','MO'],R)]||'Amatör oyuncu');
+    const f0=.3+R()*.1;
+    P(cb,mid,.4+R()*.2,f0,'ground',`${e.min}' ${tm.name} topu ayağında tutuyor, ${N(cb)} pasını ${dat(N(mid))} verdi.`);
+    if(R()<.6)P(mid,fb,wx,f0+.12,'ground',`${N(mid)} oyunu kanada, ${dat(N(fb))} yaydı.`);
+    else D(mid,.5+(R()-.5)*.2,f0+.12,`${N(mid)} topu orta sahada sürüyor.`);
+    const last=A[A.length-1].to??A[A.length-1].p;
+    P(last,wg,wx*.7+.15,f0+.3,e.v==='ofsayt'?'through':'ground',`${N(last)} ileride ${dat(N(wg))} baktı.`);
+    const say={kesildi:`${od} araya girdi, ${T[o].name} topu kazandı.`,ofsayt:`Ofsayt! Yan hakem bayrağını kaldırdı, ${N(wg)} ofsayttaydı.`,faul:`Faul! ${od} ${dat(N(wg))} arkadan girdi, hakem oyunu durdurdu.`}[e.v];
+    A.push({t:'out',kind:'lost',v:e.v,at:{x:wx*.6+.2,f:f0+.36},say});
+    return {k,o,acts:A,shooter:wg,how:'lost',e};
+  }
   if(how==='penalti'){
     A.push({t:'place',at:{x:.5,f:.885},p:sh,say:`${e.min}' Penaltı! Topun başında ${N(sh)}.`,set:'pen'});
     A.push({t:'shot',p:sh,kind:'pen',say:`${N(sh)} koştu ve vurdu...`});
@@ -977,25 +989,35 @@ function buildScript(e,T,R){
   A.push({t:'out',kind:e.type,at:out,say:e.text&&e.type!=='goal'?e.text:endSay,shooter});
   return {k,o,acts:A,shooter,how,e};
 }
+// maçı uzatan ara anlar: atak kurulur ama kesilir, ofsayt ya da faulle biter
+function addFillers(ev,R){
+  const out=[],pts=[0,...ev.map(e=>e.min),91];
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1],gap=b-a,n=Math.floor(gap/7);
+    for(let j=1;j<=n;j++){const m=Math.round(a+gap*j/(n+1));if(m<=1||m>=90||m===45)continue;
+      out.push({min:m,team:R()<.5?0:1,type:'lost',v:['kesildi','kesildi','kesildi','ofsayt','faul'][R()*5|0],how:'',player:'',assist:'',text:''});}
+  }
+  return ev.concat(out).sort((x,y)=>x.min-y.min||(x.type==='lost'?-1:1));
+}
 function initHL(r,T){
   if(HL){HL.playing=false;if(HL.raf)cancelAnimationFrame(HL.raf);if(HL.ro)HL.ro.disconnect();}
   const cv=$('hl');if(!cv)return;
-  const ev=fixEvents(r);
-  const seed=hashStr(JSON.stringify(ev)+T[0].name+T[1].name);
+  const ev0=fixEvents(r);
+  const seed=hashStr(JSON.stringify(ev0)+T[0].name+T[1].name);const ev=addFillers(ev0,rng(seed^0x5bd1));
   HL={cv,T,ev,r,R:rng(seed),i:-1,playing:false,speed:1,score:[0,0],raf:0,minute:0,feed:[],trail:[],nums:T.map(t=>shirtNums(t.form))};
   HL.home=T.map((t,k)=>FORMS[t.form].map(p=>W2(k,p[1]/100,.5-p[2]/200+.02)));
   HL.pos=HL.home.map(a=>a.map(p=>({x:p.x,y:p.y})));
-  HL.ball={x:.5,y:.5,h:0};HL.carrier=null;
+  HL.ball={x:.5,y:.5,h:0};HL.carrier=null;HL.restart={kind:'kick',t:0};
   $('hlPlay').onclick=()=>{if(HL.done){initHL(r,T);HL.playing=true;}else HL.playing=!HL.playing;syncBtns();if(HL.playing)loop();};
   $('hlNext').onclick=()=>{if(HL.done)return;HL.skip=true;HL.playing=true;syncBtns();loop();};
   $('hlSnd').onclick=()=>{SND.toggle();syncBtns();};
   $('hlSpeed').onclick=()=>{HL.speed=HL.speed===1?2:HL.speed===2?4:1;$('hlSpeed').textContent=HL.speed+'x';};
   $('hlRe').onclick=()=>{initHL(r,T);};
   $('hlSpeed').textContent='1x';
-  $('hlBar').innerHTML=ev.map(e=>`<i class="${e.type==='goal'?'g':''}" style="left:${e.min/90*100}%;opacity:0;background:${e.type==='goal'?color(e.team):'rgba(255,255,255,.5)'}"></i>`).join('')+'<b id="hlProg"></b>';
+  $('hlBar').innerHTML=ev.map(e=>e.type==='lost'?'<i style="display:none"></i>':`<i class="${e.type==='goal'?'g':''}" style="left:${e.min/90*100}%;opacity:0;background:${e.type==='goal'?color(e.team):'rgba(255,255,255,.5)'}"></i>`).join('')+'<b id="hlProg"></b>';
   if(window.ResizeObserver){const ro=new ResizeObserver(draw);ro.observe(cv);HL.ro=ro;}
   board();feed('Hakem başlama düdüğünü çaldı. Oynat\'a bas, maçı izle.');
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){HL.reduced=true;ev.forEach(e=>feed(e.min+"' "+(e.text||{goal:'Gol',save:'Kurtarış',miss:'Kaçan pozisyon',post:'Direk'}[e.type]+' – '+e.player)));}
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){HL.reduced=true;ev.filter(e=>e.type!=='lost').forEach(e=>feed(e.min+"' "+(e.text||{goal:'Gol',save:'Kurtarış',miss:'Kaçan pozisyon',post:'Direk'}[e.type]+' – '+e.player)));}
   syncBtns();draw();
 }
 function syncBtns(){$('hlPlay').textContent=HL.done?'Tekrar izle':HL.playing?'Durdur':'Oynat';$('hlSnd').textContent=SND.on?'🔊':'🔇';
@@ -1008,7 +1030,9 @@ function nextEv(){
   if(HL.i>=HL.ev.length){if(!HL.done&&HL.playing){try{SND.whistle(3,true);}catch(e){}}HL.done=true;HL.banner=null;HL.net=null;setTimeout(revealResult,600);HL.playing=false;HL.cur=null;HL.minute=90;board();
     feed('Hakem maçı bitirdi! Son skor: '+HL.score.join(' – ')+((HL.r&&HL.r.penalties)?', penaltılarda '+HL.r.penalties:'')+'.');syncBtns();return;}
   const e=HL.ev[HL.i];
-  HL.cur=buildScript(e,HL.T,HL.R);HL.ai=-1;HL.phase='reset';HL.pt=0;HL.from={...HL.ball};HL.m0=HL.minute;HL.m1=e.min;HL.carrier=null;HL.over={};HL.cele=null;HL.net=null;HL.dive=0;
+  HL.cur=buildScript(e,HL.T,HL.R);HL.ai=-1;HL.phase='reset';HL.pt=0;HL.from={...HL.ball};
+  HL.m0=HL.minute;HL.m1=e.min;HL.carrier=null;HL.over={};HL.cele=null;HL.net=null;HL.dive=0;HL.ballFrom=null;
+  if(HL.restart){beginRestart(HL.restart);HL.restart=null;}
 }
 function startAct(){
   const c=HL.cur;HL.ai++;HL.pt=0;HL.from={...HL.ball};HL.over={};HL.banner=null;
@@ -1031,18 +1055,74 @@ function loop(){
   const step=now=>{
     HL.raf=0;if(!HL.playing)return draw();
     let dt=Math.min(.05,(now-last)/1000)*HL.speed*TEMPO;last=now;
-    if(HL.skip){HL.skip=false;if(HL.cur&&HL.phase!=='reset'){HL.cur=null;}}
+    if(HL.skip){HL.skip=false;if(HL.cur&&RESTART_PH.includes(HL.phase)){HL.phase='reset';HL.pt=0;HL.from={...HL.ball};}else if(HL.cur&&HL.phase!=='reset'){endEvent();}}
     if(!HL.cur){nextEv();if(HL.done){draw();return;}}
     tick(dt);draw();HL.raf=requestAnimationFrame(step);
   };
   HL.raf=requestAnimationFrame(step);
 }
 function ease(p){return p<.5?2*p*p:1-((-2*p+2)**2)/2;}
+// ---- oyunun yeniden başlaması: gol sonrası santra, kaleci, aut atışı, uzaklaştırma
+const RESTART_PH=['regroup','kickoff','keeper','goalkick','clear'];
+const gkPh=ph=>ph==='goalkick';
+// biten anın sonucuna göre bir sonraki anın nasıl başlayacağını kaydet
+function endEvent(){const c=HL.cur;if(c){const a=c.acts[c.acts.length-1];const kind=a&&a.t==='out'?a.kind:'miss';
+  const v=a&&a.v;HL.restart={kind:kind==='goal'?'kick':kind==='save'?'keeper':kind==='miss'?'goalkick':kind==='lost'?(v==='kesildi'?'win':'freekick'):'clear',t:c.o};}HL.cur=null;}
+const fvIdx=tk=>{const f=FORMS[HL.T[tk].form];const i=f.findIndex(p=>p[0]==='FV');return i>0?i:f.length-1;};
+const idxCode=(tk,codes)=>{const f=FORMS[HL.T[tk].form];const i=f.findIndex(p=>codes.includes(p[0]));return i>0?i:5;};
+function beginRestart(rs){
+  HL.rs=rs;HL.pt=0;HL.carrier=null;HL.over={};HL.cele=null;if(!HL.banner||HL.banner.t!=='DEVRE ARASI')HL.banner=null;HL.net=null;HL.dive=0;HL.from={...HL.ball};const t=rs.t,N=i=>sur(HL.T[t].players[i]||'Amatör oyuncu');
+  if(rs.kind==='kick'){HL.phase='regroup';}
+  else if(rs.kind==='keeper'){HL.phase='keeper';HL.carrier=null;HL.rsTo=idxCode(t,Math.random()<.5?['SLB','STP']:['SĞB','STP']);}
+  else if(rs.kind==='goalkick'){HL.phase='goalkick';HL.kicker=0;const w=W2(t,.5+(Math.random()-.5)*.2,.07);HL.ball={x:w.x,y:w.y,h:0};HL.rsTo=idxCode(t,['MO','FV']);feed(N(0)+' kale vuruşunu kullanacak.');}
+  else if(rs.kind==='freekick'){HL.phase='goalkick';HL.kicker=idxCode(t,['STP']);HL.ball.h=0;HL.rsTo=idxCode(t,['MO','SLO','SĞO','FV']);feed(N(HL.kicker)+' serbest vuruşu hızlı kullanıyor.');}
+  else if(rs.kind==='win'){HL.phase='clear';HL.rsTo=idxCode(t,['MO','SLO','SĞO']);}
+  else {HL.phase='clear';HL.rsTo=idxCode(t,['MO','SLO','SĞO']);feed(HL.T[t].name+' savunması topu uzaklaştırdı.');}
+}
+function tickRestart(dt){
+  const rs=HL.rs,t=rs.t,pos=HL.pos[t];
+  if(HL.phase==='regroup'){ // herkes kendi yarı sahasına döner, top orta noktaya gelir
+    const p=Math.min(1,HL.pt/1.4);HL.ball.x=HL.from.x+(.5-HL.from.x)*ease(p);HL.ball.y=HL.from.y+(.5-HL.from.y)*ease(p);HL.ball.h=0;
+    moveHome(dt,t);
+    const far=HL.pos.some((ps,tk)=>ps.some((q,i)=>Math.hypot(q.x-HL.home[tk][i].x,q.y-HL.home[tk][i].y)>.03&&!(tk===t&&i===fvIdx(t))));
+    if((HL.pt>1.6&&!far)||HL.pt>5.5){HL.phase='kickoff';HL.pt=0;HL.ball={x:.5,y:.5,h:0};const k=fvIdx(t);HL.carrier=[t,k];
+      feed(HL.i===0?HL.T[t].name+' santrayla oyunu başlattı.':'Santra: '+HL.T[t].name+' oyunu yeniden başlatıyor.');
+      if(HL.i>0)try{SND.whistle(1,false);}catch(e){}}
+    return;}
+  if(HL.phase==='kickoff'){ // santra: top orta noktadan geriye, orta sahaya
+    moveHome(dt,t);const to=idxCode(t,['MO']),q=pos[to];
+    if(HL.pt<.6)return;const p=Math.min(1,(HL.pt-.6)/.7);HL.carrier=null;
+    HL.ball.x=.5+(q.x-.5)*p;HL.ball.y=.5+(q.y-.5)*p;HL.ball.h=0;
+    if(p>=1){HL.carrier=[t,to];toReset();}return;}
+  if(HL.phase==='keeper'){ // kaleci topu tutar, bir süre bekler, beke atar
+    moveTeams(dt,t);const g=pos[0];
+    if(HL.pt<1.0){const h={x:g.x,y:g.y+(t===0?-.012:.012)},q=Math.min(1,HL.pt/.45);HL.ball={x:HL.from.x+(h.x-HL.from.x)*q,y:HL.from.y+(h.y-HL.from.y)*q,h:Math.sin(Math.PI*q)*.03};if(q>=1)HL.carrier=[t,0];return;}
+    const q=pos[HL.rsTo],p=Math.min(1,(HL.pt-1.0)/.8);HL.carrier=null;HL.ball.x=g.x+(q.x-g.x)*p;HL.ball.y=g.y+(q.y-g.y)*p;HL.ball.h=Math.sin(Math.PI*p)*.03;
+    if(p>=1){HL.carrier=[t,HL.rsTo];toReset();}return;}
+  if(HL.phase==='goalkick'){ // kale vuruşu: kaleci topa gelir ve uzun vurur
+    const g=pos[HL.kicker||0];moveTeams(dt,t);
+    if(HL.pt<1.1){step(g,{x:HL.ball.x,y:HL.ball.y+(t===0?.015:-.015)},dt,.25);return;}
+    if(!HL.gkFrom)HL.gkFrom={...HL.ball};const f=HL.gkFrom,q=pos[HL.rsTo],p=Math.min(1,(HL.pt-1.1)/1.2);
+    HL.ball.x=f.x+(q.x-f.x)*p;HL.ball.y=f.y+(q.y-f.y)*p;HL.ball.h=Math.sin(Math.PI*p)*.09;
+    if(p>=1){HL.gkFrom=null;HL.carrier=[t,HL.rsTo];toReset();}return;}
+  if(HL.phase==='clear'){ // seken top savunmadan uzaklaştırılır
+    moveTeams(dt,t);const q=pos[HL.rsTo],p=Math.min(1,HL.pt/1.1);
+    HL.ball.x=HL.from.x+(q.x-HL.from.x)*p;HL.ball.y=HL.from.y+(q.y-HL.from.y)*p;HL.ball.h=Math.sin(Math.PI*p)*.06;
+    if(p>=1){HL.carrier=[t,HL.rsTo];toReset();}return;}
+}
+// yeniden başlama bitti: topu kazanan takım ataklar ya da rakip topu kapar
+function toReset(){HL.phase='reset';HL.pt=0;HL.from={...HL.ball};HL.possT=HL.rs?HL.rs.t:null;HL.rs=null;}
+// herkes kendi diziliş yerine; santrayı yapan forvet orta noktada
+function moveHome(dt,kt){[0,1].forEach(tk=>HL.pos[tk].forEach((q,i)=>{let w=HL.home[tk][i];
+  if(tk===kt&&i===fvIdx(kt))w={x:.5,y:.5+(kt===0?.02:-.02)};
+  step(q,w,dt,.48);}));}
 function tick(dt){
   const c=HL.cur;HL.pt+=dt;
+  if(RESTART_PH.includes(HL.phase)){tickRestart(dt);return;}
   if(HL.phase==='reset'){ // dakika ilerler, top bir sonraki atak için hazırlanır
+    if(HL.possT!=null){if(HL.possT!==c.k&&c.how!=='lost'&&!['penalti','duran','kontra'].includes(c.how))feed(HL.T[c.k].name+' baskı yaptı ve topu geri kazandı.');HL.possT=null;}
     if(HL.m0<45&&HL.m1>45&&!HL.ht){HL.ht=1;HL.htT=0;try{SND.whistle(2,true);}catch(e){}feed('İlk yarı sona erdi: '+HL.score.join(' – ')+'. Takımlar soyunma odasına gidiyor.');}
-    if(HL.ht===1){HL.htT+=dt;HL.minute=45;board();HL.banner={t:'DEVRE ARASI',k:0,goal:false,t0:HL.banner&&HL.banner.t==='DEVRE ARASI'?HL.banner.t0:performance.now()};moveTeams(dt,c.k);if(HL.htT<2.4)return;HL.ht=2;HL.banner=null;HL.m0=45;HL.pt=0;feed('İkinci yarı başladı!');}
+    if(HL.ht===1){HL.htT+=dt;HL.minute=45;board();HL.banner={t:'DEVRE ARASI',k:0,goal:false,t0:HL.banner&&HL.banner.t==='DEVRE ARASI'?HL.banner.t0:performance.now()};moveTeams(dt,c.k);if(HL.htT<2.4)return;HL.ht=2;HL.banner=null;HL.m0=45;HL.minute=45;feed('İkinci yarı başladı!');try{SND.whistle(1,false);}catch(e){}beginRestart({kind:'kick',t:1});return;}
     const p=Math.min(1,HL.pt/1.1);HL.minute=HL.m0+(HL.m1-HL.m0)*ease(p);board();
     const st=W2(c.k,.5,.3);HL.ball.x=HL.from.x+(st.x-HL.from.x)*ease(p);HL.ball.y=HL.from.y+(st.y-HL.from.y)*ease(p);HL.ball.h=0;
     if(HL.ht!==1)HL.banner=null;HL.pen=false;
@@ -1052,7 +1132,8 @@ function tick(dt){
   }
   if(HL.phase==='after'){ // gol sevinci ya da oyunun durması
     moveTeams(dt,c.k);
-    if(HL.pt>2.2){HL.cur=null;}
+    const lost=c.acts[c.acts.length-1].kind==='lost';
+    if(HL.pt>(HL.cele!=null?3.4:lost?1.0:2.0))endEvent();
     return;
   }
   const a=c.acts[HL.ai],p=Math.min(1,HL.pt/a.dur),z=ease(p);
@@ -1064,13 +1145,14 @@ function tick(dt){
     if(a.kind==='post'&&p>.55){const back=W2(c.k,a.at.x<.5?.3:.7,.82);const q=(p-.55)/.45;HL.ball.x=a.w.x+(back.x-a.w.x)*q;HL.ball.y=a.w.y+(back.y-a.w.y)*q;HL.ball.h=Math.sin(Math.PI*q)*.03;}
     else if(a.kind==='save'&&p>.6){const q=(p-.6)/.4;const sp=W2(c.k,a.at.x<.5?.25:.75,1.03);HL.ball.x=a.w.x+(sp.x-a.w.x)*q;HL.ball.y=a.w.y+(sp.y-a.w.y)*q;HL.ball.h=Math.sin(Math.PI*q)*.04;}
     else{const pp=a.kind==='post'?Math.min(1,p/.55):a.kind==='save'?Math.min(1,p/.6):p;const w=tgt||a.w;HL.ball.x=HL.from.x+(w.x-HL.from.x)*pp;HL.ball.y=HL.from.y+(w.y-HL.from.y)*pp;HL.ball.h=(c.acts[HL.ai-1]&&c.acts[HL.ai-1].kind==='long'?Math.sin(Math.PI*pp)*.025:0);}
-    const gk=HL.pos[c.o][0],gp=Math.min(1,p*1.6);gk.x=a.gk0.x+(a.gk1.x-a.gk0.x)*gp;HL.dive=a.kind!=='miss'&&p>.2?(a.gk1.x>a.gk0.x?1:-1):0;
+    const gk=HL.pos[c.o][0],gp=Math.min(1,p*1.6);gk.x=a.gk0.x+(a.gk1.x-a.gk0.x)*gp;HL.dive=a.kind!=='miss'&&a.kind!=='lost'&&p>.2?(a.gk1.x>a.gk0.x?1:-1):0;
   }
   moveTeams(dt,c.k);
   if(p>=1){
     if(a.t==='out'){
       if(a.kind==='goal'){HL.score[c.k]++;board();HL.net={k:c.k,x:a.w.x,t:0};HL.cele=a.shooter;}
       feed(a.say);if(a.kind==='goal'&&c.e.text)feed(c.e.text);
+      if(a.kind==='lost'){HL.banner=a.v==='kesildi'?null:{t:a.v==='ofsayt'?'OFSAYT':'FAUL',k:c.k,goal:false,t0:performance.now()};if(a.v!=='kesildi')try{SND.whistle(1,false);}catch(e){}HL.phase='after';HL.pt=0;return;}
       const mk=$('hlBar').children[HL.i];if(mk)mk.style.opacity=1;
       HL.banner={t:{goal:'GOL!',save:'KURTARIŞ!',post:'DİREK!',miss:'AUT'}[a.kind],k:c.k,goal:a.kind==='goal',t0:performance.now()};
       try{a.kind==='goal'?SND.goal():SND.ooh();}catch(e){}
