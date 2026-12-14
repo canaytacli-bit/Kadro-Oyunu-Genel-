@@ -1190,19 +1190,42 @@ async function getSB(){
 }
 const ME=Math.random().toString(36).slice(2,10);
 async function openRoom(code){
-  const sb=await getSB();
-  const ch=sb.channel('kd-'+code.toLowerCase(),{config:{presence:{key:ME}}});
-  let state={code},subs=[],list=[];
-  const sync=()=>{const ps=ch.presenceState();list=Object.keys(ps).map(k=>({peer:k,isMe:k===ME,sameTab:k===ME,presence:(ps[k][ps[k].length-1])||{}}));subs.forEach(f=>f({peers:list}));};
-  ch.on('presence',{event:'sync'},sync);
-  await new Promise((ok,bad)=>{const t=setTimeout(()=>bad({code:'timeout',message:'Online sunucuya 15 saniyede bağlanılamadı.'}),15000);
-    ch.subscribe((st,err)=>{if(st==='SUBSCRIBED'){clearTimeout(t);ok();}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){clearTimeout(t);bad({code:'server',message:'Online oda açılamadı ('+st+(err&&err.message?': '+err.message:'')+')'});}});});
+  // Supabase: "presence" sadece kimin odada olduğunu (rol, ad) tutar ve nadiren değişir.
+  // Oyun durumu (tur, hazır, kadro, sonuç) "broadcast" mesajlarıyla gider ve 4 sn'de bir tekrarlanır;
+  // böylece Supabase'in "çok sık presence güncellemesi" sınırına takılmayız, kaybolan mesaj da kendiliğinden telafi edilir.
+  const sb=await getSB(),topic='kd-'+code.toLowerCase();
+  let state={code},subs=[],list=[],peerSt={},ch=null,left=false,lastIdent='',rec=0,hb=0;
+  const sync=()=>{if(!ch)return;const ps=ch.presenceState();
+    list=Object.keys(ps).map(k=>{const m=(ps[k][ps[k].length-1])||{};return {peer:k,isMe:k===ME,sameTab:k===ME,presence:Object.assign({},m,k===ME?state:(peerSt[k]||{}))};});
+    subs.forEach(f=>f({peers:list}));};
+  const ident=()=>({code:state.code,role:state.role||null,name:state.name||null});
+  const track=()=>{const id=JSON.stringify(ident());if(id===lastIdent||!ch)return Promise.resolve();lastIdent=id;return ch.track(ident()).catch(()=>{});};
+  const send=()=>{if(ch&&!left)ch.send({type:'broadcast',event:'st',payload:{k:ME,s:state}}).catch(()=>{});};
+  const connect=()=>new Promise((ok,bad)=>{
+    const c=ch=sb.channel(topic,{config:{presence:{key:ME},broadcast:{self:false}}});
+    c.on('presence',{event:'sync'},sync);
+    c.on('presence',{event:'join'},({key})=>{if(key!==ME)send();});
+    c.on('broadcast',{event:'st'},({payload})=>{if(payload&&payload.k&&payload.k!==ME){peerSt[payload.k]=payload.s||{};sync();}});
+    let first=true;const t=setTimeout(()=>{if(first){first=false;bad({code:'timeout',message:'Online sunucuya 15 saniyede bağlanılamadı.'});}},15000);
+    c.subscribe((st,err)=>{
+      if(c!==ch)return;
+      if(st==='SUBSCRIBED'){if(first){first=false;clearTimeout(t);ok();}else{lastIdent='';track();send();}}
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){
+        if(first){first=false;clearTimeout(t);bad({code:'server',message:'Online oda açılamadı ('+st+(err&&err.message?': '+err.message:'')+')'});}
+        else reconnect();}
+    });
+  });
+  // bağlantı koparsa 1,5 sn sonra aynı odaya yeniden bağlan
+  const reconnect=()=>{if(left||rec)return;rec=setTimeout(async()=>{rec=0;const old=ch;try{sb.removeChannel(old);}catch(e){}
+    try{await connect();lastIdent='';await track();send();}catch(e){reconnect();}},1500);};
+  await connect();
+  hb=setInterval(send,4000);
   return {
     all:()=>list,peers:()=>list,
     onPeers:f=>{subs.push(f);setTimeout(sync,0);},
-    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete state[k];else state[k]=patch[k];}await ch.track(Object.assign({},state));},
-    resync:()=>{ch.track(Object.assign({},state)).catch(()=>{});sync();},
-    leave:()=>{try{ch.untrack();sb.removeChannel(ch);}catch(e){}}
+    presence:async patch=>{for(const k in patch){if(patch[k]===null)delete state[k];else state[k]=patch[k];}sync();await track();send();},
+    resync:()=>{send();sync();},
+    leave:()=>{left=true;clearInterval(hb);clearTimeout(rec);try{ch.untrack();sb.removeChannel(ch);}catch(e){}}
   };
 }
 function netLeave(){clearInterval(NETHB);if(NET){try{NET.r.leave();}catch(e){}NET=null;}if(S.mode==='online'){S.mode='online';}}
