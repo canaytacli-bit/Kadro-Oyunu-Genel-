@@ -108,6 +108,38 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 .stBar{display:flex;gap:4px;height:8px}.stBar i{border-radius:4px;display:block}
 .topRow{display:flex;gap:10px;align-items:stretch}.topRow .kisit{flex:1}
 .quizTag{display:inline-block;margin:2px 0 6px;padding:4px 10px;border-radius:999px;background:var(--a);color:#fff;font-weight:800;font-size:14px}
+.editor{position:sticky;bottom:0;z-index:5;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 -6px 18px rgba(0,0,0,.35);margin-top:12px}
+.edHead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.edCode{min-width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 18px "Saira Condensed",sans-serif;background:var(--tc,var(--a));color:#fff;border:3px solid #fff}
+.edTitle b{display:block;font:800 24px/1 "Saira Condensed",sans-serif}
+.edTitle small{color:var(--mute);font-size:13px}
+#ed{font-size:19px;min-height:54px;border-width:3px}
+.editor .st{font-size:14px;line-height:1.4;margin-top:8px}
+.editor .st:empty{display:none}
+.editor .st.bad{color:#ff8a8a}.editor .st.ok{color:#7dff9e}.editor .st.wait,.editor .st.typo,.editor .st.err{color:var(--warn)}
+.editor .st button{min-height:40px;padding:6px 14px;margin:6px 6px 0 0;font-size:15px}
+.edNav{display:grid;grid-template-columns:56px 72px minmax(0,1fr);gap:8px;margin-top:10px}
+.edNav button{min-height:50px;padding:6px}
+.tip{background:rgba(255,255,255,.05);border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
+.tip summary{font-weight:800;cursor:pointer}
+.tip p{margin:8px 0 0}
+.tip .ex{display:flex;flex-wrap:wrap;gap:6px}
+.tip .ex span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700}
+.slots{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.srow{display:grid;grid-template-columns:40px minmax(0,1fr) 20px;gap:6px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;min-height:46px;padding:6px 8px;font-weight:600}
+.srow .c{font:800 14px "Saira Condensed",sans-serif;color:var(--mute);text-align:center}
+.srow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.srow .n.empty{color:var(--mute);font-weight:400}
+.srow .i{font-weight:900;text-align:center}
+.srow.sel{border-color:var(--warn);box-shadow:0 0 0 2px var(--warn) inset}
+.srow.ok{border-color:#3fcf6b}.srow.ok .i{color:#7dff9e}
+.srow.bad{border-color:#ff6b6b}.srow.bad .i{color:#ff8a8a}.srow.bad .n{text-decoration:line-through;opacity:.8}
+.srow.wait .i,.srow.typo .i,.srow.err .i{color:var(--warn)}
+.chip.st-ok .shirt{box-shadow:0 0 0 3px #3fcf6b,0 2px 6px rgba(0,0,0,.35)}
+.chip.st-wait .shirt,.chip.st-typo .shirt,.chip.st-err .shirt{box-shadow:0 0 0 3px var(--warn),0 2px 6px rgba(0,0,0,.35)}
+.chip.st-bad .shirt{box-shadow:0 0 0 3px #ff6b6b,0 2px 6px rgba(0,0,0,.35)}
+.chip.sel .shirt{transform:scale(1.18)}
+@media(max-width:760px){#buildPitch{max-width:420px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
@@ -222,6 +254,18 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
       <div class="pitch" id="buildPitch" style="margin-top:12px"></div>
     </div>
     <div>
+      <div class="editor" id="editor">
+        <div class="edHead"><span class="edCode" id="edCode">KL</span><div class="edTitle"><b id="edPos">Kaleci</b><small id="edCount"></small></div></div>
+        <input type="text" id="ed" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Futbolcu adı, örn: Adriano (Beşiktaş)">
+        <div class="st" id="edSt"></div>
+        <div class="edNav"><button class="ghost" id="edPrev" aria-label="Önceki mevki">◀</button><button class="ghost" id="edClear">Sil</button><button id="edNext">Kaydet, sonraki ▶</button></div>
+      </div>
+      <details class="tip" id="tipBox" open><summary>💡 Yapay zeka oyuncuyu bulamazsa</summary>
+        <p>Aynı isimde birden fazla futbolcu varsa yanına parantez içinde <b>takımını, ülkesini ya da yılını</b> yaz:</p>
+        <p class="ex"><span>Adriano (Beşiktaş)</span><span>Ronaldo (Brezilya)</span><span>Emre (Fenerbahçe 2010)</span></p>
+        <p>Sadece soyadı yazmak da çoğu zaman yeter: <i>Quaresma</i>, <i>Hagi</i>.</p>
+      </details>
+      <div class="lbl" style="margin-top:14px">Kadron <span id="fillCount"></span></div>
       <div class="slots" id="slots"></div>
       <div id="buildMsg" class="lbl"></div>
       <button id="doneBtn" style="width:100%;margin-top:8px;font-size:18px;min-height:54px">Kadroyu tamamla</button>
@@ -329,9 +373,9 @@ function pitchHTML(team,color,opts={}){
   const f=FORMS[team.form];
   let h='<i class="half"></i><i class="circ"></i><i class="boxT"></i><i class="boxB"></i><i class="smT"></i><i class="smB"></i>';
   h+=f.map((p,i)=>{
-    const nm=team.players[i]||'',bad=opts.bad&&opts.bad[i];
-    const short=nm?nm.trim().split(/\s+/).slice(-1)[0]:POSNAME[p[0]];
-    return `<button class="chip${nm?'':' empty'}${opts.sel===i?' sel':''}${bad?' bad':''}" data-i="${i}" style="left:${p[1]}%;top:${p[2]}%;--tc:${color}" aria-label="${esc(POSNAME[p[0]]+': '+(nm||'boş'))}"><span class="shirt">${esc(p[0])}</span><span class="nm">${esc(short)}</span></button>`;
+    const nm=team.players[i]||'',bad=opts.bad&&opts.bad[i],stc=opts.chk&&opts.chk[i]?' st-'+opts.chk[i].st:'';
+    const short=nm?shortNm(nm):POSNAME[p[0]];
+    return `<button class="chip${nm?'':' empty'}${opts.sel===i?' sel':''}${bad?' bad':''}${stc}" data-i="${i}" style="left:${p[1]}%;top:${p[2]}%;--tc:${color}" aria-label="${esc(POSNAME[p[0]]+': '+(nm||'boş'))}"><span class="shirt">${esc(p[0])}</span><span class="nm">${esc(short)}</span></button>`;
   }).join('');
   return h;
 }
@@ -390,7 +434,7 @@ function openBuild(){
   $('buildKisit').textContent=S.kisit;
   $('formSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===t.form));
   renderSlots();renderBuildPitch();$('buildMsg').textContent='';$('buildMsg').dataset.warned='';
-  $('doneBtn').disabled=false;
+  $('doneBtn').disabled=false;$('ed').disabled=false;document.querySelectorAll('.edNav button').forEach(x=>x.disabled=false);
   clearInterval(timer);
   if(S.time){left=S.time;$('clock').style.display='';drawClock();
     timer=setInterval(()=>{left--;drawClock();if(left<=0){clearInterval(timer);timeUp();}},1000);}
@@ -400,56 +444,82 @@ function openBuild(){
 function drawClock(){$('clock').textContent=fmt(Math.max(0,left));$('clock').classList.toggle('low',left<=30);}
 function timeUp(){
   locked=true;
-  document.querySelectorAll('#slots input').forEach(x=>x.disabled=true);
+  $('ed').disabled=true;document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=true);
   $('buildMsg').textContent='Süre bitti! Kadro kilitlendi.';
   setTimeout(()=>finish(true),1200);
 }
-function renderBuildPitch(){$('buildPitch').innerHTML=pitchHTML(curTeam(),color(S.turn),{sel});}
+function renderBuildPitch(){const t=curTeam();$('buildPitch').innerHTML=pitchHTML(t,color(S.turn),{sel,chk:t.chk});}
 function renderSlots(){
   const t=curTeam(),f=FORMS[t.form];
-  $('slots').innerHTML=f.map((p,i)=>`<div class="slot"><span title="${esc(POSNAME[p[0]])}">${esc(p[0])}</span><input type="text" data-i="${i}" id="in${i}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="${i<10?'next':'done'}" placeholder="${esc(POSNAME[p[0]])}" value="${esc(t.players[i])}"><div class="st" id="st${i}"></div></div>`).join('');
+  $('slots').innerHTML=f.map((p,i)=>`<button class="srow" id="row${i}" data-i="${i}"><span class="c">${esc(p[0])}</span><span class="n" id="rn${i}"></span><span class="i" id="ri${i}"></span></button>`).join('');
   f.forEach((_,i)=>drawChk(i));
+  selectSlot(sel,false);
 }
+// seçili mevkiyi düzenleme kutusuna getir
+function selectSlot(i,focus){
+  const t=curTeam(),f=FORMS[t.form];sel=Math.max(0,Math.min(10,i));
+  const code=f[sel][0],c=t.chk[sel];
+  $('edCode').textContent=code;$('edCode').style.setProperty('--tc',color(S.turn));
+  $('edPos').textContent=POSNAME[code];
+  $('ed').value=t.players[sel]||(c&&c.st==='bad'?c.v:'');
+  $('ed').enterKeyHint=sel<10?'next':'done';
+  document.querySelectorAll('#slots .srow').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
+  drawChk(sel);renderBuildPitch();
+  if(focus){$('ed').focus({preventScroll:true});$('editor').scrollIntoView({block:'nearest',behavior:'smooth'});}
+}
+function nextSlot(){const t=curTeam();for(let k=1;k<=11;k++){const j=(sel+k)%11;if(!t.players[j].trim())return j;}return (sel+1)%11;}
+function setSlotText(i,v){if(i===sel)$('ed').value=v;}
 // Kontrol durumu: {v:kontrol edilen yazı, st:'wait'|'ok'|'typo'|'bad'|'err', msg, fix, alt}
 function drawChk(i){
-  const t=curTeam(),c=t.chk[i],inp=$('in'+i),st=$('st'+i);if(!inp)return;
+  const t=curTeam(),c=t.chk[i],row=$('row'+i);if(!row)return;
+  const filled=t.players.filter(x=>x.trim()).length;$('fillCount').textContent=`(${filled}/11)`;$('edCount').textContent=`${filled} / 11 mevki dolu`;
+  row.className='srow'+(i===sel?' sel':'')+(c?' '+c.st:'');
+  const nm=t.players[i]||(c&&c.st==='bad'?c.v:'');
+  $('rn'+i).textContent=nm||POSNAME[FORMS[t.form][i][0]];$('rn'+i).className='n'+(nm?'':' empty');
+  $('ri'+i).textContent=!c?'':{wait:'…',ok:'✓',typo:'?',bad:'✗',err:'!'}[c.st]||'';
+  if(i!==sel)return;
+  const inp=$('ed'),st=$('edSt');
   inp.className='';st.className='st';st.innerHTML='';
   if(!c)return;
   inp.classList.add(c.st);st.classList.add(c.st);
   if(c.st==='wait')st.textContent='Kontrol ediliyor...';
   else if(c.st==='ok')st.textContent='✓ '+(c.msg||'Uygun');
   else if(c.st==='err')st.textContent='Kontrol edilemedi'+(c.msg?' ('+c.msg+')':'')+', hakem maç sonunda bakacak.';
-  else if(c.st==='typo'){st.innerHTML=`Bunu mu demek istedin? <button data-fix="${i}">${esc(c.fix)}</button>`;}
+  else if(c.st==='typo'){st.innerHTML=`Bunu mu demek istedin? <button data-fix="${i}">${esc(c.fix)}</button><br><small>Değilse yanına takımını yaz, ör. <b>${esc(bareNm(c.v))} (Beşiktaş)</b></small>`;}
   else if(c.st==='bad'){
     let h=`✗ ${esc(c.v)} yazılamaz: ${esc(c.msg)}`;
     const f=FORMS[t.form];
     const spot=(c.alt||[]).map(code=>f.findIndex((p,j)=>p[0]===code&&!t.players[j].trim())).find(j=>j>=0);
     if(spot!==undefined&&c.ok)h+=`<br><button data-move="${i}" data-to="${spot}">${esc(f[spot][0])} mevkisine yaz</button>`;
+    if(/bulunamad|unknown|yok/i.test(c.msg||''))h+=`<br><small>Yanına takımını ya da ülkesini yazmayı dene, ör. <b>${esc(bareNm(c.v))} (Beşiktaş)</b></small>`;
     st.innerHTML=h;
   }
 }
-function dupOf(i,name){const n=name.trim().toLowerCase();return curTeam().players.some((x,j)=>j!==i&&x.trim().toLowerCase()===n);}
+function dupOf(i,name){const n=normN(bareNm(name));return !!n&&curTeam().players.some((x,j)=>j!==i&&normN(bareNm(x))===n);}
 seg($('formSeg'),v=>{if(locked)return;const t=curTeam();t.form=v;
   for(let i=5;i<11;i++){t.chk[i]=null;if(t.players[i].trim())queueCheck(i);}
   renderSlots();renderBuildPitch();});
-$('slots').addEventListener('input',e=>{const i=+e.target.dataset.i;const t=curTeam();t.players[i]=e.target.value;t.chk[i]=null;drawChk(i);sel=i;renderBuildPitch();});
-$('slots').addEventListener('change',e=>{if(e.target.dataset.i)queueCheck(+e.target.dataset.i);});
-$('slots').addEventListener('focusin',e=>{if(e.target.dataset.i){sel=+e.target.dataset.i;renderBuildPitch();}});
-$('slots').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n=$('in'+(+e.target.dataset.i+1));n?n.focus():e.target.blur();}});
-$('slots').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||locked)return;const t=curTeam();
-  if(b.dataset.fix){const i=+b.dataset.fix;t.players[i]=t.chk[i].fix;t.chk[i]={v:t.players[i],st:'ok',msg:t.chk[i].fixMsg||'Uygun'};$('in'+i).value=t.players[i];drawChk(i);renderBuildPitch();}
+$('ed').addEventListener('input',()=>{if(locked)return;const t=curTeam(),i=sel;t.players[i]=$('ed').value;t.chk[i]=null;drawChk(i);renderBuildPitch();});
+$('ed').addEventListener('change',()=>queueCheck(sel));
+$('ed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();queueCheck(sel);if(sel<10||curTeam().players.some(x=>!x.trim()))selectSlot(nextSlot(),true);else $('ed').blur();}});
+$('edNext').onclick=()=>{if(locked)return;queueCheck(sel);selectSlot(nextSlot(),true);};
+$('edPrev').onclick=()=>{if(locked)return;queueCheck(sel);selectSlot((sel+10)%11,true);};
+$('edClear').onclick=()=>{if(locked)return;const t=curTeam();t.players[sel]='';t.chk[sel]=null;$('ed').value='';drawChk(sel);renderBuildPitch();$('ed').focus();};
+$('slots').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r||locked)return;queueCheck(sel);selectSlot(+r.dataset.i,true);});
+$('editor').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-fix],button[data-move]');if(!b||locked)return;const t=curTeam();
+  if(b.dataset.fix){const i=+b.dataset.fix;t.players[i]=t.chk[i].fix;t.chk[i]={v:t.players[i],st:'ok',msg:t.chk[i].fixMsg||'Uygun'};setSlotText(i,t.players[i]);drawChk(i);renderBuildPitch();}
   if(b.dataset.move){const i=+b.dataset.move,j=+b.dataset.to;const c=t.chk[i];
-    t.players[j]=c.ok;t.chk[j]=null;$('in'+j).value=c.ok;t.chk[i]=null;drawChk(i);queueCheck(j);renderBuildPitch();}
+    t.players[j]=c.ok;t.chk[j]=null;t.chk[i]=null;drawChk(i);queueCheck(j);selectSlot(j,false);}
 });
-$('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){const inp=$('in'+c.dataset.i);inp.focus();inp.scrollIntoView({block:'center',behavior:'smooth'});}});
+$('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&!locked){queueCheck(sel);selectSlot(+c.dataset.i,true);}});
 
 let queue=new Set(),busy=false,HL_ERR='';
 function queueCheck(i){
   const t=curTeam(),v=t.players[i].trim();
   if(!v){if(!(t.chk[i]&&t.chk[i].st==='bad'))t.chk[i]=null;drawChk(i);return;}
   if(t.chk[i]&&t.chk[i].v===v)return;
-  if(dupOf(i,v)){t.chk[i]={v,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';$('in'+i).value='';drawChk(i);renderBuildPitch();return;}
+  if(dupOf(i,v)){t.chk[i]={v,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';drawChk(i);renderBuildPitch();return;}
   t.chk[i]={v,st:'wait'};drawChk(i);queue.add(i);runQueue(t);
 }
 // İsim karşılaştırma: aksanları ve büyük/küçük harfi yok say
@@ -457,7 +527,7 @@ function normN(x){return String(x||'').toLocaleLowerCase('tr').normalize('NFD').
 function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return d[b.length];}
 // yazılan isim ile yapay zekanın bulduğu isim aynı kişiyi mi gösteriyor (kelime eşleşmesi ya da 1-2 harf farkı)
 function sameName(typed,found){
-  const a=normN(typed).split(/\s+/).filter(w=>w.length>1),b=normN(found).split(/\s+/).filter(w=>w.length>1);
+  const a=normN(bareNm(typed)).split(/\s+/).filter(w=>w.length>1),b=normN(found).split(/\s+/).filter(w=>w.length>1);
   if(!a.length||!b.length)return false;
   return a.every(w=>b.some(v=>v===w||(w.length>=4&&(v.startsWith(w)||lev(w,v)<=(w.length>6?2:1)))));
 }
@@ -485,6 +555,7 @@ async function runQueue(t){
         const prompt=`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".
 Her kayıt için karar ver:
 1) Bu isim gerçek bir futbolcuyu gösteriyor mu? Tek kelime (soyad ya da lakap) yazılmışsa o adı taşıyan ve kısıta uyan en bilinen futbolcuyu al. Yazım hatası varsa doğru tam adı bul.
+Yazılan ismin yanında parantez içinde ipucu olabilir, ör. "Adriano (Beşiktaş)" ya da "Ronaldo (Brezilya)". Bu ipucu takım, ülke ya da yıl olabilir; aynı adı taşıyan futbolcular arasından ipucuna uyanı seç ve "name" alanına parantezsiz tam adını yaz (ör. "Adriano Correia").
 ÇOK ÖNEMLİ: Yazılan isimden başka bir futbolcuya ASLA geçme. "name" yazılan kişinin tam adı olmalı; yazılan kelimeler bu adın içinde geçmeli (yazım hatası hariç). Yazılan isimde bir oyuncu bulamıyorsan ya da emin değilsen başka birini önermek yerine "unknown" döndür. Bir futbolcu kısıta uymuyorsa kısıta uyan başka birini seçme, "constraint" döndür.
 2) Bu futbolcu kısıta uyuyor mu?
 3) Bu futbolcu kariyerinde o mevkide ya da ona çok yakın bir rolde düzenli oynamış mı? Kabul edilen yakın roller: stoper ↔ defansif orta saha; bek ↔ kanat bek; yan orta (sol/sağ orta) ↔ kanat ↔ orta saha; kanat ↔ kanat forvet ↔ forvet. Net uyumsuzlukları reddet: santrfor orta sahaya, orta saha kaleye, kanat stopere, kaleci herhangi bir yere gibi. Örnek: Romelu Lukaku orta saha olamaz.
@@ -515,7 +586,7 @@ Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":
         }
         else if(r.status==='typo')t.chk[i]={v:it.typed,st:'typo',fix:String(r.name||''),fixMsg:String(r.msg||'')};
         else{t.chk[i]={v:it.typed,st:'bad',msg:String(r.msg||'kurala uymuyor.'),alt:Array.isArray(r.alt)?r.alt.map(String):[],ok:r.status==='position'?String(r.name||it.typed):''};t.players[i]='';}
-        if(t===curTeam()&&$('build').classList.contains('on')){const inp=$('in'+i);if(inp)inp.value=t.players[i];drawChk(i);}
+        if(t===curTeam()&&$('build').classList.contains('on')){if(i===sel)setSlotText(i,t.players[i]||t.chk[i].v||'');drawChk(i);}
       }
       if(t===curTeam())renderBuildPitch();
     }
@@ -589,6 +660,7 @@ ${desc}
 
 KURALLAR:
 - Her oyuncu için önce kontrol et: gerçek bir futbolcu mu ve kısıta uyuyor mu? Küçük yazım hatalarını hoş gör (ör. "David Backham" = David Beckham). Tek kelime yazılmışsa o adı taşıyan, kısıta uyan en bilinen oyuncuyu varsay.
+- Bazı isimlerin yanında parantez içinde ipucu (takım, ülke, yıl) olabilir, ör. "Adriano (Beşiktaş)". Oyuncuyu bu ipucuna göre belirle ama metinlerde parantezi yazma.
 - İSİMLER: Kadrolardaki isimleri olduğu gibi kullan. "name" alanına ve "events", "story", "motm", "ratings" içinde oyuncuları kadroda yazıldığı şekliyle an. Kadroda olmayan hiçbir futbolcunun adını yazma, bir oyuncuyu başka bir futbolcuyla karıştırma.
 - Bir oyuncu kariyerinde o mevkide ya da çok yakın bir rolde oynamadıysa (ör. santrfor orta sahada) "valid": false yap, sebebini "note"a yaz.
 - "(AMATÖR OYUNCU)" yazan mevkiler boş bırakılmıştır. Oraya otomatik olarak isimsiz bir amatör oyuncu konur. Bütün amatör oyuncular birbiriyle tamamen eşit ve düşük seviyededir (alt lig amatör futbolcusu). Takım 11 kişi oynar ama her amatör oyuncu takımı belirgin şekilde zayıflatır. Bu mevkiler için "valid": false, "name": "Amatör oyuncu" yaz.
@@ -707,9 +779,11 @@ function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0;}
 function shirtNums(form){const used={},pref={KL:[1],SLB:[3],SĞB:[2],STP:[4,5],MO:[8,6,10],SLO:[11],SĞO:[7],SLK:[11],SĞK:[7],FV:[9,10,19]};
   return FORMS[form].map(p=>{const n=(pref[p[0]]||[]).find(x=>!used[x])||[14,15,16,17,18,20,21,22].find(x=>!used[x]);used[n]=1;return n;});}
-const sur=n=>{n=String(n||'Amatör');return n.length<=13?n:n.split(/\s+/).pop();};
+// parantez içindeki ipucunu (takım/ülke) isimden ayır: "Adriano (Beşiktaş)" -> "Adriano"
+function bareNm(n){return String(n||'').replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/\s+/g,' ').trim();}
+function sur(n){n=bareNm(n)||'Amatör';return n.length<=13?n:n.split(/\s+/).pop();}
 // sahadaki kısa isim: soyadı, uzunsa kısaltılmış
-const shortNm=n=>{n=String(n||'Amatör').trim();let w=n.split(/\s+/);let s=w[w.length-1];if(w.length>1&&(s.length<=2||/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st)$/i.test(w[w.length-2])))s=w.slice(-2).join(' ');if(/^amat/i.test(n))s='Amatör';return s.length>10?s.slice(0,9)+'.':s;};
+function shortNm(n){n=bareNm(n)||'Amatör';let w=n.split(/\s+/);let s=w[w.length-1];if(w.length>1&&(s.length<=2||/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st)$/i.test(w[w.length-2])))s=w.slice(-2).join(' ');if(/^amat/i.test(n))s='Amatör';return s.length>10?s.slice(0,9)+'.':s;}
 // tüm oyuncu isimleri: önce topla ilgili oyuncular (büyük), sonra diğerleri (küçük); üst üste binen etiket çizilmez ya da yeri değişir
 function drawLabels(g,spots,r,W,H,cols){
   const placed=[],hit=(a)=>a.x<2||a.x+a.w>W-2||a.y<2||a.y+a.h>H-2||placed.some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h);
@@ -744,12 +818,12 @@ function gen(n){const v=vow(n);const x={a:'ı',ı:'ı',á:'ı',â:'ı',o:'u',u:'
 // hakemin cevabındaki isimleri kullanıcının yazdığı isimlere sabitle
 function keepNames(r){
   const T=S.teams;
-  if(Array.isArray(r.teams))r.teams.forEach((tm,k)=>{if(!T[k]||!tm||!Array.isArray(tm.players))return;tm.players.forEach((p,i)=>{if(p&&typeof p==='object')p.name=T[k].players[i]||'Amatör oyuncu';});});
+  if(Array.isArray(r.teams))r.teams.forEach((tm,k)=>{if(!T[k]||!tm||!Array.isArray(tm.players))return;tm.players.forEach((p,i)=>{if(p&&typeof p==='object')p.name=bareNm(T[k].players[i])||'Amatör oyuncu';});});
   if(Array.isArray(r.events))r.events.forEach(e=>{const t=T[e&&e.team===1?1:0];if(!t||!e)return;
-    const pl=rosterName(t,e.player);if(e.player&&!pl){e.player='';e.text='';}else if(pl)e.player=pl;
-    const as=rosterName(t,e.assist);e.assist=as||'';});
-  if(Array.isArray(r.ratings))r.ratings=r.ratings.filter(x=>{if(!x)return false;const t=T[x.team===1?1:0];const n=t&&rosterName(t,x.name);if(n)x.name=n;return !!n;});
-  if(r.motm){const n=rosterName(T[0],r.motm)||rosterName(T[1],r.motm);if(n)r.motm=n;}
+    const pl=rosterName(t,e.player);if(e.player&&!pl){e.player='';e.text='';}else if(pl)e.player=bareNm(pl);
+    const as=rosterName(t,e.assist);e.assist=as?bareNm(as):'';});
+  if(Array.isArray(r.ratings))r.ratings=r.ratings.filter(x=>{if(!x)return false;const t=T[x.team===1?1:0];const n=t&&rosterName(t,x.name);if(n)x.name=bareNm(n);return !!n;});
+  if(r.motm){const n=rosterName(T[0],r.motm)||rosterName(T[1],r.motm);if(n)r.motm=bareNm(n);}
   return r;
 }
 // maç animasyonunun temel hızı (1 = eski hız; 0.8 = %20 daha yavaş)
