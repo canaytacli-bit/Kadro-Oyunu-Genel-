@@ -42,11 +42,13 @@ async function modelOrder(quick) {
 async function gemini(model, prompt, ms, search) {
   // daha hızlı cevap için düşünmeyi azalt; model bunu desteklemezse ayarsız tekrar dene
   const t0 = Date.now();
-  if (search) {
-    // internette arama (Google Search) ile doğrulama; desteklenmezse aramasız dene
+  if (search && !(noSearchUntil > Date.now())) {
+    // internette arama (Google Search) ile doğrulama; ücretsiz kotada yoksa/desteklenmezse aramasız dene
     const o = await gemini1(model, prompt, ms, !noThink.has(model), true);
-    if (o.status !== 400) return o;
+    if (o.status === 200) return o;
+    if (o.status === 429) noSearchUntil = Date.now() + 3600e3;
     if (/thinking/i.test(o.error || '')) noThink.add(model);
+    if (o.status !== 400 && o.status !== 429) return o;
   }
   if (noThink.has(model)) return gemini1(model, prompt, ms, false);
   const out = await gemini1(model, prompt, ms, true);
@@ -75,6 +77,7 @@ async function gemini1(model, prompt, ms, fast, search) {
 
 const good = {};
 const cool = {}; // model -> bu zamana kadar deneme (kota doldu)
+let noSearchUntil = 0; // arama kotası yoksa bir saat aramasız
 const noThink = new Set(); // düşünme ayarını desteklemeyen modeller
 async function ask(prompt, tier) {
   const quick = tier === 'quick', verify = tier === 'verify', t0 = Date.now();
