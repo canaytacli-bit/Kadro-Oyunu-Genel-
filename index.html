@@ -381,7 +381,7 @@ function drawChk(i){
   inp.classList.add(c.st);st.classList.add(c.st);
   if(c.st==='wait')st.textContent='Kontrol ediliyor...';
   else if(c.st==='ok')st.textContent='✓ '+(c.msg||'Uygun');
-  else if(c.st==='err')st.textContent='Kontrol edilemedi, hakem maç sonunda bakacak.';
+  else if(c.st==='err')st.textContent='Kontrol edilemedi'+(c.msg?' ('+c.msg+')':'')+', hakem maç sonunda bakacak.';
   else if(c.st==='typo'){st.innerHTML=`Bunu mu demek istedin? <button data-fix="${i}">${esc(c.fix)}</button>`;}
   else if(c.st==='bad'){
     let h=`✗ ${esc(c.v)} yazılamaz: ${esc(c.msg)}`;
@@ -407,7 +407,7 @@ $('slots').addEventListener('click',e=>{
 });
 $('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){const inp=$('in'+c.dataset.i);inp.focus();inp.scrollIntoView({block:'center',behavior:'smooth'});}});
 
-let queue=new Set(),busy=false;
+let queue=new Set(),busy=false,HL_ERR='';
 function queueCheck(i){
   const t=curTeam(),v=t.players[i].trim();
   if(!v){if(!(t.chk[i]&&t.chk[i].st==='bad'))t.chk[i]=null;drawChk(i);return;}
@@ -442,12 +442,12 @@ Her kayıt için bir sonuç döndür:
 "msg": Türkçe, en fazla 12 kelimelik kısa açıklama (ör. "Lukaku forvet, orta sahada oynamadı").
 Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":"...","alt":[]}]}`;
         const j=await ask(prompt,'quick');res=Array.isArray(j.results)?j.results:[];
-      }catch(e){res=[];}
+      }catch(e){res=[];HL_ERR=(e&&e.message)||String(e);}
       for(const it of items){
         const i=it.slot,c=t.chk[i];
         if(!c||c.v!==it.typed||t.players[i].trim()!==it.typed)continue;
         const r=res.find(x=>+x.slot===i);
-        if(!r){t.chk[i]={v:it.typed,st:'err'};}
+        if(!r){t.chk[i]={v:it.typed,st:'err',msg:HL_ERR};}
         else if(r.status==='ok'){
           const nm=String(r.name||it.typed);
           if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';}
