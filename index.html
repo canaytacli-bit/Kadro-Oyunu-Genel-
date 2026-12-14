@@ -415,6 +415,27 @@ function queueCheck(i){
   if(dupOf(i,v)){t.chk[i]={v,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';$('in'+i).value='';drawChk(i);renderBuildPitch();return;}
   t.chk[i]={v,st:'wait'};drawChk(i);queue.add(i);runQueue(t);
 }
+// İsim karşılaştırma: aksanları ve büyük/küçük harfi yok say
+function normN(x){return String(x||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/ø/g,'o').replace(/ß/g,'ss').replace(/[^a-z0-9 ]/g,' ').trim();}
+function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return d[b.length];}
+// yazılan isim ile yapay zekanın bulduğu isim aynı kişiyi mi gösteriyor (kelime eşleşmesi ya da 1-2 harf farkı)
+function sameName(typed,found){
+  const a=normN(typed).split(/\s+/).filter(w=>w.length>1),b=normN(found).split(/\s+/).filter(w=>w.length>1);
+  if(!a.length||!b.length)return false;
+  return a.every(w=>b.some(v=>v===w||(w.length>=4&&(v.startsWith(w)||lev(w,v)<=(w.length>6?2:1)))));
+}
+// maçta geçen bir ismi kadrodaki yazılmış isme eşle; bulamazsa ''
+function rosterName(team,name){
+  const n=normN(name);if(!n)return '';
+  const ws=n.split(/\s+/).filter(w=>w.length>2);
+  let best='',bs=0;
+  const eq=(w,v)=>v===w||(w.length>4&&lev(v,w)<=1);
+  team.players.forEach(p=>{if(!p)return;const pw=normN(p).split(/\s+/).filter(w=>w.length>2);if(!pw.length)return;
+    // iki kelimeli isimlerde soyadlar uyuşmalı (Arda Turan ≠ Arda Güler)
+    if(ws.length>1&&pw.length>1&&!eq(ws[ws.length-1],pw[pw.length-1])&&!pw.some(v=>eq(ws[ws.length-1],v)))return;
+    const sc=ws.filter(w=>pw.some(v=>eq(w,v))).length;if(sc>bs){bs=sc;best=p;}});
+  return best;
+}
 async function runQueue(t){
   if(busy)return;busy=true;
   try{
@@ -426,7 +447,8 @@ async function runQueue(t){
       try{
         const prompt=`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".
 Her kayıt için karar ver:
-1) Bu isim gerçek bir futbolcuyu gösteriyor mu? Tek kelime (soyad ya da lakap) yazılmışsa en bilinen eşleşmeyi al. Yazım hatası varsa doğru tam adı bul.
+1) Bu isim gerçek bir futbolcuyu gösteriyor mu? Tek kelime (soyad ya da lakap) yazılmışsa o adı taşıyan ve kısıta uyan en bilinen futbolcuyu al. Yazım hatası varsa doğru tam adı bul.
+ÇOK ÖNEMLİ: Yazılan isimden başka bir futbolcuya ASLA geçme. "name" yazılan kişinin tam adı olmalı; yazılan kelimeler bu adın içinde geçmeli (yazım hatası hariç). Yazılan isimde bir oyuncu bulamıyorsan ya da emin değilsen başka birini önermek yerine "unknown" döndür. Bir futbolcu kısıta uymuyorsa kısıta uyan başka birini seçme, "constraint" döndür.
 2) Bu futbolcu kısıta uyuyor mu?
 3) Bu futbolcu kariyerinde o mevkide ya da ona çok yakın bir rolde düzenli oynamış mı? Kabul edilen yakın roller: stoper ↔ defansif orta saha; bek ↔ kanat bek; yan orta (sol/sağ orta) ↔ kanat ↔ orta saha; kanat ↔ kanat forvet ↔ forvet. Net uyumsuzlukları reddet: santrfor orta sahaya, orta saha kaleye, kanat stopere, kaleci herhangi bir yere gibi. Örnek: Romelu Lukaku orta saha olamaz.
 Mevki kodları: KL kaleci, SLB sol bek, STP stoper, SĞB sağ bek, SLO sol orta, MO orta saha, SĞO sağ orta, SLK sol kanat, SĞK sağ kanat, FV forvet.
@@ -448,6 +470,7 @@ Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":
         if(!c||c.v!==it.typed||t.players[i].trim()!==it.typed)continue;
         const r=res.find(x=>+x.slot===i);
         if(!r){t.chk[i]={v:it.typed,st:'err',msg:HL_ERR};}
+        else if(r.status==='ok'&&r.name&&!sameName(it.typed,String(r.name))){t.chk[i]={v:it.typed,st:'typo',fix:String(r.name),fixMsg:'Bu oyuncuyu mu kastettin?'};}
         else if(r.status==='ok'){
           const nm=String(r.name||it.typed);
           if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';}
@@ -528,7 +551,8 @@ KISIT: "${S.kisit}"
 ${desc}
 
 KURALLAR:
-- Her oyuncu için önce kontrol et: gerçek bir futbolcu mu ve kısıta uyuyor mu? Küçük yazım hatalarını hoş gör (ör. "David Backham" = David Beckham), doğru adını "name" alanına yaz. Tek kelime yazılmışsa en bilinen ve kısıta uyan oyuncuyu varsay.
+- Her oyuncu için önce kontrol et: gerçek bir futbolcu mu ve kısıta uyuyor mu? Küçük yazım hatalarını hoş gör (ör. "David Backham" = David Beckham). Tek kelime yazılmışsa o adı taşıyan, kısıta uyan en bilinen oyuncuyu varsay.
+- İSİMLER: Kadrolardaki isimleri olduğu gibi kullan. "name" alanına ve "events", "story", "motm", "ratings" içinde oyuncuları kadroda yazıldığı şekliyle an. Kadroda olmayan hiçbir futbolcunun adını yazma, bir oyuncuyu başka bir futbolcuyla karıştırma.
 - Bir oyuncu kariyerinde o mevkide ya da çok yakın bir rolde oynamadıysa (ör. santrfor orta sahada) "valid": false yap, sebebini "note"a yaz.
 - "(AMATÖR OYUNCU)" yazan mevkiler boş bırakılmıştır. Oraya otomatik olarak isimsiz bir amatör oyuncu konur. Bütün amatör oyuncular birbiriyle tamamen eşit ve düşük seviyededir (alt lig amatör futbolcusu). Takım 11 kişi oynar ama her amatör oyuncu takımı belirgin şekilde zayıflatır. Bu mevkiler için "valid": false, "name": "Amatör oyuncu" yaz.
 - Kısıta uymayan, uydurma ya da mevkiye uymayan oyuncular da "valid": false olur ve onların yerine de aynı amatör oyuncu oynar.
@@ -546,6 +570,7 @@ Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
 "ratings":[{"team":0,"name":"oyuncu","score":8.4,"note":"kısa yorum"}]}
 "events" maçın 10-14 önemli anıdır (iki yarıya da yayılsın), dakika sırasıyla. Her takımın "goal" sayısı skordaki golüyle birebir aynı olmalı (penaltı atışları hariç). Kalan anlar kurtarış (save), az farkla kaçan şut (miss) ya da direk (post) olsun. "how" atağın nasıl geliştiğidir: orta (merkezden paslarla), kanat (kanattan orta), kontra (hızlı hücum), uzak (ceza sahası dışından şut), duran (korner), penalti. Atak tipini oyuncuların özelliklerine göre seç (ör. kafası iyi santrfor için kanat ortası, hızlı forvet için kontra). "story", "events" ile ve skorla tutarlı olsun, oyuncu adlarını kullan. "ratings" her takımdan en iyi 3 oyuncu (toplam 6), 10 üzerinden. "stats" skorla ve maçın gidişatıyla mantıklı olsun. Oyuncular o takımın kadrosundan olsun.`;
     const r=await ask(prompt);
+    keepNames(r);
     S.result=r;
     const w=r.winner===1?1:r.winner===0?0:(r.score&&r.score[1]>r.score[0]?1:0);
     r.winner=w;S.tally[w]++;
@@ -652,6 +677,17 @@ const endsV=n=>/[aeıioöuüáéíóú]$/i.test(n);
 function dat(n){const v=vow(n),b='aıouáóúâ'.includes(v);return n+"'"+(endsV(n)?'y':'')+(b?'a':'e');}
 function loc(n){const v=vow(n),b='aıouáóúâ'.includes(v),h=/[çfhkpsşt]$/i.test(n);return n+"'"+(h?'t':'d')+(b?'a':'e');}
 function gen(n){const v=vow(n);const x={a:'ı',ı:'ı',á:'ı',â:'ı',o:'u',u:'u',ó:'u',ú:'u',e:'i',i:'i',é:'i',í:'i',ö:'ü',ü:'ü'}[v]||'i';return n+"'"+(endsV(n)?'n':'')+x+'n';}
+// hakemin cevabındaki isimleri kullanıcının yazdığı isimlere sabitle
+function keepNames(r){
+  const T=S.teams;
+  if(Array.isArray(r.teams))r.teams.forEach((tm,k)=>{if(!T[k]||!tm||!Array.isArray(tm.players))return;tm.players.forEach((p,i)=>{if(p&&typeof p==='object')p.name=T[k].players[i]||'Amatör oyuncu';});});
+  if(Array.isArray(r.events))r.events.forEach(e=>{const t=T[e&&e.team===1?1:0];if(!t||!e)return;
+    const pl=rosterName(t,e.player);if(e.player&&!pl){e.player='';e.text='';}else if(pl)e.player=pl;
+    const as=rosterName(t,e.assist);e.assist=as||'';});
+  if(Array.isArray(r.ratings))r.ratings=r.ratings.filter(x=>{if(!x)return false;const t=T[x.team===1?1:0];const n=t&&rosterName(t,x.name);if(n)x.name=n;return !!n;});
+  if(r.motm){const n=rosterName(T[0],r.motm)||rosterName(T[1],r.motm);if(n)r.motm=n;}
+  return r;
+}
 function fixEvents(r){
   const sc=Array.isArray(r.score)?r.score.map(n=>+n||0):[0,0];
   const HOW=['orta','kanat','kontra','uzak','duran','penalti'];

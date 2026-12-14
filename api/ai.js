@@ -24,8 +24,8 @@ async function gemini(model, prompt, ms) {
   return { status: r.status, text, error: j.error && j.error.message };
 }
 
-// Hızlı isim kontrolü için en hızlı model öne alınır
-const QUICK = [process.env.GEMINI_QUICK_MODEL, 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean);
+// İsim kontrolü: futbol bilgisi daha iyi olan model önce, hızlı "lite" model yedek
+const QUICK = [process.env.GEMINI_QUICK_MODEL, 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(Boolean);
 let goodQuick = null;
 async function ask(prompt, tier) {
   const quick = tier === 'quick';
@@ -33,7 +33,7 @@ async function ask(prompt, tier) {
   const list = g ? [g, ...base.filter(m => m !== g)] : base;
   let last = null;
   for (const m of list) {
-    const out = await gemini(m, prompt, quick ? 15000 : 50000);
+    const out = await gemini(m, prompt, quick ? 25000 : 50000);
     if (out.status === 200 && out.text) { if (quick) goodQuick = m; else good = m; return { ...out, model: m }; }
     last = { ...out, model: m };
     // Anahtar hatası ya da kota dolduysa başka modeli denemenin anlamı yok
