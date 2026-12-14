@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Kadro Düellosu – Futbol Bilgi Yarışması</title>
 <meta name="description" content="Arkadaşlarla oynanan bir futbol bilgi yarışması. Her turda bir soru (kısıt) çıkar; oyuncular bu kurala uyan futbolcuları bilip 4-4-2, 4-3-3 veya 4-5-1 dizilişine yazar. Kim daha çok ve daha doğru futbolcu bilirse onun kadrosu güçlenir, yapay zeka hakem kazananı belirler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,6 +111,7 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 .editor{position:sticky;bottom:0;z-index:5;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 -6px 18px rgba(0,0,0,.35);margin-top:12px}
 .edHead{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .edCode{min-width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 18px "Saira Condensed",sans-serif;background:var(--tc,var(--a));color:#fff;border:3px solid #fff}
+.edTitle{flex:1}.edX{min-height:44px;width:44px;padding:0;font-size:18px}
 .edTitle b{display:block;font:800 24px/1 "Saira Condensed",sans-serif}
 .edTitle small{color:var(--mute);font-size:13px}
 #ed{font-size:19px;min-height:54px;border-width:3px}
@@ -120,7 +121,7 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 .editor .st button{min-height:40px;padding:6px 14px;margin:6px 6px 0 0;font-size:15px}
 .pickHint{margin-top:12px;text-align:center;font-weight:800;color:var(--warn);background:rgba(0,0,0,.2);border-radius:12px;padding:12px}
 .editor{display:none}
-.editor.open{display:block;position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.editor.open{display:block;position:fixed;transition:bottom .12s;left:0;right:0;bottom:0;margin:0 auto;max-width:640px;border-radius:18px 18px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 .edNav{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;margin-top:10px}
 .edNav button{min-height:50px;padding:6px}
 .tip{background:rgba(255,255,255,.05);border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
@@ -258,7 +259,7 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
     </div>
     <div>
       <div class="editor" id="editor">
-        <div class="edHead"><span class="edCode" id="edCode">KL</span><div class="edTitle"><b id="edPos">Kaleci</b><small id="edCount"></small></div></div>
+        <div class="edHead"><span class="edCode" id="edCode">KL</span><div class="edTitle"><b id="edPos">Kaleci</b><small id="edCount"></small></div><button class="ghost edX" id="edClose" aria-label="Kapat">✕</button></div>
         <input type="text" id="ed" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="Futbolcu adı, örn: Adriano (Beşiktaş)">
         <div class="st" id="edSt"></div>
         <div class="edNav"><button class="ghost" id="edClear">Sil</button><button id="edNext">Kaydet</button></div>
@@ -466,15 +467,28 @@ function selectSlot(i,focus){
   const code=f[sel][0],c=t.chk[sel];
   $('edCode').textContent=code;$('edCode').style.setProperty('--tc',color(S.turn));
   $('edPos').textContent=POSNAME[code];
-  $('ed').value=t.players[sel]||(c&&c.st==='bad'?c.v:'');
+  $('ed').value=c&&c.st!=='ok'&&c.v?c.v:(t.players[sel]||'');
   $('ed').enterKeyHint='done';
   document.querySelectorAll('#slots .srow').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));
   drawChk(sel);renderBuildPitch();
   if(focus)openEditor();
 }
-function openEditor(){$('editor').classList.add('open');$('pickHint').style.display='none';renderBuildPitch();$('ed').focus({preventScroll:true});}
-// Kaydet: kontrol başlat, kutuyu kapat, sahaya dön
-function closeEditor(){queueCheck(sel);$('editor').classList.remove('open');$('pickHint').style.display='';$('ed').blur();renderBuildPitch();$('buildPitch').scrollIntoView({block:'center',behavior:'smooth'});}
+function openEditor(){$('editor').classList.add('open');$('pickHint').style.display='none';renderBuildPitch();$('ed').focus({preventScroll:true});kbFit();}
+const edOpen=()=>$('editor').classList.contains('open');
+// kabul edilmemiş (kırmızı/sarı) sonucu bırak: mevkide sadece onaylanmış isim kalır
+function dropPending(i){const t=curTeam(),c=t.chk[i];if(c&&(c.st==='bad'||c.st==='typo'||c.st==='err')){t.chk[i]=t.players[i].trim()?{v:t.players[i],st:'ok'}:null;drawChk(i);}}
+// kutuyu kapat, sahaya dön (kontrol bekleyen isim yeşil olunca kendiliğinden yerine konur)
+function closeEditor(){dropPending(sel);$('editor').classList.remove('open');$('pickHint').style.display='';$('ed').blur();renderBuildPitch();$('buildPitch').scrollIntoView({block:'center',behavior:'smooth'});}
+// Kaydet: ismi kontrole gönder; yeşil olursa mevkiye konur ve kutu kapanır, olmazsa kutu açık kalır ve sebebi yazar
+function saveSlot(){
+  const t=curTeam(),i=sel,v=$('ed').value.trim();
+  if(!v){t.players[i]='';t.chk[i]=null;drawChk(i);closeEditor();return;}
+  if(bareNm(v)===bareNm(t.players[i])&&t.chk[i]&&t.chk[i].st==='ok'){closeEditor();return;}
+  queueCheck(i,v);$('ed').focus({preventScroll:true});
+}
+// klavye açılınca kutuyu klavyenin üstüne taşı
+function kbFit(){const vv=window.visualViewport,ed=$('editor');if(!vv||!ed)return;const off=Math.max(0,window.innerHeight-(vv.height+vv.offsetTop));ed.style.bottom=edOpen()?off+'px':'';}
+if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit);}
 function nextSlot(){const t=curTeam();for(let k=1;k<=11;k++){const j=(sel+k)%11;if(!t.players[j].trim())return j;}return (sel+1)%11;}
 function setSlotText(i,v){if(i===sel)$('ed').value=v;}
 // Kontrol durumu: {v:kontrol edilen yazı, st:'wait'|'ok'|'typo'|'bad'|'err', msg, fix, alt}
@@ -482,7 +496,7 @@ function drawChk(i){
   const t=curTeam(),c=t.chk[i],row=$('row'+i);if(!row)return;
   const filled=t.players.filter(x=>x.trim()).length;$('fillCount').textContent=`(${filled}/11)`;$('edCount').textContent=`${filled} / 11 mevki dolu`;
   row.className='srow'+(i===sel?' sel':'')+(c?' '+c.st:'');
-  const nm=t.players[i]||(c&&c.st==='bad'?c.v:'');
+  const nm=t.players[i]||'';
   $('rn'+i).textContent=nm||POSNAME[FORMS[t.form][i][0]];$('rn'+i).className='n'+(nm?'':' empty');
   $('ri'+i).textContent=!c?'':{wait:'…',ok:'✓',typo:'?',bad:'✗',err:'!'}[c.st]||'';
   if(i!==sel)return;
@@ -492,7 +506,7 @@ function drawChk(i){
   inp.classList.add(c.st);st.classList.add(c.st);
   if(c.st==='wait')st.textContent='Kontrol ediliyor...';
   else if(c.st==='ok')st.textContent='✓ '+(c.msg||'Uygun');
-  else if(c.st==='err')st.textContent='Kontrol edilemedi'+(c.msg?' ('+c.msg+')':'')+', hakem maç sonunda bakacak.';
+  else if(c.st==='err')st.innerHTML='Kontrol edilemedi'+(c.msg?' ('+esc(c.msg)+')':'')+'. Tekrar Kaydet\'e bas ya da <button data-force="'+i+'">Yine de yaz</button><br><small>Yine de yazarsan hakem maç sonunda bakar.</small>';
   else if(c.st==='typo'){st.innerHTML=`Bunu mu demek istedin? <button data-fix="${i}">${esc(c.fix)}</button><br><small>Değilse yanına takımını yaz, ör. <b>${esc(bareNm(c.v))} (Beşiktaş)</b></small>`;}
   else if(c.st==='bad'){
     let h=`✗ ${esc(c.v)} yazılamaz: ${esc(c.msg)}`;
@@ -507,26 +521,28 @@ function dupOf(i,name){const n=normN(bareNm(name));return !!n&&curTeam().players
 seg($('formSeg'),v=>{if(locked)return;const t=curTeam();t.form=v;
   for(let i=5;i<11;i++){t.chk[i]=null;if(t.players[i].trim())queueCheck(i);}
   renderSlots();renderBuildPitch();});
-$('ed').addEventListener('input',()=>{if(locked)return;const t=curTeam(),i=sel;t.players[i]=$('ed').value;t.chk[i]=null;drawChk(i);renderBuildPitch();});
-$('ed').addEventListener('change',()=>queueCheck(sel));
-$('ed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeEditor();}});
-$('edNext').onclick=()=>{if(locked)return;closeEditor();};
+$('ed').addEventListener('input',()=>{if(locked)return;$('edSt').innerHTML='';$('edSt').className='st';$('ed').className='';});
+$('ed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!locked)saveSlot();}});
+$('ed').addEventListener('focus',()=>setTimeout(kbFit,300));
+$('edNext').onclick=()=>{if(!locked)saveSlot();};
+$('edClose').onclick=()=>{if(!locked)closeEditor();};
 $('edClear').onclick=()=>{if(locked)return;const t=curTeam();t.players[sel]='';t.chk[sel]=null;$('ed').value='';drawChk(sel);renderBuildPitch();$('ed').focus();};
-$('slots').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r||locked)return;queueCheck(sel);selectSlot(+r.dataset.i,true);});
+$('slots').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r||locked)return;if(edOpen())dropPending(sel);selectSlot(+r.dataset.i,true);});
 $('editor').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-fix],button[data-move]');if(!b||locked)return;const t=curTeam();
-  if(b.dataset.fix){const i=+b.dataset.fix;t.players[i]=t.chk[i].fix;t.chk[i]={v:t.players[i],st:'ok',msg:t.chk[i].fixMsg||'Uygun'};setSlotText(i,t.players[i]);drawChk(i);renderBuildPitch();}
+  const b=e.target.closest('button[data-fix],button[data-move],button[data-force]');if(!b||locked)return;const t=curTeam();
+  if(b.dataset.fix){const i=+b.dataset.fix,fx=t.chk[i].fix;if(dupOf(i,fx)){t.chk[i]={v:fx,st:'bad',msg:'bu oyuncu kadronda zaten var.'};drawChk(i);return;}t.players[i]=fx;t.chk[i]={v:fx,st:'ok',msg:'Uygun'};setSlotText(i,fx);drawChk(i);closeEditor();}
+  if(b.dataset.force){const i=+b.dataset.force,c=t.chk[i];t.players[i]=c.v;t.chk[i]={v:c.v,st:'err',msg:c.msg,forced:1};drawChk(i);$('editor').classList.remove('open');$('pickHint').style.display='';$('ed').blur();renderBuildPitch();}
   if(b.dataset.move){const i=+b.dataset.move,j=+b.dataset.to;const c=t.chk[i];
-    t.players[j]=c.ok;t.chk[j]=null;t.chk[i]=null;drawChk(i);queueCheck(j);selectSlot(j,false);}
+    t.chk[i]=t.players[i].trim()?{v:t.players[i],st:'ok'}:null;drawChk(i);selectSlot(j,true);$('ed').value=c.ok;queueCheck(j,c.ok);}
 });
-$('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&!locked){queueCheck(sel);selectSlot(+c.dataset.i,true);}});
+$('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&!locked){if(edOpen())dropPending(sel);selectSlot(+c.dataset.i,true);}});
 
 let queue=new Set(),busy=false,HL_ERR='';
-function queueCheck(i){
-  const t=curTeam(),v=t.players[i].trim();
-  if(!v){if(!(t.chk[i]&&t.chk[i].st==='bad'))t.chk[i]=null;drawChk(i);return;}
-  if(t.chk[i]&&t.chk[i].v===v)return;
-  if(dupOf(i,v)){t.chk[i]={v,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';drawChk(i);renderBuildPitch();return;}
+function queueCheck(i,val){
+  const t=curTeam(),v=String(val==null?t.players[i]:val).trim();
+  if(!v){drawChk(i);return;}
+  if(t.chk[i]&&t.chk[i].v===v&&t.chk[i].st!=='err')return;
+  if(dupOf(i,v)){t.chk[i]={v,st:'bad',msg:'bu oyuncu kadronda zaten var.'};drawChk(i);renderBuildPitch();return;}
   t.chk[i]={v,st:'wait'};drawChk(i);queue.add(i);runQueue(t);
 }
 // İsim karşılaştırma: aksanları ve büyük/küçük harfi yok say
@@ -556,7 +572,8 @@ async function runQueue(t){
     while(queue.size){
       const ids=[...queue];queue.clear();
       const f=FORMS[t.form];
-      const items=ids.map(i=>({slot:i,position:POSNAME[f[i][0]],code:f[i][0],typed:t.players[i].trim()}));
+      const items=ids.filter(i=>t.chk[i]&&t.chk[i].st==='wait').map(i=>({slot:i,position:POSNAME[f[i][0]],code:f[i][0],typed:t.chk[i].v}));
+      if(!items.length)continue;
       let res=[];
       try{
         const prompt=`Bir futbol kadro kurma oyununda yazılan isimleri kontrol eden hakemsin. Kısıt: "${S.kisit}".
@@ -582,18 +599,18 @@ Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":
       }catch(e){res=[];HL_ERR=(e&&e.message)||String(e);}
       for(const it of items){
         const i=it.slot,c=t.chk[i];
-        if(!c||c.v!==it.typed||t.players[i].trim()!==it.typed)continue;
+        if(!c||c.v!==it.typed||c.st!=='wait')continue;
         const r=res.find(x=>+x.slot===i);
         if(!r){t.chk[i]={v:it.typed,st:'err',msg:HL_ERR};}
         else if(r.status==='ok'&&r.name&&!sameName(it.typed,String(r.name))){t.chk[i]={v:it.typed,st:'typo',fix:String(r.name),fixMsg:'Bu oyuncuyu mu kastettin?'};}
         else if(r.status==='ok'){
           const nm=String(r.name||it.typed);
-          if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};t.players[i]='';}
+          if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};}
           else{t.players[i]=nm;t.chk[i]={v:nm,st:'ok',msg:String(r.msg||'Uygun')};}
         }
         else if(r.status==='typo')t.chk[i]={v:it.typed,st:'typo',fix:String(r.name||''),fixMsg:String(r.msg||'')};
-        else{t.chk[i]={v:it.typed,st:'bad',msg:String(r.msg||'kurala uymuyor.'),alt:Array.isArray(r.alt)?r.alt.map(String):[],ok:r.status==='position'?String(r.name||it.typed):''};t.players[i]='';}
-        if(t===curTeam()&&$('build').classList.contains('on')){if(i===sel)setSlotText(i,t.players[i]||t.chk[i].v||'');drawChk(i);}
+        else{t.chk[i]={v:it.typed,st:'bad',msg:String(r.msg||'kurala uymuyor.'),alt:Array.isArray(r.alt)?r.alt.map(String):[],ok:r.status==='position'?String(r.name||it.typed):''};}
+        if(t===curTeam()&&$('build').classList.contains('on')){drawChk(i);if(i===sel&&edOpen()&&t.chk[i].st==='ok'){setSlotText(i,t.players[i]);closeEditor();}}
       }
       if(t===curTeam())renderBuildPitch();
     }
@@ -616,7 +633,6 @@ async function finish(force){
   }
   clearInterval(timer);
   t.players=t.players.map(x=>x.trim());
-  t.chk.forEach((c,i)=>{if(c&&c.st==='typo')t.players[i]=c.fix||t.players[i];});
   $('buildMsg').dataset.warned='';
   if(S.mode==='online'){netReady();return;}
   if(S.mode==='pvp'&&S.turn===0){S.turn=1;$('handName').textContent=S.teams[1].name;show('handoff');return;}
