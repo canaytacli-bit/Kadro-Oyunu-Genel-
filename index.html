@@ -141,11 +141,13 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
     </div>
     <div class="lbl">Kadro kurma süresi</div>
     <div class="seg" id="timeSeg">
-      <button data-v="120">2 dk</button>
       <button data-v="180" class="on">3 dk</button>
       <button data-v="300">5 dk</button>
       <button data-v="0">Süresiz</button>
+      <button data-v="custom">Özel</button>
     </div>
+    <div id="customTime" style="display:none;margin:-4px 0 12px"><label class="lbl" for="customMin">Kaç dakika? (1-30)</label>
+      <input type="number" id="customMin" min="1" max="30" step="1" value="4" inputmode="numeric" style="width:100%;font-size:16px;min-height:46px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></div>
     <div class="lineups" style="margin-top:4px">
       <div><div class="lbl">1. takımın adı</div><input type="text" id="nameA" value="Benim Takımım" maxlength="24"></div>
       <div id="nameBBox"><div class="lbl">2. takımın adı</div><input type="text" id="nameB" value="Arkadaşım FC" maxlength="24"></div>
@@ -351,7 +353,10 @@ function renderSetup(){
 }
 seg($('modeSeg'),v=>{S.mode=v;renderSetup();});
 seg($('diffSeg'),v=>{S.diff=v;});
-seg($('timeSeg'),v=>{S.time=+v;});
+const customSec=()=>{const m=Math.round(+$('customMin').value||0);return Math.max(1,Math.min(30,m||4))*60;};
+seg($('timeSeg'),v=>{const c=v==='custom';$('customTime').style.display=c?'':'none';S.time=c?customSec():+v;if(c)$('customMin').focus();});
+$('customMin').addEventListener('input',()=>{S.time=customSec();});
+$('customMin').addEventListener('change',()=>{$('customMin').value=S.time/60;});
 $('shuffle').onclick=()=>{let k;do{k=randKisit();}while(k===S.kisit);S.kisit=k;renderSetup();};
 $('customBtn').onclick=()=>{$('customBox').style.display='';$('customIn').focus();};
 $('customOk').onclick=()=>{const v=$('customIn').value.trim();if(v){S.kisit=v;$('customBox').style.display='none';renderSetup();}};
@@ -1093,7 +1098,7 @@ function netUpdate(){
   if(!o)return;
   // misafir: yeni tur başladı mı?
   if(!NET.host&&+op.round>NET.round){
-    NET.round=+op.round;S.kisit=clean(op.kisit,160)||S.kisit;S.time=[0,120,180,300].includes(+op.time)?+op.time:180;
+    NET.round=+op.round;S.kisit=clean(op.kisit,160)||S.kisit;S.time=(+op.time===0||(+op.time>=60&&+op.time<=1800))?+op.time:180;
     S.teams=[newTeam(clean(op.name,24)||'Rakip'),newTeam(myName())];S.turn=1;S.result=null;
     openBuild();return;
   }
