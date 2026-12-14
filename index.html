@@ -829,6 +829,8 @@ function initHL(r,T){
   const cv=$('hl');if(!cv)return;
   const ev=fixEvents(r);
   const seed=hashStr(JSON.stringify(ev)+T[0].name+T[1].name);
+// maç animasyonunun temel hızı (1 = eski hız; 0.8 = %20 daha yavaş)
+const TEMPO=0.8;
   HL={cv,T,ev,r,R:rng(seed),i:-1,playing:false,speed:1,score:[0,0],raf:0,minute:0,feed:[],trail:[],nums:T.map(t=>shirtNums(t.form))};
   HL.home=T.map((t,k)=>FORMS[t.form].map(p=>W2(k,p[1]/100,.5-p[2]/200+.02)));
   HL.pos=HL.home.map(a=>a.map(p=>({x:p.x,y:p.y})));
@@ -875,7 +877,7 @@ function loop(){
   let last=performance.now();
   const step=now=>{
     HL.raf=0;if(!HL.playing)return draw();
-    let dt=Math.min(.05,(now-last)/1000)*HL.speed;last=now;
+    let dt=Math.min(.05,(now-last)/1000)*HL.speed*TEMPO;last=now;
     if(HL.skip){HL.skip=false;if(HL.cur&&HL.phase!=='reset'){HL.cur=null;}}
     if(!HL.cur){nextEv();if(HL.done){draw();return;}}
     tick(dt);draw();HL.raf=requestAnimationFrame(step);
