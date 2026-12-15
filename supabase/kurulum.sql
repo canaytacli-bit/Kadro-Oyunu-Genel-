@@ -400,6 +400,116 @@ begin
   return json_build_object('id', mid, 'wallet', kd_wallet_of(me));
 end $$;
 
+-- =====================================================================
+-- TEK KİŞİLİK PUANI VE LİG: süre seçimi (5 dk / 20 dk / 1 saat / Fark Etmez),
+-- Elo puanı (herkes 1000 ile başlar), puanı yakın rakiplerle eşleşme,
+-- aynı iki oyuncu aynı gün en fazla 2 kez eşleşir, lig listesi.
+-- =====================================================================
+alter table public.kd_users add column if not exists rating int not null default 1000;
+alter table public.kd_users add column if not exists r_played int not null default 0;
+alter table public.kd_users add column if not exists r_won int not null default 0;
+alter table public.kd_users add column if not exists r_lost int not null default 0;
+alter table public.kd_matches add column if not exists elo jsonb;
+create index if not exists kd_users_rating on public.kd_users (rating desc) where r_played > 0;
+
+-- maç bitince puanları günceller (sadece tek kişilik, sadece bir kez)
+create or replace function public.kd_rate_match(p_id uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare m kd_matches; ra int; rb int; ea float; sa float; d int; w int;
+begin
+  select * into m from kd_matches where id = p_id for update;
+  if m.id is null or not m.is_random or m.invitee is null or m.status <> 'done' or m.elo is not null then return; end if;
+  w := case when (m.result ->> 'winner') = '1' then 1 when (m.result ->> 'winner') = '0' then 0 else null end;
+  if w is null then return; end if;
+  select rating into ra from kd_users where id = m.inviter for update;
+  select rating into rb from kd_users where id = m.invitee for update;
+  ea := 1.0 / (1.0 + power(10.0, (rb - ra) / 400.0));
+  sa := case when w = 0 then 1.0 else 0.0 end;
+  d := round(32 * (sa - ea));
+  if d = 0 then d := case when w = 0 then 1 else -1 end; end if;
+  update kd_users set rating = greatest(100, rating + d), r_played = r_played + 1,
+    r_won = r_won + case when w = 0 then 1 else 0 end, r_lost = r_lost + case when w = 1 then 1 else 0 end where id = m.inviter;
+  update kd_users set rating = greatest(100, rating - d), r_played = r_played + 1,
+    r_won = r_won + case when w = 1 then 1 else 0 end, r_lost = r_lost + case when w = 0 then 1 else 0 end where id = m.invitee;
+  update kd_matches set elo = jsonb_build_object('inviter', d, 'invitee', -d,
+    'inviter_after', (select rating from kd_users where id = m.inviter), 'invitee_after', (select rating from kd_users where id = m.invitee))
+  where id = m.id;
+end $$;
+
+-- sonuç kaydı: tek kişilik maçta puanları da işler
+create or replace function public.kd_save_result(p_token text, p_id uuid, p_result jsonb) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  if length(p_result::text) > 60000 then raise exception 'Sonuç çok uzun.'; end if;
+  update kd_matches set result = p_result, status = 'done', done_at = now()
+  where id = p_id and (inviter = me or invitee = me) and status = 'judging' and result is null returning * into m;
+  if m.id is not null and m.is_random then perform kd_rate_match(m.id); end if;
+  select * into m from kd_matches where id = p_id and (inviter = me or invitee = me);
+  return kd_match_view(m, me);
+end $$;
+
+-- maç görünümüne puan değişimi eklenir
+create or replace function public.kd_match_view(m kd_matches, me uuid) returns json
+language sql stable security definer set search_path = public, extensions as $$
+  select json_build_object(
+    'id', m.id, 'created_at', m.created_at, 'status', m.status, 'time_limit', m.time_limit,
+    'role', case when m.inviter = me then 'inviter' else 'invitee' end, 'random', m.is_random,
+    'opponent', (select json_build_object('username', u.username, 'color', u.color, 'kit', u.kit, 'rating', u.rating) from kd_users u
+                 where u.id = case when m.inviter = me then m.invitee else m.inviter end),
+    'me', (select json_build_object('username', u.username, 'color', u.color, 'kit', u.kit, 'rating', u.rating) from kd_users u where u.id = me),
+    'kisit', case when m.inviter = me or m.invitee_opened_at is not null then m.kisit end,
+    'opened_at', m.invitee_opened_at, 'now', now(),
+    'my_team', case when m.inviter = me then m.inviter_team else m.invitee_team end,
+    'opp_team', case when m.status in ('judging', 'done') then case when m.inviter = me then m.invitee_team else m.inviter_team end end,
+    'inviter_team', case when m.status in ('judging', 'done') then m.inviter_team end,
+    'invitee_team', case when m.status in ('judging', 'done') then m.invitee_team end,
+    'result', m.result, 'done_at', m.done_at,
+    'elo', case when m.elo is not null then case when m.inviter = me then m.elo -> 'inviter' else m.elo -> 'invitee' end end)
+$$;
+
+-- "Oyun bul": p_time = 300 / 1200 / 3600, 0 = fark etmez.
+-- Puanı en yakın rakibi seçer; beklerken aralık genişler (200 puan + bekleyen her dakika için 25).
+-- Aynı iki kişi aynı gün (Türkiye saati) en fazla 2 kez eşleşir.
+drop function if exists public.kd_random_join(text);
+create or replace function public.kd_random_join(p_token text, p_time int default 0) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches; myr int;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  select rating into myr from kd_users where id = me;
+  select k.* into m from kd_matches k join kd_users u on u.id = k.inviter
+  where k.is_random and k.invitee is null and k.status = 'pending' and k.inviter <> me
+    and (coalesce(p_time, 0) = 0 or k.time_limit = p_time)
+    and abs(u.rating - myr) <= 200 + 25 * extract(epoch from now() - k.created_at) / 60
+    and (select count(*) from kd_matches x where x.is_random and x.invitee_opened_at is not null
+         and ((x.inviter = me and x.invitee = k.inviter) or (x.inviter = k.inviter and x.invitee = me))
+         and (x.invitee_opened_at at time zone 'Europe/Istanbul')::date = kd_today()) < 2
+  order by abs(u.rating - myr), k.created_at limit 1 for update of k skip locked;
+  if m.id is null then return json_build_object('joined', false, 'wallet', kd_wallet_of(me)); end if;
+  perform kd_spend(me, 1, 'tek_kisilik', m.id::text);
+  update kd_matches set invitee = me, invitee_opened_at = now() where id = m.id returning * into m;
+  return json_build_object('joined', true, 'match', kd_match_view(m, me), 'wallet', kd_wallet_of(me));
+end $$;
+
+-- lig listesi: en az bir tek kişilik maç oynamış herkes, puana göre
+create or replace function public.kd_leaderboard(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  return json_build_object(
+    'top', coalesce((select json_agg(x) from (
+      select rank() over (order by rating desc) as rank, username, color, kit, rating, r_played as played, r_won as won, r_lost as lost, (id = me) as me
+      from kd_users where r_played > 0 order by rating desc, r_won desc, lower(username) limit 100) x), '[]'::json),
+    'me', (select json_build_object('rating', u.rating, 'played', u.r_played, 'won', u.r_won, 'lost', u.r_lost,
+             'rank', case when u.r_played > 0 then (select count(*) + 1 from kd_users v where v.r_played > 0 and v.rating > u.rating) end,
+             'total', (select count(*) from kd_users v where v.r_played > 0))
+           from kd_users u where u.id = me));
+end $$;
+revoke all on function public.kd_rate_match(uuid) from public, anon, authenticated;
+grant execute on function public.kd_random_join(text, int), public.kd_leaderboard(text) to anon, authenticated;
+
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
 revoke all on function public.kd_refresh_tokens(uuid), public.kd_wallet_of(uuid), public.kd_spend(uuid, int, text, text) from public, anon, authenticated;
@@ -408,6 +518,6 @@ grant execute on function public.kd_register(text, text, text), public.kd_login(
   public.kd_recent_opponents(text), public.kd_create_invite(text, text, int, text, jsonb), public.kd_my_matches(text),
   public.kd_get_match(text, uuid), public.kd_open_invite(text, uuid), public.kd_decline(text, uuid),
   public.kd_submit_team(text, uuid, jsonb), public.kd_save_result(text, uuid, jsonb),
-  public.kd_random_join(text), public.kd_random_create(text, int, text, jsonb),
-  public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int) to anon, authenticated;
+  public.kd_random_join(text, int), public.kd_random_create(text, int, text, jsonb),
+  public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int), public.kd_leaderboard(text) to anon, authenticated;
 notify pgrst, 'reload schema';

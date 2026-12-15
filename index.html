@@ -260,6 +260,18 @@ button.ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,
 .kisit .dq:first-child{border-top:0}
 input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:12px}
 .tok{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.2em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6c4%22/%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23ffd54a%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23e0a412%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239a6a00%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2229%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%238a5d00%22%20stroke-width%3D%222.5%22/%3E%3Cg%20fill%3D%22%23a87400%22%20stroke%3D%22%237a5200%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M32%2021%20L41%2027.5%20L37.5%2038%20L26.5%2038%20L23%2027.5%20Z%22/%3E%3Cpath%20d%3D%22M32%203.5%20L38%208%20L32%2013%20L26%208%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M57%2022%20L60%2030%20L53%2032%20L51%2025%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M7%2022%20L13%2025%20L11%2032%20L4%2030%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M46%2051%20L50%2056%20L44%2060%20L40%2054%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M18%2051%20L24%2054%20L20%2060%20L14%2056%20Z%22%20opacity%3D%22.9%22/%3E%3C/g%3E%3Cg%20stroke%3D%22%238a5d00%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M32%2021%20L32%2013%20M41%2027.5%20L51%2025%20M37.5%2038%20L42%2052%20M26.5%2038%20L22%2052%20M23%2027.5%20L13%2025%22/%3E%3C/g%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2218%22%20rx%3D%229%22%20ry%3D%225%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22%20transform%3D%22rotate%28-30%2024%2018%29%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+
+.rtSeg{margin:12px 0 10px}.rtSeg button{min-height:38px;font-size:14px}
+.rkCard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.03));border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:10px 12px;margin:12px 0 4px;text-align:left}
+.rkCard .rkN{font-size:26px;font-weight:800;color:#f2c94c;line-height:1}.rkCard small{display:block;color:var(--mute);font-size:12.5px}
+.rkTop{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px;font-size:13px;color:var(--mute)}.rkTop b{color:var(--ink)}
+.lgRow{display:grid;grid-template-columns:34px auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg2);border-radius:12px;padding:7px 10px;text-align:left}
+.lgRow .rk{font-weight:800;text-align:center;font-size:16px;color:var(--mute)}.lgRow small{display:block;color:var(--mute);font-size:12.5px}
+.lgRow .pt{font-weight:800;font-size:18px;color:#f2c94c}
+.lgRow.g1{background:linear-gradient(90deg,rgba(242,201,76,.28),var(--bg2))}.lgRow.g2{background:linear-gradient(90deg,rgba(200,210,220,.22),var(--bg2))}.lgRow.g3{background:linear-gradient(90deg,rgba(205,127,50,.25),var(--bg2))}
+.lgRow.g1 .rk,.lgRow.g2 .rk,.lgRow.g3 .rk{font-size:22px}
+.lgRow.meR{outline:2px solid var(--chalk)}
+.elo{font-weight:800}.elo.up{color:#3fcf6b}.elo.dn{color:#ff8a80}
 </style>
 </head>
 <body>
@@ -450,6 +462,15 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 </section>
 <div class="ovl" id="ovl"><div class="box" id="ovlBox"></div></div>
 
+<section id="lig" class="screen">
+  <div class="card">
+    <h2 style="margin-bottom:4px;text-align:center">🏆 Lig</h2>
+    <p class="lbl" style="text-align:center;margin-top:0">Tek Kişilik maçlarda kazanınca puanın artar, kaybedince düşer. Güçlü rakibi yenmek daha çok puan getirir. Herkes 1000 puanla başlar.</p>
+    <div id="ligMe"></div>
+    <div id="ligList" class="mlist" style="margin-top:10px"></div>
+    <button class="ghost" id="ligBack" style="width:100%;margin-top:12px">Geri</button>
+  </div>
+</section>
 <!-- DAVET GÖNDERİLDİ -->
 <section id="sent" class="screen">
   <div class="card" style="text-align:center;padding:28px 18px">
@@ -1185,6 +1206,7 @@ function revealResult(){
   const el=$('resRest');if(!el||!el.hidden)return;
   el.hidden=false;$('nextBtn').parentNode.hidden=false;$('hlSkip').hidden=true;
   const r=S.result,T=S.teams;$('resLive').textContent='Maç sona erdi';
+  if(typeof eloNote==='function')eloNote();
 }
 function hlFinish(){
   if(!HL)return revealResult();
@@ -1243,7 +1265,7 @@ function renderResult(){
   const guest=S.mode==='online'&&NET&&!NET.host;
   $('nextBtn').style.display=$('againBtn').style.display=guest?'none':'';
   $('nextBtn').textContent=S.mode==='async'?(isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';
-  $('resNote').textContent=guest?'Yeni turu odayı kuran başlatacak, bekle.':'';
+  $('resNote').textContent=guest?'Yeni turu odayı kuran başlatacak, bekle.':'';if(!$('resRest').hidden)eloNote();
   show('result');
 }
 // ---------- MAÇ MOTORU
@@ -1474,7 +1496,7 @@ SND.menuCheer=function(){if(!this.ctx||!this.on)return;const c=this.ctx,t=this.t
   for(let i=0;i<34;i++){const tt=t+.5+Math.random()*2.8,b=c.createBufferSource();b.buffer=this.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100+Math.random()*900;bp.Q.value=1.2;
     const ag=c.createGain(),v=.05+Math.random()*.05;ag.gain.setValueAtTime(0,tt);ag.gain.linearRampToValueAtTime(v,tt+.004);ag.gain.exponentialRampToValueAtTime(.0008,tt+.07);
     b.connect(bp);bp.connect(ag);ag.connect(this.master);b.start(tt,Math.random()*2);b.stop(tt+.09);}};
-const MENU_SCREENS=['setup','acc','prof','inv','invOpen','sent','mkt'];
+const MENU_SCREENS=['setup','acc','prof','inv','invOpen','sent','mkt','lig'];
 function menuMusicSync(){try{const cur=document.querySelector('.screen.on');SND.music(!!cur&&MENU_SCREENS.includes(cur.id));}catch(e){}}
 function sndTopSync(){const b=$('sndTop');if(b)b.textContent=SND.on?'🔊 Ses açık':'🔇 Ses kapalı';}
 $('sndTop').onclick=()=>{SND.toggle();sndTopSync();if(!SND.on)SND.music(false);menuMusicSync();};
@@ -2214,7 +2236,7 @@ function renderAsyncBox(){
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>m.role==='inviter'&&m.status==='pending'),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
-  let h=RM?`<p style="color:var(--mute);margin-top:0">Tanımadığın, gerçek bir rakiple oyna. Bekleyen bir maç varsa hemen ona katılırsın, yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider.</p><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div>`
+  let h=RM?`<p style="color:var(--mute);margin-top:0">Tanımadığın, gerçek bir rakiple oyna. Bekleyen bir maç varsa hemen ona katılırsın, yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider.</p><div id="rkBox"></div><div class="lbl" style="margin-top:10px">Kadro kurma süresi</div><div class="seg rtSeg" id="rtSeg">${RT_TIMES.map(t=>`<button data-v="${t[0]}" class="${t[0]===rtPref()?'on':''}">${t[1]}</button>`).join('')}</div><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div>`
     :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
   if(ACC.err)h+=`<p class="lbl" style="color:#ff8a80">${esc(ACC.err)}</p>`;
@@ -2223,11 +2245,11 @@ function renderAsyncBox(){
   if(wait.length)h+=`<div class="lbl" style="margin-top:14px">Rakibin sırası</div><div class="mlist">`+wait.map(m=>row(m,`<span class="lbl">⏳</span>`,
       (!m.opponent?'Kadron hazır, rakip bekleniyor':m.opened_at?'Kadrosunu kuruyor':'Daveti henüz açmadı')+' · '+dk(m))).join('')+`</div>`;
   if(done.length)h+=`<div class="lbl" style="margin-top:14px">Biten maçlar</div><div class="mlist">`+done.map(m=>{const s=m.score||[0,0],me=mine(m),w=m.winner===me;
-      return row(m,`<button class="ghost sm" data-open="${m.id}">İzle</button>`,`<span class="${w?'win':'lose'}">${w?'Kazandın':'Kaybettin'}</span> · ${esc(s[me])}–${esc(s[1-me])} · ${esc(m.kisit||'')}`);}).join('')+`</div>`;
+      return row(m,`<button class="ghost sm" data-open="${m.id}">İzle</button>`,`<span class="${w?'win':'lose'}">${w?'Kazandın':'Kaybettin'}</span>${m.elo!=null?' '+eloTag(m.elo):''} · ${esc(s[me])}–${esc(s[1-me])} · ${esc(m.kisit||'')}`);}).join('')+`</div>`;
   if(!ACC.loading&&!L.length)h+=`<p style="color:var(--mute);margin-top:12px">${RM?'Henüz tek kişilik maçın yok. "Oyun bul"a bas.':'Henüz maçın yok. Bir arkadaşına davet at, o da hesabını açsın.'}</p>`;
   box.innerHTML=h;
   if($('abNew'))$('abNew').onclick=()=>openInvite('');
-  if($('rbGo'))$('rbGo').onclick=randomGo;
+  if($('rbGo'))$('rbGo').onclick=randomGo;if($('rtSeg'))seg($('rtSeg'),v=>LS.set('kd-rt-time',v));if($('rkBox')){rkRender();if(!LIG)ligLoad();}
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));
 }
 async function accLoad(){
@@ -2359,6 +2381,23 @@ async function asyncFinish(){
 }
 // iki kadro hazır: hakem maçı oynatır, sonuç kaydedilir (önce kaydeden geçerli)
 function runJudge(m){S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S.tally=[0,0,0];matchTeams(m);judge();}
+
+// ---- TEK KİŞİLİK PUANI VE LİG
+var RT_TIMES=[[300,'5 dk'],[1200,'20 dk'],[3600,'1 saat'],[0,'Fark Etmez']],LIG=null;
+function rtPref(){const raw=LS.get('kd-rt-time'),v=+raw;return raw&&RT_TIMES.some(t=>t[0]===v)?v:0;}
+function eloNote(){if(S.mode==='async'&&isRnd()&&S.asy.view&&S.asy.view.elo!=null){const v=S.asy.view;$('resNote').innerHTML=`Tek Kişilik puanın: ${eloTag(v.elo)} → <b>${v.me&&v.me.rating}</b>`;ligLoad();}}
+function eloTag(d){if(d==null)return '';d=+d;return `<span class="elo ${d>=0?'up':'dn'}">${d>=0?'+':''}${d} puan</span>`;}
+async function ligLoad(){if(!HAS_ACC||!ACC.me)return null;try{LIG=await rpc('kd_leaderboard',{p_token:ACC.token});}catch(e){}if($('setup').classList.contains('on')&&S.mode==='random'&&$('rkBox'))rkRender();if($('lig').classList.contains('on'))ligRender();return LIG;}
+function rkRender(){const el=$('rkBox');if(!el)return;const me=LIG&&LIG.me;
+  const top=(LIG&&LIG.top||[]).slice(0,3),md=['🥇','🥈','🥉'];
+  el.innerHTML=`<div class="rkCard"><div style="font-size:30px">🏆</div><div><small>Puanın</small><div class="rkN">${me?me.rating:'…'}</div><small>${me&&me.rank?`Sıran: <b>${me.rank}</b> / ${me.total} · ${me.won}G ${me.lost}M`:'İlk maçından sonra lige girersin'}</small></div><button class="sm ghost" id="rkLig">Lig listesi</button></div>`
+    +(top.length?`<div class="rkTop">${top.map((t,i)=>`<span>${md[i]} <b>${esc(t.username)}</b> ${t.rating}</span>`).join('')}</div>`:'');
+  $('rkLig').onclick=openLig;}
+function openLig(){if(!ACC.me){openAcc('login');return;}ligRender();show('lig');ligLoad();}
+function ligRender(){const L=LIG&&LIG.top||[],me=LIG&&LIG.me,md=['🥇','🥈','🥉'];
+  $('ligMe').innerHTML=me?`<div class="rkCard" style="margin-top:6px"><div style="font-size:30px">⭐</div><div><small>Senin puanın</small><div class="rkN">${me.rating}</div><small>${me.rank?`Sıran: <b>${me.rank}</b> / ${me.total} · ${me.played} maç, ${me.won} galibiyet`:'Henüz tek kişilik maç oynamadın'}</small></div><span></span></div>`:'';
+  $('ligList').innerHTML=!LIG?'<p class="lbl">Yükleniyor...</p>':!L.length?'<p class="lbl" style="text-align:center">Henüz kimse tek kişilik maç bitirmedi. İlk sen ol!</p>'
+    :L.map(t=>`<div class="lgRow ${t.rank<=3?'g'+t.rank:''} ${t.me?'meR':''}"><div class="rk">${t.rank<=3?md[t.rank-1]:t.rank}</div>${shirtSVG(t,30)}<div><b>${esc(t.username)}</b><small>${t.played} maç · ${t.won}G ${t.lost}M</small></div><div class="pt">${t.rating}</div></div>`).join('');}
 async function asyncSave(r){
   const m=S.asy&&S.asy.view;if(!m)return null;
   try{const v=await rpc('kd_save_result',{p_token:ACC.token,p_id:m.id,p_result:r});S.asy.view=v;accLoad();return v&&v.result?v.result:null;}catch(e){return null;}
@@ -2428,12 +2467,12 @@ async function randomGo(){
   try{
     await walLoad();
     if(WAL&&WAL.total<RANDOM_COST){noTokenBox('rbMsg',()=>accMsg('rbMsg','Token yüklendi ✓ Şimdi oyun bulabilirsin.'),'setup',RANDOM_COST);return;}
-    const j=await rpc('kd_random_join',{p_token:ACC.token});if(j&&j.wallet){WAL=j.wallet;walRender();}
+    const RT=rtPref();const j=await rpc('kd_random_join',{p_token:ACC.token,p_time:RT});if(j&&j.wallet){WAL=j.wallet;walRender();}
     if(j&&j.joined&&j.match){const m=j.match;startInviteeBuild(m);S.asy.random=true;
-      ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)"><b>${esc(m.opponent.username)}</b> kadrosunu kurmuş, seni bekliyordu. Sıra sende, süren başladı.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;return;}
+      ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)"><b>${esc(m.opponent.username)}</b>${m.opponent.rating?` (${m.opponent.rating} puan)`:''} kadrosunu kurmuş, seni bekliyordu. Süren: <b>${m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz'}</b>. Sıra sende, süren başladı.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;return;}
     // bekleyen maç yok: önce sen kur, maçın sıradaki oyuncuya gitsin
-    S.mode='async';S.asy={role:'inviter',random:true,time:RANDOM_TIME};
-    S.custom='';freshKisit();S.time=RANDOM_TIME;S.timeLeft=null;S.tally=[0,0,0];
+    const TT=RT||300;S.mode='async';S.asy={role:'inviter',random:true,time:TT};
+    S.custom='';freshKisit();S.time=TT;S.timeLeft=null;S.tally=[0,0,0];
     S.teams=[newTeam(ACC.me.username),newTeam('Rakip')];S.turn=0;S.result=null;
     setTeamLook(ACC.me,null);openBuild();
     ovl(`<div style="font-size:54px">🎲</div><h2>Şu an bekleyen rakip yok</h2><p style="color:var(--mute)">İlk kadroyu sen kur. Bitirince maçın açılır ve "Oyun bul" diyen ilk oyuncu aynı soruyla sana rakip olur. Token, kadronu bitirince düşer.</p><button id="ovX" style="width:100%">Tamam, kuruyorum</button>`);$('ovX').onclick=ovlClose;
@@ -2454,7 +2493,7 @@ function accInit(){
   $('invGo').onclick=invGo;
   $('mktBack').onclick=()=>{const b=MKT.back||'setup';show(b);if(b==='setup')renderSetup();if(b==='inv')invCostRender();};
   $('mktAd').onclick=()=>watchAd(()=>mktRender());$('invBack').onclick=()=>{show('setup');selectMode(homeMode());};
-  $('ioGo').onclick=ioOpen;$('ioNo').onclick=ioDecline;$('ioBack').onclick=()=>{show('setup');selectMode(homeMode());};
+  $('ligBack').onclick=()=>{show('setup');selectMode('random');};$('ioGo').onclick=ioOpen;$('ioNo').onclick=ioDecline;$('ioBack').onclick=()=>{show('setup');selectMode(homeMode());};
   $('sentWa').onclick=()=>{const a=S.asy||{},dk=a.time?Math.round(a.time/60)+' dakikalık':'süresiz';
     const url=location.origin+location.pathname+'?m='+(a.id||'');
     window.open('https://wa.me/?text='+encodeURIComponent(`⚽ Kadro Düellosu'nda sana ${dk} bir maç daveti attım! Kadronu kur, maçı izleyelim: ${url}`),'_blank');};
