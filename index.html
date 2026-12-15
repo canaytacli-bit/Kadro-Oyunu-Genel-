@@ -618,7 +618,12 @@ function wdPos(P,code){if(!P.pos.length)return code==='KL'?null:true;const ok=ne
   if(!ok.size)return code==='KL'?null:true;/* mevki bilgisi yok ya da belirsiz: kısıta uyuyorsa kabul */if(code==='KL'||ok.has('KL'))return ok.has(code)?true:false;return ok.has(code)?true:null;}
 // Wikidata'dan bilinen ad: etiket en fazla 2 isimse o, değilse 2 isimlik bir takma ad
 const units=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);let c=0;for(let i=0;i<w.length;i++){if(/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st|dal|du)$/i.test(w[i])&&i<w.length-1)i++;c++;}return c;};
-function wdKnown(P){if(units(P.name)<=2)return P.name;const a=P.aliases.find(x=>units(x)===2&&/^[A-ZÀ-ÞĞŞİÇÖÜ]/.test(x))||P.aliases.find(x=>units(x)<=2&&x.length>3);return a||P.name;}
+function wdKnown(P,typed){
+  // yazılan lakap (ör. "Alex") resmi etikette yoksa, o lakabı içeren 2 isimlik takma adı kullan: "Alex de Souza"
+  const tw=normN(bareNm(typed||'')).split(/\s+/).filter(w=>w.length>2),lw=normN(P.name).split(/\s+/);
+  if(tw.length&&!tw.every(w=>lw.includes(w))){const a=P.aliases.find(x=>units(x)===2&&tw.every(w=>normN(x).split(/\s+/).includes(w)));
+    if(a)return a.replace(/ De (?=\S+$)/,' de ');}
+  if(units(P.name)<=2)return P.name;const a=P.aliases.find(x=>units(x)===2&&/^[A-ZÀ-ÞĞŞİÇÖÜ]/.test(x))||P.aliases.find(x=>units(x)<=2&&x.length>3);return a||P.name;}
 function wdShort(P){return {ad:P.name,dogum:P.born,mevki:P.pos.slice(0,3),uyruk:P.nat.slice(0,2),kulupler:P.clubs.filter(c=>!BAD_TEAM.test(normN(c.c))).slice(-14).map(c=>c.c+' '+(c.s||'?')+'-'+(c.e||''))};}
 // bir kaydı Wikidata ile karara bağla; olmazsa null döner ve yapay zekaya bilgi notu bırakır
 async function wdDecide(it){
@@ -630,7 +635,7 @@ async function wdDecide(it){
   if(!C.length)return {res:null,facts};
   for(const P of C){const r=wdRule(P,it.typed),p=r?wdPos(P,it.code):null;
     if(r===true&&p===true){const tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
-    const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,kisa:wdKnown(P),msg:'Uygun',src:'wd'},facts};}}
+    const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,kisa:wdKnown(P,it.typed),msg:'Uygun',src:'wd'},facts};}}
   // reddi burada vermek için: isme uyan ve kariyer verisi olan tüm adaylar kısıta uymamalı
   const D=C.filter(x=>x.clubs.length>=3),multi=bareNm(it.typed).split(/\s+/).length>1;
   if(D.length&&D.every(x=>wdRule(x,it.typed)===false)&&(multi||(P0[0]===D[0]&&D[0].clubs.length>=6)))
