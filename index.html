@@ -953,7 +953,7 @@ function hlFinish(){
   HL.playing=false;if(HL.raf){cancelAnimationFrame(HL.raf);HL.raf=0;}
   HL.score=[0,1].map(k=>HL.ev.filter(e=>e.team===k&&e.type==='goal').length);
   HL.ev.forEach((e,i)=>{const m=$('hlBar').children[i];if(m)m.style.opacity=1;});
-  HL.i=HL.ev.length;HL.cur=null;HL.ball={x:.5,y:.5,h:0};nextEv();draw();
+  HL.i=HL.ev.length;HL.finalGap=1;HL.cur=null;HL.ball={x:.5,y:.5,h:0};nextEv();draw();
 }
 function renderResult(){
   const r=S.result,T=S.teams;$('resErr').innerHTML='';
@@ -1197,9 +1197,9 @@ function buildScript(e,T,R){
 // maçı uzatan ara anlar: atak kurulur ama kesilir, ofsayt ya da faulle biter
 function addFillers(ev,R){
   // en fazla 9 an oynatılır (süre 100-150 sn kalsın): fazlaysa önce kaçan şutlar, sonra kurtarışlar çıkarılır
-  ev=ev.slice();for(const ty of ['miss','post','save'])while(ev.length>9){const i=ev.findIndex(e=>e.type===ty);if(i<0)break;ev.splice(i,1);}
+  ev=ev.slice();for(const ty of ['miss','post','save'])while(ev.length>10){const i=ev.findIndex(e=>e.type===ty);if(i<0)break;ev.splice(i,1);}
   // hedef: 1x hızda maç ~100-150 sn (toplam ~13 an); ara anlar en boş aralıklara konur
-  const want=Math.max(0,9-ev.length),out=[],mins=[0,...ev.map(e=>e.min),91];
+  const want=Math.max(0,6-ev.length),out=[],mins=[0,...ev.map(e=>e.min),91];
   for(let n=0;n<want;n++){let bi=-1,bg=6;for(let i=0;i<mins.length-1;i++){const g=mins[i+1]-mins[i];if(g>bg){bg=g;bi=i;}}
     if(bi<0)break;const m=Math.round((mins[bi]+mins[bi+1])/2);mins.splice(bi+1,0,m);if(m<=1||m>=90||m===45)continue;
     out.push({min:m,team:R()<.5?0:1,type:'lost',v:['kesildi','kesildi','kesildi','ofsayt','faul'][R()*5|0],how:'',player:'',assist:'',text:''});}
@@ -1233,12 +1233,56 @@ function feed(t){HL.feed.unshift(t.replace('__S0__',HL.score[0]).replace('__S1__
 // sıradaki an: önce oyuncular yerine dönerken dakika ilerler
 function nextEv(){
   HL.i++;
+  if(HL.i>=HL.ev.length&&!HL.finalGap&&HL.minute<88){HL.finalGap=1;HL.cur={final:1,acts:[],k:0,o:1};startText(90);return;}
   if(HL.i>=HL.ev.length){if(!HL.done&&HL.playing){try{SND.whistle(3,true);}catch(e){}}HL.done=true;HL.banner=null;HL.net=null;setTimeout(revealResult,600);HL.playing=false;HL.cur=null;HL.minute=90;board();
     feed('Hakem maçı bitirdi! Son skor: '+HL.score.join(' – ')+((HL.r&&HL.r.penalties)?', penaltılarda '+HL.r.penalties:'')+'.');syncBtns();return;}
   const e=HL.ev[HL.i];
   HL.cur=buildScript(e,HL.T,HL.R);HL.ai=-1;HL.phase='reset';HL.pt=0;HL.from={...HL.ball};
   HL.m0=HL.minute;HL.m1=e.min;HL.carrier=null;HL.over={};HL.cele=null;HL.net=null;HL.dive=0;HL.ballFrom=null;HL.duel=null;HL.duelLost=null;HL.trans={k:HL.cur.k,t:HL.tt};
-  if(HL.restart){beginRestart(HL.restart);HL.restart=null;}
+  startText(e.min);
+}
+// ---- pozisyon araları: saha kararır, dakika hızla akar, yazılı anlatım geçer (CM tarzı)
+function txN(k,def){const f=FORMS[HL.T[k].form],ids=[];f.forEach((p,i)=>{if(!i)return;const d=['STP','SLB','SĞB'].includes(p[0]);if(def==null||d===def)ids.push(i);});
+  const i=ids[Math.random()*ids.length|0],n=HL.T[k].players[i];return n?sur(n):'Amatör oyuncu';}
+function txLine(k){const A=HL.T[k].name,O=HL.T[1-k].name,a=()=>txN(k,false),d=()=>txN(1-k,true),m=()=>txN(1-k,false);
+  const L=[()=>A+' topu ayağında tutuyor, pas arıyor.',()=>a()+' sağa sola top çevirdi, boşluk bulamadı.',()=>a()+' kanattan ortaladı, '+d()+' kafayla uzaklaştırdı.',
+    ()=>a()+' derine pas denedi ama top '+d()+' tarafından kesildi.',()=>a()+' ofsayta yakalandı.',()=>m()+' sert girdi, hakem faul çaldı.',()=>a()+' ile '+a()+' paslaştı, '+O+' savunması yerini korudu.',
+    ()=>a()+' uzun topla forvetini aradı, top auta çıktı.',()=>'Oyun bir süredir orta sahada sıkıştı.',()=>m()+' araya girdi, top '+O+' oyuncularında.',
+    ()=>A+' baskıyı artırdı, rakip yarı sahada oynuyor.',()=>a()+' köşe vuruşu kazandı, '+d()+' tehlikeyi uzaklaştırdı.',()=>a()+' çalımla ilerledi ama '+d()+' önünü kesti.',
+    ()=>O+' geride bekliyor, '+A+' sabırla oynuyor.',()=>a()+' sakatlandı gibi görünüyordu, oyuna devam ediyor.',()=>a()+' uzaktan şansını denemek istedi, vazgeçip pası tercih etti.'];
+  return L[Math.random()*L.length|0]();}
+function startText(m1){
+  const c=HL.cur;HL.phase='text';HL.pt=0;HL.m0=HL.minute;HL.m1=Math.max(HL.minute,m1);HL.banner=null;HL.duel=null;HL.carrier=null;HL.htP=null;HL.htFast=0;HL.cele=null;HL.net=null;
+  // süre ayarı: maçın toplamı 1x hızda ~110-130 sn kalsın; önemli anların süresi ölçülerek yazılı bölümlerin hızı ayarlanır
+  const E=HL.actN?HL.actSum/HL.actN:9,left=Math.max(0,HL.ev.length-HL.i)*(c&&c.final?0:1),ht=HL.htDone||HL.m1<=45?0:2.2;
+  const remMin=Math.max(1,90-HL.minute),rate=Math.min(.5,Math.max(.22,(92-(HL.tt||0)-left*E-ht)/remMin));
+  HL.txDur=Math.max(c&&c.final?1.5:1.1,(HL.m1-HL.m0)*rate);
+  const L=[];const rs=HL.restart;HL.restart=null;
+  if(HL.i===0)L.push({m:HL.m0,t:HL.T[0].name+' santrayla maçı başlattı.'});
+  else if(rs&&rs.kind==='kick'&&HL.m0<90)L.push({m:HL.m0,t:'Santra: '+HL.T[rs.t].name+' oyunu yeniden başlattı.'});
+  const gap=HL.m1-HL.m0;let mm=HL.m0+2+Math.random()*3;
+  while(mm<HL.m1-1.5){if(Math.abs(mm-45)>1)L.push({m:mm,t:txLine(Math.random()<.5?0:1)});mm+=4+Math.random()*4;}
+  if(!(c&&c.final)&&gap>=2){const k=c.k;L.push({m:HL.m1-.4,t:c.how==='penalti'?HL.T[k].name+' ceza sahasına giriyor…':c.how==='duran'?HL.T[k].name+' tehlikeli bölgede serbest vuruş kazandı…':c.how==='kontra'?HL.T[k].name+' topu kaptı, hızlı çıkıyor…':HL.T[k].name+' hücuma çıkıyor…'});}
+  HL.lines=L;HL.tx=[];
+}
+function txAdd(t){HL.tx.push(t);if(HL.tx.length>4)HL.tx.shift();feed(t);}
+function tickText(dt){
+  const c=HL.cur;
+  if(HL.htP!=null){HL.pt-=dt;HL.htP+=dt;if(HL.htP<(HL.htFast?.7:2.2))return;HL.htP=null;HL.htDone=1;HL.banner=null;HL.pos=HL.home.map(a=>a.map(p=>({x:p.x,y:p.y})));HL.ball={x:.5,y:.5,h:0};
+    txAdd('İkinci yarı başladı! '+HL.T[1].name+' santrayı yaptı.');try{SND.whistle(1,false);}catch(e){}return;}
+  const p=Math.min(1,HL.pt/HL.txDur),m=HL.m0+(HL.m1-HL.m0)*p;
+  if(!HL.htDone&&HL.m1>45&&m>=45){HL.minute=45;board();while(HL.lines.length&&HL.lines[0].m<=45)txAdd(HL.lines.shift().t);
+    HL.htP=0;try{SND.whistle(2,true);}catch(e){}txAdd('İlk yarı sona erdi: '+HL.score.join(' – ')+'.');HL.banner={t:'DEVRE ARASI',k:0,goal:false,t0:performance.now()};return;}
+  HL.minute=m;board();
+  while(HL.lines.length&&HL.lines[0].m<=m)txAdd(HL.lines.shift().t);
+  if(p<1)return;
+  if(c.final){HL.cur=null;HL.minute=90;return;}
+  // önemli an başlıyor: oyuncular atak dizilişine geçmiş olarak saha aydınlanır
+  const k=c.k;const st=W2(k,.5,.3);HL.ball={x:st.x,y:st.y,h:0};HL.carrier=null;
+  for(let n=0;n<45;n++)moveTeams(.1,k);
+  const a0=c.acts[0],who=a0&&(a0.t==='pass'||a0.t==='drib'||a0.t==='duel')?(a0.from??a0.p):null;
+  if(who!=null){const q=HL.pos[k][who];HL.ball={x:q.x,y:q.y+(k===0?-.012:.012),h:0};HL.carrier=[k,who];}
+  HL.trail=[];HL.lastPass=null;HL.resetLine=null;HL.phase='intro';HL.pt=0;HL.hlT0=HL.tt;
 }
 function startAct(){
   const c=HL.cur;HL.ai++;HL.pt=0;HL.from={...HL.ball};HL.over={};HL.banner=null;
@@ -1269,7 +1313,7 @@ function loop(){
     HL.raf=0;if(!HL.playing)return draw();
     let dt=Math.min(.05,(now-last)/1000)*HL.speed*TEMPO;last=now;
     {const ca=HL.cur&&HL.phase==='act'&&HL.cur.acts[HL.ai];if(ca&&(ca.t==='shot'||(ca.t==='out'&&ca.kind!=='lost')))dt*=.6;}
-    if(HL.skip){HL.skip=false;if(HL.cur&&RESTART_PH.includes(HL.phase)){HL.phase='reset';HL.pt=0;HL.from={...HL.ball};}else if(HL.cur&&HL.phase!=='reset'){endEvent();}}
+    if(HL.skip){HL.skip=false;if(HL.cur&&HL.phase==='text'){HL.pt=HL.txDur;HL.htFast=1;if(HL.htP!=null)HL.htP=9;}else if(HL.cur&&HL.phase==='intro'){startAct();}else if(HL.cur&&RESTART_PH.includes(HL.phase)){HL.phase='reset';HL.pt=0;HL.from={...HL.ball};}else if(HL.cur&&HL.phase!=='reset'){endEvent();}}
     if(!HL.cur){nextEv();if(HL.done){draw();return;}}
     tick(dt);draw();HL.raf=requestAnimationFrame(step);
   };
@@ -1280,7 +1324,7 @@ function ease(p){return p<.5?2*p*p:1-((-2*p+2)**2)/2;}
 const RESTART_PH=['regroup','kickoff','keeper','goalkick','clear'];
 const gkPh=ph=>ph==='goalkick';
 // biten anın sonucuna göre bir sonraki anın nasıl başlayacağını kaydet
-function endEvent(){const c=HL.cur;if(c){const a=c.acts[c.acts.length-1];const kind=a&&a.t==='out'?a.kind:'miss';
+function endEvent(){const c=HL.cur;if(c&&HL.hlT0!=null&&!c.final){HL.actSum=(HL.actSum||0)+HL.tt-HL.hlT0;HL.actN=(HL.actN||0)+1;HL.hlT0=null;}if(c&&c.final){HL.cur=null;return;}if(c){const a=c.acts[c.acts.length-1];const kind=a&&a.t==='out'?a.kind:'miss';
   const v=a&&a.v;HL.restart={kind:kind==='goal'?'kick':kind==='save'?'keeper':kind==='miss'?'goalkick':kind==='lost'?(v==='kesildi'?'win':'freekick'):'clear',t:c.o};}HL.cur=null;}
 const fvIdx=tk=>{const f=FORMS[HL.T[tk].form];const i=f.findIndex(p=>p[0]==='FV');return i>0?i:f.length-1;};
 const idxCode=(tk,codes)=>{const f=FORMS[HL.T[tk].form];const i=f.findIndex(p=>codes.includes(p[0]));return i>0?i:5;};
@@ -1333,6 +1377,8 @@ function moveHome(dt,kt){[0,1].forEach(tk=>HL.pos[tk].forEach((q,i)=>{let w=HL.h
 function tick(dt){
   const c=HL.cur;HL.pt+=dt;HL.tt=(HL.tt||0)+dt;
   if(RESTART_PH.includes(HL.phase)){tickRestart(dt);return;}
+  if(HL.phase==='text'){tickText(dt);return;}
+  if(HL.phase==='intro'){moveTeams(dt*.3,c.k);if(HL.pt>1.15)startAct();return;}
   if(HL.phase==='reset'){ // dakika ilerler, top bir sonraki atak için hazırlanır
     if(HL.possT!=null){if(HL.possT!==c.k&&c.how!=='lost'&&!['penalti','duran','kontra'].includes(c.how))feed(HL.T[c.k].name+' baskı yaptı ve topu geri kazandı.');HL.possT=null;}
     if(HL.m0<45&&HL.m1>45&&!HL.ht){HL.ht=1;HL.htT=0;try{SND.whistle(2,true);}catch(e){}feed('İlk yarı sona erdi: '+HL.score.join(' – ')+'. Takımlar soyunma odasına gidiyor.');}
@@ -1459,6 +1505,16 @@ function draw(){
     for(let j=1;j<=3;j++){g.beginPath();g.moveTo(gl,gy+gh*j/3);g.lineTo(gr,gy+gh*j/3+(s?bulge:-bulge)*j/3);g.stroke();}
     g.restore();g.lineWidth=Math.max(2.5,W/120);g.strokeStyle='#fff';g.beginPath();g.moveTo(gl,gy);g.lineTo(gl,gy+gh);g.lineTo(gr,gy+gh);g.lineTo(gr,gy);g.stroke();
   });
+  if(HL.phase==='text'&&!HL.done){ // yazılı anlatım ekranı
+    g.fillStyle='rgba(6,14,10,.8)';g.fillRect(0,0,W,H);
+    const fs=Math.round(W*.2);g.font=`800 ${fs}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(255,255,255,.92)';
+    g.fillText(HL.htP!=null?'45\'':Math.floor(HL.minute)+"'",W/2,H*.2);
+    g.font=`700 ${Math.round(W*.04)}px Inter,sans-serif`;g.fillStyle='rgba(255,255,255,.55)';g.fillText(HL.htP!=null?'DEVRE ARASI':HL.minute<45?'İLK YARI':'İKİNCİ YARI',W/2,H*.2+fs*.62);
+    const fz=Math.round(Math.max(13,W*.042)),lh=fz*1.45,mw=W*.86,wrap=t=>{const ws=t.split(' '),out=[];let cur='';ws.forEach(w=>{const tt=cur?cur+' '+w:w;if(g.measureText(tt).width>mw&&cur){out.push(cur);cur=w;}else cur=tt;});if(cur)out.push(cur);return out;};
+    let y=H*.46;const tx=(HL.tx||[]).slice(-4);
+    tx.forEach((t,i)=>{const last=i===tx.length-1;g.font=`${last?700:500} ${fz}px Inter,sans-serif`;g.fillStyle=last?'#fff':`rgba(255,255,255,${.35+i*.12})`;g.textAlign='center';wrap(t).forEach(l=>{g.fillText(l,W/2,y);y+=lh;});y+=lh*.35;});
+    if(HL.htP!=null){g.font=`800 ${Math.round(W*.09)}px "Saira Condensed",Impact,sans-serif`;g.fillStyle='#fff';g.fillText(HL.score.join(' – '),W/2,H*.88);}
+    return;}
   const cols=TEAMLOOK.c.slice(),dark=cols.map(c=>shade(c,-.45)),gkc=['#ffd23f','#c9f26b'];
   const r=Math.max(7,W*.024),c=HL.cur,key=[];
   if(HL.carrier)key.push(HL.carrier.join(':'));
@@ -1502,7 +1558,7 @@ function draw(){
     g.fillStyle='rgba(0,0,0,.75)';g.fillRect(mx2-tw/2,my2-W*.024,tw,W*.048);g.fillStyle='#ffd23f';g.fillText(tx,mx2,my2+1);}
   if(HL.flash&&HL.tt-HL.flash.t<.6){const k2=(HL.tt-HL.flash.t)/.6;g.strokeStyle=`rgba(255,210,63,${1-k2})`;g.lineWidth=3;g.beginPath();g.arc(X(HL.flash.x),Y(HL.flash.y),r*(1.5+k2*2.5),0,7);g.stroke();}
   // pozisyonlar arası geçiş: dakika ve hücum eden takım
-  if(c&&HL.phase==='reset'&&HL.ht!==1){const al=Math.min(1,HL.pt*3);g.save();g.globalAlpha=al;const tx=Math.round(HL.minute)+"'  "+HL.T[c.k].name.toLocaleUpperCase('tr')+' HÜCUMDA '+(Y(W2(c.k,.5,1).y)<H/2?'▲':'▼');
+  if(c&&HL.phase==='intro'){const al=Math.min(1,HL.pt*4,(1.15-HL.pt)*4);g.save();g.globalAlpha=al;const tx=Math.round(HL.minute)+"'  "+HL.T[c.k].name.toLocaleUpperCase('tr')+' HÜCUMDA '+(Y(W2(c.k,.5,1).y)<H/2?'▲':'▼');
     g.font=`800 ${Math.round(W*.045)}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(tx).width+24,bh=W*.075;
     g.fillStyle='rgba(0,0,0,.72)';g.fillRect(W/2-tw/2,H*.5-bh/2,tw,bh);g.fillStyle=cols[c.k];g.fillRect(W/2-tw/2,H*.5-bh/2,6,bh);g.fillStyle='#fff';g.fillText(tx,W/2+3,H*.5+1);g.restore();}
   if(HL.banner){const age=(performance.now()-HL.banner.t0)/1000,sc=Math.min(1,age*4);
