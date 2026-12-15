@@ -56,7 +56,7 @@ background:repeating-linear-gradient(180deg,#1f8a48 0 10%,#1b7c41 10% 20%);borde
 .shirt{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 14px "Saira Condensed",sans-serif;background:var(--tc,var(--a));color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .chip.empty .shirt{background:rgba(0,0,0,.25);border-style:dashed}
 .chip.sel .shirt{outline:3px solid var(--warn);outline-offset:2px}
-.chip .nm{font-size:11px;font-weight:700;line-height:1.15;text-shadow:0 1px 2px #000;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:6px}
+.chip .nm{font-size:10.5px;font-weight:700;line-height:1.15;text-shadow:0 1px 2px #000;max-width:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:6px}
 .chip.bad .shirt{background:#555;text-decoration:line-through}
 .build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:760px){.build{grid-template-columns:minmax(0,1fr)}}
@@ -626,7 +626,8 @@ async function wdDecide(it){
   const facts=(C.length?C:P0).slice(0,3).map(wdShort);
   if(!C.length)return {res:null,facts};
   for(const P of C){const r=wdRule(P,it.typed),p=r?wdPos(P,it.code):null;
-    if(r===true&&p===true){const nm=sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,msg:'Uygun',src:'wd'},facts};}}
+    if(r===true&&p===true){const tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
+    const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,msg:'Uygun',src:'wd'},facts};}}
   // reddi burada vermek için: isme uyan ve kariyer verisi olan tüm adaylar kısıta uymamalı
   const D=C.filter(x=>x.clubs.length>=3),multi=bareNm(it.typed).split(/\s+/).length>1;
   if(D.length&&D.every(x=>wdRule(x,it.typed)===false)&&(multi||(P0[0]===D[0]&&D[0].clubs.length>=6)))
@@ -906,7 +907,12 @@ function shirtNums(form){const used={},pref={KL:[1],SLB:[3],SĞB:[2],STP:[4,5],M
 function bareNm(n){return String(n||'').replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/\s+/g,' ').trim();}
 function sur(n){n=bareNm(n)||'Amatör';return n.length<=13?n:n.split(/\s+/).pop();}
 // sahadaki kısa isim: soyadı, uzunsa kısaltılmış
-function shortNm(n){n=bareNm(n)||'Amatör';let w=n.split(/\s+/);let s=w[w.length-1];if(w.length>1&&(s.length<=2||/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st)$/i.test(w[w.length-2])))s=w.slice(-2).join(' ');if(/^amat/i.test(n))s='Amatör';return s.length>10?s.slice(0,9)+'.':s;}
+// sahadaki isim: bilinen adı, en fazla 2 isim (de/van gibi ekler soyadıyla birlikte sayılır).
+// 3 ve daha uzun isimlerde ilk ad + soyadı: "Gedson Carvalho Fernandes" -> "Gedson Fernandes"
+function dispNm(n){const PART=/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st|dal|du)$/i;n=bareNm(n)||'Amatör';if(/^amat/i.test(n))return 'Amatör';const w=n.split(/\s+/),u=[];
+  for(let i=0;i<w.length;i++){if(PART.test(w[i])&&i<w.length-1){u.push(w[i]+' '+w[i+1]);i++;}else u.push(w[i]);}
+  return u.length<=2?u.join(' '):u[0]+' '+u[u.length-1];}
+function shortNm(n){return dispNm(n);}
 // tüm oyuncu isimleri: önce topla ilgili oyuncular (büyük), sonra diğerleri (küçük); üst üste binen etiket çizilmez ya da yeri değişir
 function drawLabels(g,spots,r,W,H,cols){
   const placed=[],hit=(a)=>a.x<2||a.x+a.w>W-2||a.y<2||a.y+a.h>H-2||placed.some(b=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h);
@@ -916,7 +922,7 @@ function drawLabels(g,spots,r,W,H,cols){
   const order=spots.filter(p=>p.key).concat(spots.filter(p=>!p.key));
   g.textAlign='center';g.textBaseline='middle';
   order.forEach(p=>{
-    const fs=p.key?big:small,nm=p.key?sur(HL.T[p.tk].players[p.i]||'Amatör'):shortNm(HL.T[p.tk].players[p.i]);
+    const fs=p.key?big:small,nm=dispNm(HL.T[p.tk].players[p.i]);
     g.font=`${p.key?800:700} ${fs}px Inter,sans-serif`;
     const w=g.measureText(nm).width+(p.key?10:6),h=fs+(p.key?6:3);
     const tries=[[0,r+2+h/2],[0,-(r+2+h/2)],[r+2+w/2,0],[-(r+2+w/2),0],[0,r+4+h*1.5],[0,-(r+4+h*1.5)]];
