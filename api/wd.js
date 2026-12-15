@@ -36,6 +36,11 @@ function dbSearch(q) {
     for (const i of lists[0]) { if (rest.every(s2 => s2.has(i))) { set.add(i); if (++n >= 15) break; } }
   }
   let ids = [...set].sort((a, b) => a - b);
+  // yazılan ad, çok daha ünlü bir oyuncunun asıl adında geçiyorsa, bu adı sadece lakap olarak taşıyan az bilinenleri çıkar
+  // (ör. "Messi" -> Lionel Messi; "Messi" lakaplı başka bir oyuncuya kayılmasın)
+  const inLabel = i => { const l = norm(DB.d.p[i][1]).split(' '); return ws.every(w => l.includes(w)); };
+  const topLab = ids.filter(inLabel).reduce((m, i) => Math.max(m, DB.d.p[i][7] || 0), 0);
+  if (topLab) ids = ids.filter(i => inLabel(i) || (DB.d.p[i][7] || 0) * 3 > topLab);
   ids = ids.slice(0, 20);
   return ids.map((i, n) => dbPlayer(DB.d.p[i], n));
 }
