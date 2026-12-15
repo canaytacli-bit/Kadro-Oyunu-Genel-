@@ -205,7 +205,7 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
       <button data-v="online" class="noAccMode">Online, farklı telefon</button>
     </div>
     <div id="diffBox">
-      <p class="tokNote" style="margin-top:4px">🎮 <b>Demo modu (bilgisayara karşı):</b> ücretsiz ve sınırsız. Hep aynı soru gelir ve yapay zeka çalışmaz; oyuncular oyunun içindeki sınırlı bir listeden kontrol edilir.</p>
+      <p class="tokNote" style="margin-top:4px">🎮 <b>Demo modu (bilgisayara karşı):</b> ücretsiz ve sınırsız. 4 sabit sorudan biri gelir (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) ve yapay zeka çalışmaz; oyuncular oyunun içindeki sınırlı bir listeden kontrol edilir. <b>11 mevkiyi de doğru oyuncuyla doldurursan maçı sen kazanırsın.</b></p>
       <div class="lbl">Bilgisayarın zorluğu</div>
       <div class="seg" id="diffSeg">
         <button data-v="kolay">Kolay</button>
@@ -501,7 +501,7 @@ function randKisit(){
 const LINES=['Oyuncuların kartlarına bakılıyor...','Mevkilere uygunluk kontrol ediliyor...','Kısıta uymayanlar ayıklanıyor...','Taktik tahtası çiziliyor...','Hakem düdüğü ağzına götürdü...','Maç simüle ediliyor...'];
 
 // DEMO MODU sorusu (ayrıntılar aşağıda, yapay zeka bölümünün önünde)
-const DEMO_KISIT="2000 sonrası Galatasaray'da oynamış futbolcular";
+const DEMO_QS=["2000 sonrası Galatasaray'da oynamış futbolcular","2000 sonrası Fenerbahçe'de oynamış futbolcular","2000 sonrası Beşiktaş'ta oynamış futbolcular","2000 sonrası Trabzonspor'da oynamış futbolcular"];
 function isDemo(){return S.mode==='bot';}
 let S={mode:'bot',diff:'orta',time:180,kisit:'',example:randKisit(),custom:'',turn:0,teams:[],tally:[0,0,0]};
 function newTeam(name){return {name,form:'4-4-2',players:Array(11).fill(''),chk:Array(11).fill(null)};}
@@ -526,14 +526,14 @@ function seg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('bu
 
 // ---------- kurulum
 // tur başlarken gerçek soru seçilir (örnek sorudan farklı); kendi sorusunu yazdıysa o kullanılır
-function freshKisit(){if(S.mode==='bot'){S.kisit=DEMO_KISIT;return;}if(S.custom){S.kisit=S.custom;return;}let k;do{k=randKisit();}while(k===S.example||k===S.kisit);S.kisit=k;}
+function freshKisit(){if(S.mode==='bot'){let k;do{k=pick(DEMO_QS);}while(k===S.kisit);S.kisit=k;return;}if(S.custom){S.kisit=S.custom;return;}let k;do{k=randKisit();}while(k===S.example||k===S.kisit);S.kisit=k;}
 function renderSetup(){
   $('kisitLbl').textContent=S.custom?'Senin sorun (bu turda kullanılacak)':'Örnek kısıt sorusu';
   $('kisitSmall').textContent=S.custom?'Kendi yazdığın soru. Rakibin de bu soruyla oynar.':'Sadece fikir vermek için. Bu turun gerçek sorusu "Maça başla"ya basınca açılır.';
   $('kisitTxt').textContent=S.custom||S.example;
   const lk=$('lobKisit');if(lk)lk.textContent=S.custom?S.custom:'Maç başlayınca açılacak';
   $('diffBox').style.display=S.mode==='bot'?'':'none';
-  if(S.mode==='bot'){$('kisitLbl').textContent='Demo sorusu (her turda aynı)';$('kisitSmall').textContent='Demo modunda soru değişmez.';$('kisitTxt').textContent=DEMO_KISIT;$('customBox').style.display='none';}
+  if(S.mode==='bot'){$('kisitLbl').textContent='Demo soruları (her maçta biri gelir)';$('kisitSmall').textContent='Demo modunda bu 4 sorudan biri sorulur.';$('kisitTxt').innerHTML=DEMO_QS.map(esc).join('<br>');$('customBox').style.display='none';}
   $('kisitBtns').style.display=S.mode==='bot'?'none':'';
   $('nameBBox').style.display=S.mode==='pvp'?'':'none';
   $('onlineBox').style.display=S.mode==='online'?'':'none';
@@ -898,18 +898,38 @@ $('handBtn').onclick=openBuild;
 // mevki grupları: G kaleci, C stoper, L sol bek, R sağ bek, D defansif orta (orta saha + stoper), M orta saha (orta + yan orta), A ofansif orta (orta + yan + kanat), W kanat, F forvet (forvet + kanat)
 const DEMO_POS={G:['KL'],C:['STP'],L:['SLB'],R:['SĞB'],D:['MO','STP'],M:['MO','SLO','SĞO'],A:['MO','SLO','SĞO','SLK','SĞK'],W:['SLK','SĞK','SLO','SĞO'],F:['FV','SLK','SĞK']};
 // ad|mevki grupları|güç (kariyer zirvesi, 1-100)
-const DEMO_RAW=`Fernando Muslera|G|84;Faryd Mondragón|G|80;Cláudio Taffarel|G|85;Leo Franco|G|74;Aykut Erçetin|G|70;Ufuk Ceylan|G|66;Eray İşcan|G|65;Cenk Gönen|G|64;Okan Kocuk|G|66;Günay Güvenç|G|70;
+const DEMO_RAWS={Galatasaray:`Fernando Muslera|G|84;Faryd Mondragón|G|80;Cláudio Taffarel|G|85;Leo Franco|G|74;Aykut Erçetin|G|70;Ufuk Ceylan|G|66;Eray İşcan|G|65;Cenk Gönen|G|64;Okan Kocuk|G|66;Günay Güvenç|G|70;
 Davinson Sánchez|C|80;Abdülkerim Bardakcı|C|77;Victor Nelsson|C|77;Marcão|C|78;Christian Luyindama|C|74;Ozan Kabak|C|74;Semih Kaya|C|75;Aurélien Chedjou|C|76;Dany Nounkeu|C|70;Servet Çetin|C|76;Gökhan Zan|C|74;Bülent Korkmaz|C|82;Gheorghe Popescu|CD|85;Rigobert Song|C|80;Tomáš Ujfaluši|CR|80;Lucas Neill|CR|76;Kaan Ayhan|CD|74;Jason Denayer|C|75;Koray Günter|C|68;Serdar Aziz|C|74;Maicon|C|76;Ryan Donk|CD|72;
 Hakan Balta|LC|74;Alex Telles|L|80;Yuto Nagatomo|LR|77;Lionel Carole|L|68;Ömer Bayram|L|70;Ismail Jakobs|L|75;Ergün Penbe|LW|72;
 Sabri Sarıoğlu|RW|75;Mariano|R|75;Martin Linnes|RL|73;Şener Özbayraklı|R|70;Sacha Boey|R|78;Elias Jelert|R|72;Emmanuel Eboué|RW|78;Ümit Davala|RM|78;Tarık Çamdal|RL|67;
 Felipe Melo|D|82;Selçuk İnan|M|81;Hamit Altıntop|MR|80;Lucas Torreira|D|80;Wesley Sneijder|A|87;Younès Belhanda|A|77;Dries Mertens|AF|82;Gheorghe Hagi|A|90;Emre Belözoğlu|M|80;Okan Buruk|MW|77;Mehmet Topal|D|75;Ayhan Akman|M|74;Lincoln|A|79;Elano|M|77;Tolga Ciğerci|M|72;Emre Çolak|A|71;Fernando Reges|D|76;Badou Ndiaye|D|74;Kerem Demirbay|M|76;Tanguy Ndombele|M|77;Gabriel Sara|M|77;Sérgio Oliveira|M|77;Juan Mata|A|82;Emre Akbaba|A|72;
 Arda Turan|WA|84;Sofiane Feghouli|W|77;Hakim Ziyech|WA|81;Kerem Aktürkoğlu|WF|78;Barış Alper Yılmaz|WF|78;Yunus Akgün|W|74;Wilfried Zaha|WF|80;Ryan Babel|WF|77;Albert Riera|W|76;Hasan Şaş|W|79;Franck Ribéry|WA|88;Bruma|W|72;Yasin Öztekin|W|70;Sinan Gümüş|WF|70;Olcan Adın|W|70;Aydın Yılmaz|W|68;Nordin Amrabat|W|72;Garry Rodrigues|W|73;Henry Onyekuru|W|72;Harry Kewell|WF|82;Lukas Podolski|WF|82;
-Mauro Icardi|F|85;Victor Osimhen|F|87;Burak Yılmaz|F|80;Didier Drogba|F|90;Milan Baroš|F|79;Shabani Nonda|F|76;Ümit Karan|F|74;Necati Ateş|F|72;Hakan Şükür|F|86;Mário Jardel|F|86;Bafétimbi Gomis|F|80;Johan Elmander|F|75;Radamel Falcao|F|88;Mbaye Diagne|F|73;Halil Dervişoğlu|F|70;Adem Büyük|F|68`;
-const DEMO=DEMO_RAW.split(';').map(x=>{const [n,g,r]=x.trim().split('|');return {n,r:+r,codes:[...new Set(g.split('').flatMap(c=>DEMO_POS[c]))]};});
+Mauro Icardi|F|85;Victor Osimhen|F|87;Burak Yılmaz|F|80;Didier Drogba|F|90;Milan Baroš|F|79;Shabani Nonda|F|76;Ümit Karan|F|74;Necati Ateş|F|72;Hakan Şükür|F|86;Mário Jardel|F|86;Bafétimbi Gomis|F|80;Johan Elmander|F|75;Radamel Falcao|F|88;Mbaye Diagne|F|73;Halil Dervişoğlu|F|70;Adem Büyük|F|68`,
+Fenerbahçe:`Volkan Demirel|G|80;Rüştü Reçber|G|84;Serdar Kulbilge|G|68;Mert Günok|G|74;Harun Tekin|G|70;Altay Bayındır|G|74;Dominik Livaković|G|82;İrfan Can Eğribayat|G|70;Volkan Babacan|G|68;
+Diego Lugano|C|82;Önder Turacı|C|72;Fabio Luciano|C|76;Bekir İrtegün|C|72;Joseph Yobo|C|76;Egemen Korkmaz|C|72;Simon Kjær|C|80;Martin Škrtel|C|82;Bruno Alves|C|80;Serdar Aziz|C|74;Kim Min-jae|C|84;Attila Szalai|C|77;Alexander Djiku|C|77;Çağlar Söyüncü|C|78;Rodrigo Becão|C|76;Edu Dracena|C|75;Ümit Özat|LC|76;
+Roberto Carlos|L|90;André Santos|L|76;Caner Erkin|L|76;Hasan Ali Kaldırım|L|74;Ferdi Kadıoğlu|LW|80;Gökhan Gönül|R|77;Şener Özbayraklı|R|70;Nabil Dirar|RW|74;Bright Osayi-Samuel|R|77;Mauricio Isla|R|77;
+Alex de Souza|A|88;Mehmet Aurélio|D|78;Emre Belözoğlu|M|82;Selçuk Şahin|D|74;Stephen Appiah|M|82;Cristian Baroni|M|77;Raul Meireles|M|80;Mehmet Topuz|M|76;Josef de Souza|D|78;Diego Ribas|A|82;Mathieu Valbuena|A|81;Ozan Tufan|M|76;Mesut Özil|A|86;Luiz Gustavo|D|80;Dušan Tadić|AW|83;Sebastian Szymański|A|79;Fred|M|81;İsmail Yüksek|D|75;Arda Güler|A|80;Ariel Ortega|A|84;
+İrfan Can Kahveci|W|79;Miroslav Stoch|W|75;Dirk Kuyt|WF|83;Uğur Boral|W|73;Serhat Akın|WF|75;Tuncay Şanlı|WF|80;Deivid|WF|76;
+Semih Şentürk|F|76;Mateja Kežman|F|80;Nicolas Anelka|F|85;Pierre van Hooijdonk|F|80;Daniel Güiza|F|78;Moussa Sow|F|79;Robin van Persie|F|88;Emmanuel Emenike|F|76;Fernandão|F|75;Max Kruse|F|79;Edin Džeko|F|85;Enner Valencia|F|79;Youssef En-Nesyri|F|82;Colin Kazim-Richards|F|70`,
+Beşiktaş:`Óscar Córdoba|G|80;Rüştü Reçber|G|84;Hakan Arıkan|G|68;Cenk Gönen|G|64;Tolga Zengin|G|72;Fabri|G|74;Loris Karius|G|76;Ersin Destanoğlu|G|70;Mert Günok|G|74;
+Pepe|C|86;Domagoj Vida|C|80;Gökhan Zan|C|74;İbrahim Toraman|CR|73;Atınç Nukan|C|70;Duško Tošić|C|73;Matej Mitrović|C|72;Welinton|C|72;Romain Saïss|CD|78;Gabriel Paulista|C|77;Necip Uysal|DR|70;
+İbrahim Üzülmez|L|74;İsmail Köybaşı|L|70;Adriano Correia|L|78;Caner Erkin|L|76;Rıdvan Yılmaz|L|72;Arthur Masuaku|L|74;Andreas Beck|R|76;Gökhan Gönül|R|77;Valentin Rosier|R|74;Jonas Svensson|R|72;
+Atiba Hutchinson|D|80;Oğuzhan Özyakup|M|77;Tolgay Arslan|M|73;José Sosa|A|79;Mehmet Aurélio|D|78;Gary Medel|D|80;Fabian Ernst|M|77;Yusuf Şimşek|M|72;Guti|A|86;Manuel Fernandes|M|79;Anderson Talisca|A|80;Gedson Fernandes|M|76;Alex Oxlade-Chamberlain|M|79;Matías Delgado|A|76;Sergen Yalçın|A|82;Tayfur Havutçu|M|76;Rafa Silva|A|82;Ahmed Hassan|W|78;
+Ricardo Quaresma|WA|84;Olcay Şahan|W|74;Tümer Metin|W|74;Daniel Pancu|W|72;Gökhan Töre|W|75;Rachid Ghezzal|W|77;Rodrigo Tello|W|74;
+Hugo Almeida|F|80;Bobô|F|77;Mustafa Pektemek|F|70;Cenk Tosun|F|77;Vincent Aboubakar|F|80;Mario Gómez|F|84;Demba Ba|F|81;Nobre|F|74;Filip Hološko|F|73;Burak Yılmaz|F|80;Cyle Larin|F|74;Michy Batshuayi|F|78;Ciro Immobile|F|84;Ahmet Dursun|F|70`,
+Trabzonspor:`Tolga Zengin|G|72;Onur Kıvrak|G|74;Uğurcan Çakır|G|78;Esteban Alvarado|G|70;
+Marc Bartra|C|80;Stefano Denswil|C|74;Vitor Hugo|C|75;Edgar Ié|C|72;Mustafa Yumlu|C|68;Sol Bamba|C|72;Tayfun Cora|C|68;Hüseyin Çimşir|DC|72;
+Filip Novák|L|72;Ferhat Öztorun|L|68;Serkan Balcı|L|70;Eren Elmalı|L|72;Zeki Yavru|R|70;Jens Stryger Larsen|R|75;Kamil Ahmet Çörekçi|R|68;Mustafa Eskihellaç|R|68;
+Selçuk İnan|M|79;Gustavo Colman|M|75;Alanzinho|A|74;José Sosa|A|79;Ogenyi Onazi|D|75;Okay Yokuşlu|D|76;Abdülkadir Ömür|A|76;Yusuf Yazıcı|A|78;Anastasios Bakasetas|A|77;Manolis Siopis|D|74;Marek Hamšík|M|85;Dorukhan Toköz|M|73;Enis Bardhi|A|76;
+Gökdeniz Karadeniz|W|79;Ibrahima Yattara|W|76;Florent Malouda|W|82;Anthony Nwakaeme|W|78;Trézéguet|W|78;Edin Višća|W|79;Olcay Şahan|W|74;
+Fatih Tekke|F|76;Umut Bulut|F|74;Burak Yılmaz|F|80;Halil Altıntop|F|74;Óscar Cardozo|F|80;Alexander Sørloth|F|80;Andreas Cornelius|F|76;Djaniny|F|74;Paul Onuachu|F|79;Jajá Coelho|F|72`};
+const DEMO_SETS={};Object.entries(DEMO_RAWS).forEach(([c,raw])=>{DEMO_SETS[c]=raw.split(';').map(x=>{const [n,g,r]=x.trim().split('|');return {n,r:+r,codes:[...new Set(g.split('').flatMap(c=>DEMO_POS[c]))]};});});
+// sorudaki kulübün listesi
+function demoList(){const c=Object.keys(DEMO_SETS).find(x=>String(S.kisit).includes(x));return DEMO_SETS[c||'Galatasaray'];}
 // yazılan isme uyan demo oyuncuları (tam ad, soyad, lakap, küçük yazım hataları)
-function demoFind(typed){const t=normN(bareNm(typed));if(!t)return [];const ex=DEMO.filter(p=>normN(p.n)===t);if(ex.length)return ex;
-  const tw=t.split(/\s+/),W=DEMO.filter(p=>{const pw=normN(p.n).split(/\s+/);return tw.every(w=>pw.includes(w));});if(W.length)return W;
-  return DEMO.filter(p=>sameName(typed,p.n));}
+function demoFind(typed){const t=normN(bareNm(typed));if(!t)return [];const ex=demoList().filter(p=>normN(p.n)===t);if(ex.length)return ex;
+  const tw=t.split(/\s+/),W=demoList().filter(p=>{const pw=normN(p.n).split(/\s+/);return tw.every(w=>pw.includes(w));});if(W.length)return W;
+  return demoList().filter(p=>sameName(typed,p.n));}
 async function demoCheck(items){
   await new Promise(r=>setTimeout(r,150));
   return items.map(it=>{const C=demoFind(it.typed);
@@ -923,8 +943,8 @@ async function demoBot(team){
   const f=FORMS[team.form],used=new Set(),out=Array(11).fill('');
   const band={kolay:[0,.55],orta:[.2,.8],zor:[.6,1]}[S.diff]||[.2,.8];
   // önce seçeneği az olan mevkiler (kaleci, bekler)
-  f.map((p,i)=>i).sort((a,b)=>DEMO.filter(p=>p.codes.includes(f[a][0])).length-DEMO.filter(p=>p.codes.includes(f[b][0])).length).forEach(i=>{
-    const L=DEMO.filter(p=>p.codes.includes(f[i][0])&&!used.has(p.n)).sort((a,b)=>a.r-b.r);if(!L.length)return;
+  f.map((p,i)=>i).sort((a,b)=>demoList().filter(p=>p.codes.includes(f[a][0])).length-demoList().filter(p=>p.codes.includes(f[b][0])).length).forEach(i=>{
+    const L=demoList().filter(p=>p.codes.includes(f[i][0])&&!used.has(p.n)).sort((a,b)=>a.r-b.r);if(!L.length)return;
     const lo=Math.floor(band[0]*(L.length-1)),hi=Math.ceil(band[1]*(L.length-1)),P=L[lo+Math.floor(Math.random()*(hi-lo+1))];
     used.add(P.n);out[i]=P.n;});
   team.players=out;return team;
@@ -941,7 +961,8 @@ async function demoJudge(){
     const ok=!!(P&&P.codes.includes(p[0]));return {code:p[0],typed:nm,P:ok?P:null,r:ok?P.r:AMA,note:!nm?'Amatör oyuncu':!P?'Demo listesinde yok':!ok?'Bu mevkide oynamadı':''};}));
   const R=info.map(L=>Math.round(L.reduce((a,x)=>a+x.r,0)/11)),d=R[0]-R[1];
   const lam=[Math.min(4.2,Math.max(.25,1.35*Math.exp(d/12))),Math.min(4.2,Math.max(.25,1.35*Math.exp(-d/12)))];
-  const sc=lam.map(demoPoisson);
+  const sc=lam.map(demoPoisson),full=info[0].every(x=>x.P);
+  if(full&&sc[0]<=sc[1])sc[0]=Math.min(9,sc[1]+1+(Math.random()<.3?1:0));
   let w=sc[0]>sc[1]?0:sc[1]>sc[0]?1:null,pen='';
   if(w===null){w=Math.random()<.5+d/80?0:1;const a=3+(Math.random()*3|0),b=Math.max(1,a-1-(Math.random()*2|0));pen=w===0?a+'-'+b:b+'-'+a;}
   const valid=k=>info[k].filter(x=>x.P);
@@ -966,7 +987,7 @@ async function demoJudge(){
   const r={teams:[0,1].map(k=>({players:info[k].map(x=>({name:x.P?x.P.n:'Amatör oyuncu',valid:!!x.P,note:x.note})),rating:R[k],strength:`En güçlü hattı: ${line(k).toLocaleLowerCase('tr')}.`+(ama(k)?` ${ama(k)} amatör oyuncu takımı zayıflattı.`:'')})),
     score:sc,penalties:pen,winner:w,motm,
     summary:`${T[w].name} ${pen?'penaltılarla':sc[w]+'-'+sc[1-w]+' kazandı'}.`,
-    factors:[`Takım gücü: ${T[0].name} ${R[0]}, ${T[1].name} ${R[1]}`,ama(0)+ama(1)?`Amatör oyuncular: ${ama(0)} – ${ama(1)}`:'İki takım da tam kadro',motm?`Maçın adamı ${motm}`:'Kolektif oyun'].filter(Boolean),
+    factors:[`Takım gücü: ${T[0].name} ${R[0]}, ${T[1].name} ${R[1]}`,ama(0)+ama(1)?`Amatör oyuncular: ${ama(0)} – ${ama(1)}`:'İki takım da tam kadro',motm?`Maçın adamı ${motm}`:'Kolektif oyun',full?'11 mevkinin hepsi doğru oyuncuyla dolduruldu (demo kuralı: bu durumda sen kazanırsın)':''].filter(Boolean),
     events:ev,
     story:{pre:`${T[0].name} ${R[0]}, ${T[1].name} ${R[1]} takım gücüyle sahaya çıktı. ${R[0]===R[1]?'Kâğıt üstünde denk bir maç.':(R[0]>R[1]?T[0].name:T[1].name)+' kâğıt üstünde favori.'}`,
       first:demoHalf(ev.filter(e=>e.min<=45),T,'İlk yarı'),
