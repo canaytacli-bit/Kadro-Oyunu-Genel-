@@ -31,7 +31,7 @@ async function modelOrder(quick) {
   const L = ['gemini-flash-lite-latest', ...lite.filter(n => !alias.includes(n))];
   // isim kontrolü çok sık yapılır: ücretsiz kotası geniş "flash-lite" önce; hakem kararı: "flash" önce
   // her gruptan birkaç model, böylece biri kota dolunca diğerine geçilir
-  const order = quick ? [...pref, ...L.slice(0, 3), ...F.slice(0, 3)] : [...pref, ...F.slice(0, 3), ...L.slice(0, 3)];
+  const order = quick ? [...pref, ...L.slice(0, 3), ...F.slice(0, 3)] : [...pref, F[0], L[0], ...F.slice(1, 3), ...L.slice(1, 3)]; // hakem: flash takılırsa hızlı lite hemen devreye girsin
   const out = [];
   for (const m of order) if (m && !out.includes(m) && (!av.length || av.includes(m) || alias.includes(m) || pref.includes(m))) out.push(m);
   // kotası dolmuş modelleri bir süre atla
@@ -93,12 +93,12 @@ async function ask(prompt, tier, skip) {
     if (left < 4000) break;
     // ilk modele zamanın çoğunu ver, yedeklere kalanı
     // hakem kararı uzun bir cevap: ilk model takılırsa yedeğe yeterli süre kalsın
-    const ms = Math.min(left, i === 0 ? (quick ? 20000 : 27000) : left);
+    const ms = Math.min(left, i === 0 ? (quick ? 20000 : 26000) : i < list.length - 1 ? 22000 : left);
     const m = list[i], out = await gemini(m, prompt, ms, verify);
     if (out.status === 200 && out.text) { good[tier] = m; return { ...out, model: m, errors }; }
     errors.push({ model: m, status: out.status, error: out.error || ('boş cevap ' + out.status) });
     if (out.status === 504) { slowUntil[tier + ':' + m] = Date.now() + 10 * 60e3; if (good[tier] === m) delete good[tier]; }
-    if (out.status === 429) cool[m] = Date.now() + (/limit: 0\b|per day|PerDay/i.test(out.error || '') ? 3600e3 : 60e3);
+    if (out.status === 429) cool[m] = Date.now() + (/limit: 0\b|per day|PerDay/i.test(out.error || '') ? 3600e3 : /quota/i.test(out.error || '') ? 15 * 60e3 : 60e3);
     if (out.status === 503 || out.status === 500) cool[m] = Date.now() + 30e3; // Google yoğun: bu modeli kısa süre atla
     if (out.status === 400 && /api key/i.test(out.error || '')) break; // anahtar hatalı: diğer modeller de olmaz
     if (good[tier] === m) delete good[tier];
