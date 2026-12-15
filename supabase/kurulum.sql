@@ -37,6 +37,10 @@ create table if not exists public.kd_matches (
 );
 create index if not exists kd_matches_inviter on public.kd_matches (inviter, created_at desc);
 create index if not exists kd_matches_invitee on public.kd_matches (invitee, created_at desc);
+-- tek kişilik (rastgele rakip) maçlar: rakip bulunana kadar invitee boş kalır
+alter table public.kd_matches alter column invitee drop not null;
+alter table public.kd_matches add column if not exists is_random boolean not null default false;
+create index if not exists kd_matches_open_random on public.kd_matches (created_at) where is_random and invitee is null;
 
 -- tablolara doğrudan erişim kapalı; her şey aşağıdaki fonksiyonlarla yapılır
 alter table public.kd_users enable row level security;
@@ -192,7 +196,7 @@ begin
   select * into u from kd_users where id = p_uid;
   return json_build_object('gift', u.tok_gift, 'bank', u.tok_bank, 'total', u.tok_gift + u.tok_bank,
     'ads_left', greatest(0, 20 - case when u.ad_day = kd_today() then u.ad_count else 0 end),
-    'invite_cost', 2, 'ad_reward', 2);
+    'invite_cost', 2, 'random_cost', 1, 'ad_reward', 2);
 end $$;
 
 -- token harca (önce hediye, sonra kalıcı); yetmezse hata
@@ -278,7 +282,7 @@ create or replace function public.kd_match_view(m kd_matches, me uuid) returns j
 language sql stable security definer set search_path = public, extensions as $$
   select json_build_object(
     'id', m.id, 'created_at', m.created_at, 'status', m.status, 'time_limit', m.time_limit,
-    'role', case when m.inviter = me then 'inviter' else 'invitee' end,
+    'role', case when m.inviter = me then 'inviter' else 'invitee' end, 'random', m.is_random,
     'opponent', (select json_build_object('username', u.username, 'color', u.color, 'kit', u.kit) from kd_users u
                  where u.id = case when m.inviter = me then m.invitee else m.inviter end),
     'me', (select json_build_object('username', u.username, 'color', u.color, 'kit', u.kit) from kd_users u where u.id = me),
@@ -361,6 +365,41 @@ begin
   return kd_match_view(m, me);
 end $$;
 
+-- =====================================================================
+-- TEK KİŞİLİK: rastgele, tanımadığın biriyle maç (1 token)
+-- "Oyun bul": bekleyen bir rastgele maç varsa ona katılırsın (soru açılır, süren başlar);
+-- yoksa sen kadronu kurarsın ve maçın, sonra "Oyun bul" diyen ilk kişiye gider.
+-- =====================================================================
+create or replace function public.kd_random_join(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  select * into m from kd_matches
+  where is_random and invitee is null and status = 'pending' and inviter <> me
+  order by created_at limit 1 for update skip locked;
+  if m.id is null then return json_build_object('joined', false, 'wallet', kd_wallet_of(me)); end if;
+  perform kd_spend(me, 1, 'tek_kisilik', m.id::text);
+  update kd_matches set invitee = me, invitee_opened_at = now() where id = m.id returning * into m;
+  return json_build_object('joined', true, 'match', kd_match_view(m, me), 'wallet', kd_wallet_of(me));
+end $$;
+
+create or replace function public.kd_random_create(p_token text, p_time int, p_kisit text, p_team jsonb) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); mid uuid;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  if length(coalesce(p_kisit, '')) < 5 or length(p_kisit) > 400 then raise exception 'Kısıt hatalı.'; end if;
+  if length(p_team::text) > 6000 then raise exception 'Kadro çok uzun.'; end if;
+  if (select count(*) from kd_matches where inviter = me and is_random and invitee is null and status = 'pending') >= 3 then
+    raise exception 'Zaten rakip bekleyen 3 maçın var. Biri eşleşince yenisini açabilirsin.';
+  end if;
+  perform kd_spend(me, 1, 'tek_kisilik', null);
+  insert into kd_matches(inviter, invitee, kisit, time_limit, inviter_team, is_random)
+  values (me, null, p_kisit, greatest(0, least(coalesce(p_time, 0), 3600)), p_team, true) returning id into mid;
+  return json_build_object('id', mid, 'wallet', kd_wallet_of(me));
+end $$;
+
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
 revoke all on function public.kd_refresh_tokens(uuid), public.kd_wallet_of(uuid), public.kd_spend(uuid, int, text, text) from public, anon, authenticated;
@@ -369,5 +408,6 @@ grant execute on function public.kd_register(text, text, text), public.kd_login(
   public.kd_recent_opponents(text), public.kd_create_invite(text, text, int, text, jsonb), public.kd_my_matches(text),
   public.kd_get_match(text, uuid), public.kd_open_invite(text, uuid), public.kd_decline(text, uuid),
   public.kd_submit_team(text, uuid, jsonb), public.kd_save_result(text, uuid, jsonb),
+  public.kd_random_join(text), public.kd_random_create(text, int, text, jsonb),
   public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int) to anon, authenticated;
 notify pgrst, 'reload schema';
