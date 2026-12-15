@@ -1308,6 +1308,163 @@ begin
 end $$;
 grant execute on function public.kd_league_create(text, text, text, int, jsonb, int, text, int, jsonb, text) to anon, authenticated;
 
+-- =====================================================================
+-- TEK KİŞİLİK ARAMA (güncelleme): "Oyun bul" 30 sn rakip arar. Aramaya başlar başlamaz
+-- maç bileti açılır ve diğer arayanlar onu görüp katılabilir. 30 sn içinde kimse gelmezse
+-- kadro kurulmaya başlanır, bu sırada da maç katılmaya açıktır.
+-- İZLENDİ İŞARETİ: biten maçta kimin izlediği tutulur.
+-- =====================================================================
+alter table public.kd_matches add column if not exists inviter_seen boolean not null default false;
+alter table public.kd_matches add column if not exists invitee_seen boolean not null default false;
+
+create or replace function public.kd_both(m kd_matches) returns boolean
+language sql immutable as $$ select m.league_id is not null or m.inviter_opened_at is not null or (m.is_random and m.inviter_team is null) $$;
+
+-- eski, terk edilmiş arama biletlerini kapatır (kurucu 2 dakikadır kadroya başlamadıysa ve kimse katılmadıysa)
+create or replace function public.kd_random_cleanup() returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record;
+begin
+  for r in select * from kd_matches where is_random and invitee is null and status = 'pending' and inviter_opened_at is null
+           and inviter_team is null and created_at < now() - interval '2 minutes' for update skip locked loop
+    update kd_users set tok_bank = tok_bank + 1 where id = r.inviter;
+    insert into kd_token_log(user_id, delta, kind, note) values (r.inviter, 1, 'tek_kisilik_iade', r.id::text);
+    delete from kd_matches where id = r.id;
+  end loop;
+end $$;
+
+-- ara: önce uygun bir rakip maçına katıl; yoksa kendi biletini aç (ya da var olanı döndür)
+create or replace function public.kd_random_seek(p_token text, p_time int, p_kisit text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches; mine kd_matches; myr int; tl int;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  perform pg_advisory_xact_lock(424242);
+  perform kd_random_cleanup();
+  select rating into myr from kd_users where id = me;
+  -- benim biletim (henüz kadroya başlamadığım) birine eşleştiyse
+  select * into mine from kd_matches where inviter = me and is_random and status = 'pending' and inviter_team is null
+    and inviter_opened_at is null order by created_at desc limit 1;
+  if mine.id is not null and mine.invitee is not null then
+    return json_build_object('state', 'matched', 'match', kd_match_view(mine, me), 'wallet', kd_wallet_of(me));
+  end if;
+  -- başkasının açık maçı
+  select k.* into m from kd_matches k join kd_users u on u.id = k.inviter
+  where k.is_random and k.invitee is null and k.status = 'pending' and k.inviter <> me
+    and (coalesce(p_time, 0) = 0 or k.time_limit = p_time)
+    and abs(u.rating - myr) <= 200 + 25 * extract(epoch from now() - k.created_at) / 60
+    and (select count(*) from kd_matches x where x.is_random and x.invitee_opened_at is not null
+         and ((x.inviter = me and x.invitee = k.inviter) or (x.inviter = k.inviter and x.invitee = me))
+         and (x.invitee_opened_at at time zone 'Europe/Istanbul')::date = kd_today()) < 2
+  order by abs(u.rating - myr), k.created_at limit 1 for update of k skip locked;
+  if m.id is not null then
+    if mine.id is not null then   -- kendi biletimi kapat, tokenini iade et
+      update kd_users set tok_bank = tok_bank + 1 where id = me;
+      insert into kd_token_log(user_id, delta, kind, note) values (me, 1, 'tek_kisilik_iade', mine.id::text);
+      delete from kd_matches where id = mine.id;
+    end if;
+    perform kd_spend(me, 1, 'tek_kisilik', m.id::text);
+    update kd_matches set invitee = me, invitee_opened_at = now() where id = m.id returning * into m;
+    return json_build_object('state', 'joined', 'match', kd_match_view(m, me), 'wallet', kd_wallet_of(me));
+  end if;
+  if mine.id is null then
+    if length(coalesce(p_kisit, '')) < 5 or length(p_kisit) > 400 then raise exception 'Kısıt hatalı.'; end if;
+    if (select count(*) from kd_matches where inviter = me and is_random and invitee is null and status = 'pending') >= 3 then
+      raise exception 'Zaten rakip bekleyen 3 maçın var. Biri eşleşince yenisini açabilirsin.';
+    end if;
+    tl := case when coalesce(p_time, 0) in (300, 1200, 3600) then p_time else 300 end;
+    perform kd_spend(me, 1, 'tek_kisilik', null);
+    insert into kd_matches(inviter, invitee, kisit, time_limit, is_random) values (me, null, p_kisit, tl, true) returning * into mine;
+  end if;
+  return json_build_object('state', 'waiting', 'match', kd_match_view(mine, me), 'wallet', kd_wallet_of(me));
+end $$;
+
+-- 30 sn doldu ya da rakip geldi: kurucu kadroya başlar (süresi o an başlar)
+create or replace function public.kd_random_begin(p_token text, p_id uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  update kd_matches set inviter_opened_at = coalesce(inviter_opened_at, now())
+  where id = p_id and inviter = me and is_random and status = 'pending' returning * into m;
+  if m.id is null then raise exception 'Maç bulunamadı.'; end if;
+  return kd_match_view(m, me);
+end $$;
+
+-- aramadan vazgeç: kimse katılmadıysa bilet kapanır, token geri verilir
+create or replace function public.kd_random_cancel(p_token text, p_id uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  perform pg_advisory_xact_lock(424242);
+  select * into m from kd_matches where id = p_id and inviter = me and is_random and invitee is null and inviter_opened_at is null and inviter_team is null and status = 'pending';
+  if m.id is not null then
+    update kd_users set tok_bank = tok_bank + 1 where id = me;
+    insert into kd_token_log(user_id, delta, kind, note) values (me, 1, 'tek_kisilik_iade', m.id::text);
+    delete from kd_matches where id = m.id;
+    return json_build_object('cancelled', true, 'wallet', kd_wallet_of(me));
+  end if;
+  return json_build_object('cancelled', false, 'wallet', kd_wallet_of(me));
+end $$;
+
+-- izlendi işareti
+create or replace function public.kd_mark_seen(p_token text, p_id uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  update kd_matches set inviter_seen = inviter_seen or inviter = me, invitee_seen = invitee_seen or invitee = me
+  where id = p_id and (inviter = me or invitee = me) and status = 'done';
+end $$;
+
+-- süresi geçen yarım kadrolar; kurucusu hiç başlamayan ama rakibi katılmış tek kişilik maç da dahil
+create or replace function public.kd_expire_for(p_uid uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare empty jsonb := '{"form":"4-4-2","players":[]}'::jsonb;
+begin
+  update kd_matches set inviter_team = empty, inviter_done_at = now()
+  where (inviter = p_uid or invitee = p_uid) and league_id is null and status = 'pending' and time_limit > 0 and inviter_team is null
+    and ((inviter_opened_at is not null and inviter_opened_at + make_interval(secs => time_limit + 180) < now())
+      or (is_random and inviter_opened_at is null and invitee_opened_at is not null and invitee_opened_at + make_interval(secs => time_limit + 240) < now()));
+  update kd_matches set invitee_team = empty, invitee_done_at = now()
+  where (inviter = p_uid or invitee = p_uid) and league_id is null and status = 'pending' and time_limit > 0
+    and invitee_opened_at is not null and invitee_team is null and invitee_opened_at + make_interval(secs => time_limit + 180) < now();
+  update kd_matches set status = 'judging'
+  where (inviter = p_uid or invitee = p_uid) and league_id is null and status = 'pending' and inviter_team is not null and invitee_team is not null;
+end $$;
+
+-- yarım kadrolar: rakibi gelmiş ama kurucusu henüz başlamamış tek kişilik maç da listelenir
+create or replace function public.kd_my_building(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  perform kd_expire_for(me);
+  return coalesce((select json_agg(kd_match_view(m, me) order by coalesce(m.inviter_opened_at, m.invitee_opened_at) desc) from kd_matches m
+    where m.status = 'pending' and ((m.inviter = me and m.inviter_team is null and (m.inviter_opened_at is not null or (m.is_random and m.invitee is not null)))
+       or (m.invitee = me and m.invitee_opened_at is not null and m.invitee_team is null))
+      and (m.league_id is null or m.deadline > now())), '[]'::json);
+end $$;
+
+-- liste: izlendi bilgisiyle
+create or replace function public.kd_my_matches(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  perform kd_expire_for(me);
+  return coalesce((select json_agg(v) from (
+    select (kd_match_view(m, me)::jsonb - 'result' - 'inviter_team' - 'invitee_team' - 'opp_team' - 'my_team')
+           || jsonb_build_object('score', m.result -> 'score', 'winner', m.result -> 'winner',
+                'seen', case when m.inviter = me then m.inviter_seen else m.invitee_seen end) as v
+    from kd_matches m where (m.inviter = me or m.invitee = me) and m.status <> 'declined' and m.league_id is null
+      and not (m.is_random and m.inviter = me and m.invitee is null and m.inviter_opened_at is null and m.inviter_team is null)
+    order by m.created_at desc limit 80) x), '[]'::json);
+end $$;
+
+revoke all on function public.kd_random_cleanup() from public, anon, authenticated;
+grant execute on function public.kd_random_seek(text, int, text), public.kd_random_begin(text, uuid), public.kd_random_cancel(text, uuid), public.kd_mark_seen(text, uuid) to anon, authenticated;
+
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
 revoke all on function public.kd_refresh_tokens(uuid), public.kd_wallet_of(uuid), public.kd_spend(uuid, int, text, text) from public, anon, authenticated;
