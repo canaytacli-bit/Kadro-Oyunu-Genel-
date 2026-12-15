@@ -37,11 +37,12 @@ function clean(v) {
 }
 const yr = v => { const m = String(v || '').match(/^"?(-?\d{4})/); return m ? +m[1] : null; };
 
-const P = await q('players', `SELECT ?p (MAX(?sl) AS ?s) (MIN(YEAR(?b)) AS ?by) (MAX(?en) AS ?e) (MAX(?tr) AS ?t) (MAX(?mu) AS ?m) WHERE { ${SEL} FILTER NOT EXISTS { ?p wdt:P21 wd:Q6581072 }
+const P = await q('players', `SELECT ?p (MAX(?sl) AS ?s) (MIN(YEAR(?b)) AS ?by) (MAX(?en) AS ?e) (MAX(?tr) AS ?t) (MAX(?mu) AS ?m) WHERE { ${SEL}
   OPTIONAL { ?p rdfs:label ?en FILTER(LANG(?en)="en") } OPTIONAL { ?p rdfs:label ?mu FILTER(LANG(?mu)="mul") } OPTIONAL { ?p rdfs:label ?tr FILTER(LANG(?tr)="tr") } } GROUP BY ?p`);
 const A = await q('aliases', `SELECT DISTINCT ?p ?a WHERE { ${SEL} ?p skos:altLabel ?a FILTER(LANG(?a)="en" || LANG(?a)="tr" || LANG(?a)="mul") }`);
 const C = await q('clubs', `SELECT DISTINCT ?p ?st ?c ?s ?e WHERE { ${SEL} ?p p:P54 ?st . ?st ps:P54 ?c . OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } }`);
 const CL = await q('clubLabels', `SELECT DISTINCT ?c ?l ?tr WHERE { ${SEL} ?p wdt:P54 ?c . ?c rdfs:label ?l FILTER(LANG(?l)="en" || LANG(?l)="mul") OPTIONAL { ?c wdt:P17 ?tr FILTER(?tr = wd:Q43) } }`);
+const FE = await q('female', `SELECT DISTINCT ?p WHERE { ${SEL} ?p wdt:P21 wd:Q6581072 }`);
 const PO = await q('positions', `SELECT DISTINCT ?p ?l WHERE { ${SEL} ?p wdt:P413 ?x . ?x rdfs:label ?l FILTER(LANG(?l)="en") }`);
 const NA = await q('nationality', `SELECT DISTINCT ?p ?l WHERE { ${SEL} { ?p wdt:P27 ?x } UNION { ?p wdt:P1532 ?x } ?x rdfs:label ?l FILTER(LANG(?l)="en") }`);
 
@@ -60,7 +61,8 @@ for (const id of ['Q615', 'Q11571', 'Q507815']) { const x = by.get(id); console.
 // 2000 sonrası aktif ve (yeterince bilinen ya da Türkiye'de oynamış) oyuncular
 const now = new Date().getFullYear();
 const active = x => x.clubs.some(c => { const e = c.e != null ? c.e : (c.s != null ? now : null); return e != null && e >= 2000; }) || (!x.clubs.length && x.born >= 1978);
-const keep = [...by.values()].filter(x => x.name && active(x) && (x.sl >= 4 || x.clubs.some(c => turkClub.has(c.q))));
+const female = new Set(FE.map(r => r[0]));
+const keep = [...by.values()].filter(x => x.name && !female.has(x.id) && active(x) && (x.sl >= 4 || x.clubs.some(c => turkClub.has(c.q))));
 // sözlükler: kulüp/mevki/uyruk adları bir kez yazılır, oyuncular sıra numarasıyla gösterir
 const dict = () => { const m = new Map(), a = []; return { a, i: s => { if (!m.has(s)) { m.set(s, a.length); a.push(s); } return m.get(s); } }; };
 const DC = dict(), DP = dict(), DN = dict();
