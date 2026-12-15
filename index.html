@@ -850,13 +850,15 @@ async function finish(force){
 $('handBtn').onclick=openBuild;
 
 // ---------- yapay zeka
-async function callAI(prompt,tier){
-  let r;
-  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),tier==='quick'?40000:90000);
-  try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,tier}),signal:ac.signal});}
-  catch(e){clearTimeout(to);throw {code:'network',message:ac.signal.aborted?'Yapay zeka cevap vermedi (zaman aşımı)':'İnternet bağlantısı yok gibi görünüyor.'};}
+async function callAI(prompt,tier,skip,tries){
+  let r;tries=tries||0;
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),tier==='quick'?40000:62000);
+  try{r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,tier,skip:skip||[]}),signal:ac.signal});}
+  catch(e){clearTimeout(to);if(ac.signal.aborted&&tries<1&&tier!=='quick')return callAI(prompt,tier,skip,tries+1);throw {code:'network',message:ac.signal.aborted?'Yapay zeka cevap vermedi (zaman aşımı)':'İnternet bağlantısı yok gibi görünüyor.'};}
   clearTimeout(to);
   const j=await r.json().catch(()=>({}));
+  // bir model zaman aşımına uğradıysa: o modeli atlayarak kendiliğinden bir kez daha dene
+  if(!r.ok&&tries<1&&(r.status===504||(j.timeout&&j.timeout.length))){const jl=document.getElementById('judgeTitle');if(jl&&tier!=='quick')jl.textContent='Yedek hakem kadroları inceliyor';return callAI(prompt,tier,[...(skip||[]),...(j.timeout||[])],tries+1);}
   if(!r.ok)throw {code:j.error==='rate_limited'?'rate_limited':'server',message:j.error||('Sunucu hatası '+r.status)};
   return j.text||'';
 }

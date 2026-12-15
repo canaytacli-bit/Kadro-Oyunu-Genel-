@@ -76,22 +76,28 @@ async function gemini1(model, prompt, ms, fast, search) {
 }
 
 const good = {};
+const slowUntil = {}; // 'iş:model' -> bu zamana kadar yavaş sayılır (zaman aşımı)
 const cool = {}; // model -> bu zamana kadar deneme (kota doldu)
 let noSearchUntil = 0; // arama kotası yoksa bir saat aramasız
 const noThink = new Set(); // düşünme ayarını desteklemeyen modeller
-async function ask(prompt, tier) {
+async function ask(prompt, tier, skip) {
   const quick = tier === 'quick', verify = tier === 'verify', t0 = Date.now();
   let list = await modelOrder(quick);
   if (good[tier]) list = [good[tier], ...list.filter(m => m !== good[tier])];
+  // yakın zamanda bu işte zaman aşımına uğrayan (ya da istemcinin atla dediği) modeller sona
+  const now0 = Date.now(), slow = m => (slowUntil[tier + ':' + m] > now0) || (skip || []).includes(m);
+  list = [...list.filter(m => !slow(m)), ...list.filter(m => slow(m))];
   const errors = [];
   for (let i = 0; i < list.length; i++) {
     const left = DEADLINE - (Date.now() - t0);
     if (left < 4000) break;
     // ilk modele zamanın çoğunu ver, yedeklere kalanı
-    const ms = Math.min(left, i === 0 ? (quick ? 20000 : 42000) : left);
+    // hakem kararı uzun bir cevap: ilk model takılırsa yedeğe yeterli süre kalsın
+    const ms = Math.min(left, i === 0 ? (quick ? 20000 : 27000) : left);
     const m = list[i], out = await gemini(m, prompt, ms, verify);
     if (out.status === 200 && out.text) { good[tier] = m; return { ...out, model: m, errors }; }
     errors.push({ model: m, status: out.status, error: out.error || ('boş cevap ' + out.status) });
+    if (out.status === 504) { slowUntil[tier + ':' + m] = Date.now() + 10 * 60e3; if (good[tier] === m) delete good[tier]; }
     if (out.status === 429) cool[m] = Date.now() + (/limit: 0\b|per day|PerDay/i.test(out.error || '') ? 3600e3 : 60e3);
     if (out.status === 503 || out.status === 500) cool[m] = Date.now() + 30e3; // Google yoğun: bu modeli kısa süre atla
     if (out.status === 400 && /api key/i.test(out.error || '')) break; // anahtar hatalı: diğer modeller de olmaz
@@ -114,10 +120,11 @@ export default async function handler(req, res) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const prompt = String(body.prompt || '');
     if (!prompt || prompt.length > 20000 || !/futbol/i.test(prompt)) return res.status(400).json({ error: 'Geçersiz istek' });
-    const out = await ask(prompt, ['quick', 'verify'].includes(body.tier) ? body.tier : 'judge');
+    const skip = Array.isArray(body.skip) ? body.skip.map(String).slice(0, 6) : [];
+    const out = await ask(prompt, ['quick', 'verify'].includes(body.tier) ? body.tier : 'judge', skip);
     if (out.status === 200 && out.text) return res.status(200).json({ text: out.text, model: out.model });
     if (out.status === 429) return res.status(429).json({ error: 'rate_limited', detail: (out.errors || []).map(e => e.model + ' ' + e.status + ' ' + String(e.error).slice(0, 160)) });
-    return res.status(502).json({ error: out.error || ('Gemini hatası ' + out.status), detail: (out.errors || []).map(e => e.model + ' ' + e.status + ' ' + String(e.error).slice(0, 160)) });
+    return res.status(502).json({ error: out.error || ('Gemini hatası ' + out.status), timeout: (out.errors || []).filter(e => e.status === 504).map(e => e.model), detail: (out.errors || []).map(e => e.model + ' ' + e.status + ' ' + String(e.error).slice(0, 160)) });
   } catch (e) {
     res.status(500).json({ error: (e && e.message) || 'Hata' });
   }
