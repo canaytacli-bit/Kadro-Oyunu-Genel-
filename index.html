@@ -314,6 +314,12 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .newTag{display:inline-block;background:#3fcf6b;color:#0b1a12;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:4px}
 .seek{font-size:46px;animation:seekSpin 1.6s linear infinite;display:inline-block}
 @keyframes seekSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+#asyncBox{margin-top:14px}
+#asyncBox .modeDesc{color:var(--mute);margin:0 0 4px;font-size:14px}
+#setup .card .lgWrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.resTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
+.resTop button{min-height:38px}
 </style>
 </head>
 <body>
@@ -346,9 +352,9 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
       <button data-v="pvp" class="noAccMode">Aynı telefonda</button>
       <button data-v="online" class="noAccMode">Online, farklı telefon</button>
     </div>
-    <div class="lgWrap" id="lgWrap"><button id="lgBtn" class="lgBtn">🏟️ Kendi Ligini Kur</button><button id="dnMenuBtn" class="lgBtn alt">📋 Biten maçlar</button></div>
+    <div id="asyncBox" style="display:none"></div>
     <div id="diffBox">
-      <p class="tokNote" style="margin-top:4px">🎮 <b>Demo modu (bilgisayara karşı):</b> ücretsiz ve sınırsız. 4 sabit sorudan biri gelir (hangisi olduğu maça başlayınca açılır) ve yapay zeka çalışmaz; oyuncular oyunun içindeki sınırlı bir listeden kontrol edilir. <b>11 mevkiyi de doğru oyuncuyla doldurursan maçı sen kazanırsın.</b></p>
+      <p class="tokNote" style="margin-top:4px">🎮 Bilgisayara karşı, <b>ücretsiz ve sınırsız</b>. 4 sabit sorudan biri gelir. <b>11 mevkiyi de doğru doldurursan kazanırsın.</b></p>
       <div class="lbl">Bilgisayarın zorluğu</div>
       <div class="seg" id="diffSeg">
         <button data-v="kolay">Kolay</button>
@@ -369,20 +375,20 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
       <div><div class="lbl">1. takımın adı</div><input type="text" id="nameA" value="Benim Takımım" maxlength="24"></div>
       <div id="nameBBox"><div class="lbl">2. takımın adı</div><input type="text" id="nameB" value="Arkadaşım FC" maxlength="24"></div>
     </div>
-  </div>
-
-  <div id="asyncBox" class="card" style="display:none"></div>
-  <div class="nonAsync">
-  <div class="lbl" id="kisitLbl">Örnek kısıt sorusu</div>
-  <div class="kisit"><small id="kisitSmall">Sadece fikir vermek için. Bu turun gerçek sorusu "Maça başla"ya basınca açılır.</small><b id="kisitTxt"></b></div>
-  <div class="row" id="kisitBtns" style="margin-top:10px">
-    <button class="ghost" id="shuffle">Başka örnek</button>
-    <button class="ghost" id="customBtn">Kendi kısıtını yaz</button>
-  </div>
-  <div id="customBox" style="display:none;margin-top:10px">
-    <input type="text" id="customIn" maxlength="140" placeholder="Örnek: Hem Galatasaray hem Fenerbahçe'de oynamış">
-    <button style="margin-top:8px" id="customOk">Bu kısıtı kullan</button>
-  </div>
+<div class="nonAsync" style="margin-top:14px">
+    <div class="lbl" id="kisitLbl">Örnek kısıt sorusu</div>
+    <div class="kisit"><small id="kisitSmall">Sadece fikir vermek için. Bu turun gerçek sorusu "Maça başla"ya basınca açılır.</small><b id="kisitTxt"></b></div>
+    <div class="row" id="kisitBtns" style="margin-top:10px">
+      <button class="ghost" id="shuffle">Başka örnek</button>
+      <button class="ghost" id="customBtn">Kendi kısıtını yaz</button>
+    </div>
+    <div id="customBox" style="display:none;margin-top:10px">
+      <input type="text" id="customIn" maxlength="140" placeholder="Örnek: Hem Galatasaray hem Fenerbahçe'de oynamış">
+      <button style="margin-top:8px" id="customOk">Bu kısıtı kullan</button>
+    </div>
+    </div>
+  <button id="startBtn" style="width:100%;margin-top:20px;font-size:19px;min-height:56px">Maça başla</button>
+    <div class="lgWrap" id="lgWrap"><button id="lgBtn" class="lgBtn">🏟️ Kendi Ligini Kur</button><button id="dnMenuBtn" class="lgBtn alt">📋 Biten maçlar</button></div>
   </div>
 
  <div id="onlineBox" class="card" style="display:none">
@@ -394,7 +400,6 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div id="netMsg" class="lbl"></div>
   </div>
 
-  <button id="startBtn" style="width:100%;margin-top:20px;font-size:19px;min-height:56px">Maça başla</button>
 
   <details class="card">
     <summary>Nasıl oynanır?</summary>
@@ -576,11 +581,12 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 </section>
 <section id="bitti" class="screen">
   <div class="card">
+    <div class="resTop"><button class="ghost sm" id="dnBack">← Ana menü</button></div>
     <h2 style="text-align:center;margin-bottom:4px">📋 Biten maçlar</h2>
     <p class="lgInfo">Yeşil olanları henüz izlemedin; sonuçları izleyene kadar gizli.</p>
     <div class="seg" id="dnSeg"><button data-v="all" class="on">Tümü</button><button data-v="random">Tek Kişilik</button><button data-v="async">Arkadaş</button></div>
     <div id="dnList" class="mlist" style="margin-top:10px"></div>
-    <button class="ghost" id="dnBack" style="width:100%;margin-top:12px">Geri</button>
+    <button class="ghost" id="dnBack2" style="width:100%;margin-top:12px">Ana menüye dön</button>
   </div>
 </section>
 <!-- DAVET GÖNDERİLDİ -->
@@ -648,6 +654,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 
 <!-- 5. SONUÇ -->
 <section id="result" class="screen">
+  <div class="resTop" id="resTop"><button class="ghost sm" id="resHome">← Ana menü</button><button class="ghost sm" id="resDone" style="display:none">📋 Biten maçlar</button></div>
   <div id="resErr"></div>
   <p id="resNote" class="lbl"></p>
   <div id="resBody"></div>
@@ -818,6 +825,7 @@ function renderSetup(){
   if(typeof accRender==='function')accRender();
 }
 seg($('modeSeg'),v=>{S.mode=v;renderSetup();});
+document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{const c=$('modeSeg').closest('.card');if(!c)return;const t=c.getBoundingClientRect().top;if(t>70||t<0)window.scrollTo({top:Math.max(0,t+scrollY-8),behavior:'smooth'});},60)));
 seg($('diffSeg'),v=>{S.diff=v;});
 const customSec=()=>{const m=Math.round(+$('customMin').value||0);return Math.max(1,Math.min(30,m||4))*60;};
 seg($('timeSeg'),v=>{const c=v==='custom';$('customTime').style.display=c?'':'none';S.time=c?customSec():+v;if(c)$('customMin').focus();});
@@ -1434,7 +1442,7 @@ function renderResult(){
   if(!HL||HL.reduced)revealResult();else{HL.playing=true;syncBtns();loop();}
   const guest=S.mode==='online'&&NET&&!NET.host;
   $('nextBtn').style.display=$('againBtn').style.display=guest?'none':'';
-  $('nextBtn').textContent=S.mode==='async'?(S.asy&&S.asy.view&&S.asy.view.league?'Lige dön':isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';
+  $('nextBtn').textContent=S.mode==='async'?(S.asy&&S.asy.view&&S.asy.view.league?'Lige dön':isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';if($('resDone'))$('resDone').style.display=S.mode==='async'&&typeof openDone==='function'?'':'none';
   $('resNote').textContent=guest?'Yeni turu odayı kuran başlatacak, bekle.':'';if(!$('resRest').hidden)eloNote();
   show('result');
 }
@@ -2154,6 +2162,7 @@ function draw(){
 
 $('nextBtn').onclick=()=>{if(S.mode==='async'&&S.asy&&S.asy.view&&S.asy.view.league){openLeague(S.asy.view.league);return;}if(S.mode==='async'){if(isRnd()){show('setup');selectMode('random');randomGo();}else asyncRematch();return;}S.custom='';freshKisit();renderSetup();S.mode==='online'?hostRound():startRound();};
 $('againBtn').onclick=()=>S.mode==='online'?hostRound():startRound();
+$('resHome').onclick=()=>$('homeBtn').click();$('resDone').onclick=()=>{$('homeBtn').click();if(typeof openDone==='function')openDone();};
 $('homeBtn').onclick=()=>{if(S.mode==='async'){show('setup');renderSetup();accLoad();return;}netLeave();S.tally=[0,0,0];S.teams=[];renderSetup();show('setup');};
 
 // ---------- ONLINE (Supabase canlı oda)
@@ -2391,6 +2400,7 @@ function accRender(){setTimeout(()=>{try{heroStad();}catch(e){}},0);
   $('asyncBox').style.display=a?'':'none';
   if(a){$('startBtn').style.display='none';$('diffBox').style.display='none';$('nameBBox').style.display='none';$('onlineBox').style.display='none';}
   else setTeamLook(null,null);
+  {const lu=document.querySelector('#setup .lineups');if(lu&&ACC.me&&S.mode==='bot')lu.style.display='none';}
   const TL=myTurnList(),n=TL.filter(m=>!m.random).length,nr=TL.length-n;$('asyncModeBtn').innerHTML='🤝 Arkadaşınla Oyna'+(n?`<span class="badge">${n}</span>`:'');$('randomModeBtn').innerHTML='🎲 Tek Kişilik'+(nr?`<span class="badge">${nr}</span>`:'');
   if(a)renderAsyncBox();
   if(typeof renderNotif==='function')renderNotif();if(typeof dnBadge==='function')dnBadge();if($('bitti')&&$('bitti').classList.contains('on'))dnRender();
@@ -2407,7 +2417,7 @@ function renderAsyncBox(){
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>m.status==='pending'&&m.my_done),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
-  let h=RM?`<p style="color:var(--mute);margin-top:0">Tanımadığın, gerçek bir rakiple oyna. Bekleyen bir maç varsa hemen ona katılırsın, yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider.</p><div id="rkBox"></div><div class="lbl" style="margin-top:10px">Kadro kurma süresi</div><div class="seg rtSeg" id="rtSeg">${RT_TIMES.map(t=>`<button data-v="${t[0]}" class="${t[0]===rtPref()?'on':''}">${t[1]}</button>`).join('')}</div><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div>`
+  let h=RM?`<p class="modeDesc">Tanımadığın, gerçek bir rakiple oyna. Puanı sana yakın biriyle eşleşirsin.</p><div class="lbl" style="margin-top:10px">Kadro kurma süresi</div><div class="seg rtSeg" id="rtSeg">${RT_TIMES.map(t=>`<button data-v="${t[0]}" class="${t[0]===rtPref()?'on':''}">${t[1]}</button>`).join('')}</div><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div><div id="rkBox" style="margin-top:14px"></div>`
     :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button><button id="abFr" class="ghost" style="width:100%;margin-top:8px">${frBtnTxt()}</button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
   if(ACC.err)h+=`<p class="lbl" style="color:#ff8a80">${esc(ACC.err)}</p>`;
@@ -2415,7 +2425,6 @@ function renderAsyncBox(){
       m.status==='judging'?'Kadrolar tamam, hakem bekleniyor':(m.my_opened_at?'Kadronu kuruyorsun · ':'Seni maça davet etti · ')+dk(m))).join('')+`</div>`;
   if(wait.length)h+=`<div class="lbl" style="margin-top:14px">Rakibin sırası</div><div class="mlist">`+wait.map(m=>row(m,`<span class="lbl">⏳</span>`,
       (!m.opponent?'Kadron hazır, rakip bekleniyor':m.role==='invitee'?'Rakibin kadrosunu kuruyor':m.opened_at?'Kadrosunu kuruyor':'Daveti henüz açmadı')+' · '+dk(m))).join('')+`</div>`;
-  if(done.length){const nu=done.filter(m=>!m.seen).length;h+=`<button class="ghost" id="abDone" style="width:100%;margin-top:14px">📋 Biten maçlar (${done.length})${nu?` <span class="badge">${nu} yeni</span>`:''}</button>`;}
   if(!ACC.loading&&!L.length)h+=`<p style="color:var(--mute);margin-top:12px">${RM?'Henüz tek kişilik maçın yok. "Oyun bul"a bas.':'Henüz maçın yok. Bir arkadaşına davet at, o da hesabını açsın.'}</p>`;
   box.innerHTML=h;
   if($('abNew'))$('abNew').onclick=()=>openInvite('');if($('abFr')){$('abFr').onclick=()=>openFriends('setup');if(!FR.data)frLoad();}
@@ -2712,7 +2721,7 @@ function lgSubmitted(m){ovl(`<div style="font-size:54px">✅</div><h2>Kadron tes
   $('ovX').onclick=()=>{ovlClose();openLeague(m.league);};}
 function lgInit(){
   if(!HAS_ACC){const w=$('lgWrap');if(w)w.style.display='none';return;}
-  $('lgBtn').onclick=openLeagues;$('dnMenuBtn').onclick=openDone;$('dnBack').onclick=()=>{show('setup');renderSetup();};seg($('dnSeg'),v=>{DN.f=v;dnRender();});$('lgsNew').onclick=openLgNew;$('lgsBack').onclick=()=>{show('setup');renderSetup();};
+  $('lgBtn').onclick=openLeagues;$('dnMenuBtn').onclick=openDone;$('dnBack').onclick=$('dnBack2').onclick=()=>{show('setup');renderSetup();scrollTo(0,0);};seg($('dnSeg'),v=>{DN.f=v;dnRender();});$('lgsNew').onclick=openLgNew;$('lgsBack').onclick=()=>{show('setup');renderSetup();};
   $('lnBack').onclick=openLeagues;$('lnGo').onclick=lnGo;$('lgVBack').onclick=openLeagues;
   seg($('lnMode'),v=>{LG.f.mode=v;lnRender();});$('lnEntryIn').addEventListener('input',()=>{LG.f.entry=Math.max(0,Math.round(+$('lnEntryIn').value||0));przRender();lnSumOnly();});
   $('przAdd').onclick=()=>{const F=LG.f;if(F.prize.length>=Math.min(20,LG.sel.size+1))return;F.prize.push(1);F.przEdited=true;lnRender();};
