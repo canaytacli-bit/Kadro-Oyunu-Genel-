@@ -1,0 +1,25 @@
+name: Futbolcu veri tabanı
+# Transfer dönemlerinin bitiminde (3 Eylül ve 3 Şubat) kendiliğinden çalışır; Actions sekmesinden elle de başlatılabilir.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 3 9 *'
+    - cron: '0 4 3 2 *'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-players.mjs
+      - name: Commit
+        run: |
+          git config user.name "kadro-bot"
+          git config user.email "kadro-bot@users.noreply.github.com"
+          git add data/players.json
+          git diff --cached --quiet || (git commit -m "Futbolcu veri tabanı güncellendi" && git push)
