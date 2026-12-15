@@ -37,7 +37,7 @@ function clean(v) {
 }
 const yr = v => { const m = String(v || '').match(/^"?(-?\d{4})/); return m ? +m[1] : null; };
 
-const P = await q('players', `SELECT ?p (MAX(?sl) AS ?s) (MIN(YEAR(?b)) AS ?by) (MAX(?en) AS ?e) (MAX(?tr) AS ?t) (MAX(?mu) AS ?m) WHERE { ${SEL}
+const P = await q('players', `SELECT ?p (MAX(?sl) AS ?s) (MIN(YEAR(?b)) AS ?by) (MAX(?en) AS ?e) (MAX(?tr) AS ?t) (MAX(?mu) AS ?m) WHERE { ${SEL} FILTER NOT EXISTS { ?p wdt:P21 wd:Q6581072 }
   OPTIONAL { ?p rdfs:label ?en FILTER(LANG(?en)="en") } OPTIONAL { ?p rdfs:label ?mu FILTER(LANG(?mu)="mul") } OPTIONAL { ?p rdfs:label ?tr FILTER(LANG(?tr)="tr") } } GROUP BY ?p`);
 const A = await q('aliases', `SELECT DISTINCT ?p ?a WHERE { ${SEL} ?p skos:altLabel ?a FILTER(LANG(?a)="en" || LANG(?a)="tr" || LANG(?a)="mul") }`);
 const C = await q('clubs', `SELECT DISTINCT ?p ?st ?c ?s ?e WHERE { ${SEL} ?p p:P54 ?st . ?st ps:P54 ?c . OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } }`);
@@ -56,6 +56,7 @@ for (const [p, l] of NA) { const x = by.get(p); if (x && !x.nat.includes(l)) x.n
 
 // kontrol: çok bilinen birkaç oyuncu her aşamada var mı
 for (const id of ['Q615', 'Q11571', 'Q507815']) { const x = by.get(id); console.log('check', id, x ? JSON.stringify({ n: x.name, sl: x.sl, b: x.born, c: x.clubs.length }) : 'YOK', 'inP', P.some(r => r[0] === id), 'inC', C.some(r => r[0] === id)); }
+// kadın futbolcular ayrı bir oyun; bu yarışma erkek futbolu kapsıyor
 // 2000 sonrası aktif ve (yeterince bilinen ya da Türkiye'de oynamış) oyuncular
 const now = new Date().getFullYear();
 const active = x => x.clubs.some(c => { const e = c.e != null ? c.e : (c.s != null ? now : null); return e != null && e >= 2000; }) || (!x.clubs.length && x.born >= 1978);
