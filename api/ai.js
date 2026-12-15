@@ -31,7 +31,7 @@ async function modelOrder(quick) {
   const L = ['gemini-flash-lite-latest', ...lite.filter(n => !alias.includes(n))];
   // isim kontrolü çok sık yapılır: ücretsiz kotası geniş "flash-lite" önce; hakem kararı: "flash" önce
   // her gruptan birkaç model, böylece biri kota dolunca diğerine geçilir
-  const order = quick ? [...pref, ...L.slice(0, 3), ...F.slice(0, 3)] : [...pref, F[0], L[0], ...F.slice(1, 3), ...L.slice(1, 3)]; // hakem: flash takılırsa hızlı lite hemen devreye girsin
+  const order = quick ? [...pref, ...L.slice(0, 3), ...F.slice(0, 3)] : [...pref, L[0], F[0], ...L.slice(1, 3), ...F.slice(1, 3)]; // hakem de ucuz ve hızlı lite ile başlar (kota geniş, ~5 sn); takılırsa flash
   const out = [];
   for (const m of order) if (m && !out.includes(m) && (!av.length || av.includes(m) || alias.includes(m) || pref.includes(m))) out.push(m);
   // kotası dolmuş modelleri bir süre atla

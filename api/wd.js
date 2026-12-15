@@ -1,5 +1,42 @@
 // Futbolcu bilgisi: Wikidata (ücretsiz, açık veri). Gemini'den çok daha hızlı.
 // GET /api/wd?q=Alex  ->  { players:[{id,name,aliases,born,pos:[...],nat:[...],clubs:[{c,s,e}]}] }
+import fs from 'node:fs';
+import path from 'node:path';
+// ---- hazır futbolcu veri tabanı (data/players.json, scripts/build-players.mjs ile üretilir)
+// Önce burada aranır; bulunamazsa canlı Wikidata'ya gidilir.
+let DB = null, DBERR = null;
+const norm = s => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/ø/g, 'o').replace(/ß/g, 'ss').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+function loadDB() {
+  if (DB || DBERR) return DB;
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'players.json'), 'utf8'));
+    const full = new Map(), tok = new Map();
+    const add = (m, k, i) => { let a = m.get(k); if (!a) m.set(k, a = []); if (a[a.length - 1] !== i) a.push(i); };
+    d.p.forEach((r, i) => {
+      for (const n of [r[1], ...r[2]]) { const k = norm(n); if (!k) continue; add(full, k, i); for (const w of k.split(' ')) if (w.length >= 2) add(tok, w, i); }
+    });
+    DB = { d, full, tok };
+  } catch (e) { DBERR = String(e && e.message || e); }
+  return DB;
+}
+function dbPlayer(r, rank) {
+  const d = DB.d, clubs = [];
+  for (let i = 0; i < r[6].length; i += 3) clubs.push({ c: d.clubs[r[6][i]], s: r[6][i + 1] || null, e: r[6][i + 2] || null });
+  return { id: 'Q' + r[0], rank, name: r[1], aliases: r[2], born: r[3], pos: r[4].map(i => d.pos[i]), nat: r[5].map(i => d.nat[i]), clubs };
+}
+function dbSearch(q) {
+  if (!loadDB()) return null;
+  const k = norm(q.replace(/[\(\[].*?[\)\]]/g, ' ')); if (!k) return null;
+  let ids = DB.full.get(k) ? [...DB.full.get(k)] : [];
+  // tam ad yoksa: yazılan bütün kelimeleri içeren oyuncular (en bilinenler önce; liste zaten bilinirliğe göre sıralı)
+  const ws = k.split(' ').filter(w => w.length >= 2);
+  if (ws.length) {
+    const lists = ws.map(w => DB.tok.get(w) || []).sort((a, b) => a.length - b.length);
+    if (lists[0].length) { const rest = lists.slice(1).map(l => new Set(l)); for (const i of lists[0]) if (ids.length < 12 && !ids.includes(i) && rest.every(s => s.has(i))) ids.push(i); }
+  }
+  ids = ids.slice(0, 8);
+  return ids.map((i, n) => dbPlayer(DB.d.p[i], n));
+}
 const UA = 'KadroDuellosu/1.0 (football quiz game; https://kadroduellosu.vercel.app)';
 const API = 'https://www.wikidata.org/w/api.php';
 const mem = new Map(); // sıcak sunucuda kısa süreli önbellek
@@ -59,6 +96,9 @@ export default async function handler(req, res) {
   const hit = mem.get(key);
   if (hit && Date.now() - hit.at < TTL) return res.status(200).json({ players: hit.players, cached: true });
   const t0 = Date.now();
+  const local = dbSearch(q);
+  if (local && local.length) return res.status(200).json({ players: local, ms: Date.now() - t0, src: 'db' });
+  if (q === '__db') return res.status(200).json({ db: DB ? { built: DB.d.built, players: DB.d.p.length } : null, err: DBERR });
   try {
     const ids = await search(q);
     const players = ids.length ? await details(ids) : [];
