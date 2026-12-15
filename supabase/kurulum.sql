@@ -184,8 +184,8 @@ language sql stable as $$ select (now() at time zone 'Europe/Istanbul')::date $$
 create or replace function public.kd_refresh_tokens(p_uid uuid) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  update kd_users set tok_gift = 3, tok_gift_day = kd_today() where id = p_uid and tok_gift_day < kd_today();
-  if found then insert into kd_token_log(user_id, delta, kind) values (p_uid, 3, 'hediye'); end if;
+  update kd_users set tok_gift = 100, tok_gift_day = kd_today() where id = p_uid and tok_gift_day < kd_today();
+  if found then insert into kd_token_log(user_id, delta, kind) values (p_uid, 100, 'hediye'); end if;
 end $$;
 
 create or replace function public.kd_wallet_of(p_uid uuid) returns json
@@ -509,6 +509,12 @@ begin
 end $$;
 revoke all on function public.kd_rate_match(uuid) from public, anon, authenticated;
 grant execute on function public.kd_random_join(text, int), public.kd_leaderboard(text) to anon, authenticated;
+
+-- ŞİMDİLİK (test dönemi): günlük hediye 100 token. Bugün eski kuralla 3 alanlara bugünün 100'ü hemen verilir (bir kez).
+update kd_users u set tok_gift_day = date '2000-01-01'
+where u.tok_gift_day = kd_today()
+  and exists (select 1 from kd_token_log l where l.user_id = u.id and l.kind = 'hediye' and l.delta = 3 and (l.created_at at time zone 'Europe/Istanbul')::date = kd_today())
+  and not exists (select 1 from kd_token_log l where l.user_id = u.id and l.kind = 'hediye' and l.delta = 100 and (l.created_at at time zone 'Europe/Istanbul')::date = kd_today());
 
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
