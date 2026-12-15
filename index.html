@@ -259,6 +259,7 @@ button.ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,
 .kisit .dq{display:block;font-size:16px;font-weight:500;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
 .kisit .dq:first-child{border-top:0}
 input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:12px}
+.tok{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.2em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2238%25%22%20cy%3D%2232%25%22%20r%3D%2270%25%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff6c4%22/%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23ffd54a%22/%3E%3Cstop%20offset%3D%22.75%22%20stop-color%3D%22%23e0a412%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239a6a00%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2229%22%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%238a5d00%22%20stroke-width%3D%222.5%22/%3E%3Cg%20fill%3D%22%23a87400%22%20stroke%3D%22%237a5200%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M32%2021%20L41%2027.5%20L37.5%2038%20L26.5%2038%20L23%2027.5%20Z%22/%3E%3Cpath%20d%3D%22M32%203.5%20L38%208%20L32%2013%20L26%208%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M57%2022%20L60%2030%20L53%2032%20L51%2025%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M7%2022%20L13%2025%20L11%2032%20L4%2030%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M46%2051%20L50%2056%20L44%2060%20L40%2054%20Z%22%20opacity%3D%22.9%22/%3E%3Cpath%20d%3D%22M18%2051%20L24%2054%20L20%2060%20L14%2056%20Z%22%20opacity%3D%22.9%22/%3E%3C/g%3E%3Cg%20stroke%3D%22%238a5d00%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M32%2021%20L32%2013%20M41%2027.5%20L51%2025%20M37.5%2038%20L42%2052%20M26.5%2038%20L22%2052%20M23%2027.5%20L13%2025%22/%3E%3C/g%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2218%22%20rx%3D%229%22%20ry%3D%225%22%20fill%3D%22%23fff%22%20opacity%3D%22.35%22%20transform%3D%22rotate%28-30%2024%2018%29%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 </style>
 </head>
 <body>
@@ -291,7 +292,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
       <button data-v="online" class="noAccMode">Online, farklı telefon</button>
     </div>
     <div id="diffBox">
-      <p class="tokNote" style="margin-top:4px">🎮 <b>Demo modu (bilgisayara karşı):</b> ücretsiz ve sınırsız. 4 sabit sorudan biri gelir (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) ve yapay zeka çalışmaz; oyuncular oyunun içindeki sınırlı bir listeden kontrol edilir. <b>11 mevkiyi de doğru oyuncuyla doldurursan maçı sen kazanırsın.</b></p>
+      <p class="tokNote" style="margin-top:4px">🎮 <b>Demo modu (bilgisayara karşı):</b> ücretsiz ve sınırsız. 4 sabit sorudan biri gelir (hangisi olduğu maça başlayınca açılır) ve yapay zeka çalışmaz; oyuncular oyunun içindeki sınırlı bir listeden kontrol edilir. <b>11 mevkiyi de doğru oyuncuyla doldurursan maçı sen kazanırsın.</b></p>
       <div class="lbl">Bilgisayarın zorluğu</div>
       <div class="seg" id="diffSeg">
         <button data-v="kolay">Kolay</button>
@@ -619,7 +620,7 @@ function renderSetup(){
   $('kisitTxt').textContent=S.custom||S.example;
   const lk=$('lobKisit');if(lk)lk.textContent=S.custom?S.custom:'Maç başlayınca açılacak';
   $('diffBox').style.display=S.mode==='bot'?'':'none';
-  if(S.mode==='bot'){$('kisitLbl').textContent='Demo soruları (her maçta biri gelir)';$('kisitSmall').textContent='Demo modunda bu 4 sorudan biri sorulur.';$('kisitTxt').innerHTML=DEMO_QS.map(q=>'<span class="dq">'+esc(q)+'</span>').join('');$('customBox').style.display='none';}
+  {const kb=$('kisitTxt').parentNode,dm=S.mode==='bot';$('kisitLbl').style.display=dm?'none':'';kb.style.display=dm?'none':'';if(dm)$('customBox').style.display='none';}
   $('kisitBtns').style.display=S.mode==='bot'?'none':'';
   $('nameBBox').style.display=S.mode==='pvp'?'':'none';
   $('onlineBox').style.display=S.mode==='online'?'':'none';
@@ -998,11 +999,11 @@ Alex de Souza|A|88;Mehmet Aurélio|D|78;Emre Belözoğlu|M|82;Selçuk Şahin|D|7
 İrfan Can Kahveci|W|79;Miroslav Stoch|W|75;Dirk Kuyt|WF|83;Uğur Boral|W|73;Serhat Akın|WF|75;Tuncay Şanlı|WF|80;Deivid|WF|76;
 Semih Şentürk|F|76;Mateja Kežman|F|80;Nicolas Anelka|F|85;Pierre van Hooijdonk|F|80;Daniel Güiza|F|78;Moussa Sow|F|79;Robin van Persie|F|88;Emmanuel Emenike|F|76;Fernandão|F|75;Max Kruse|F|79;Edin Džeko|F|85;Enner Valencia|F|79;Youssef En-Nesyri|F|82;Colin Kazim-Richards|F|70`,
 Beşiktaş:`Óscar Córdoba|G|80;Rüştü Reçber|G|84;Hakan Arıkan|G|68;Cenk Gönen|G|64;Tolga Zengin|G|72;Fabri|G|74;Loris Karius|G|76;Ersin Destanoğlu|G|70;Mert Günok|G|74;
-Pepe|C|86;Domagoj Vida|C|80;Gökhan Zan|C|74;İbrahim Toraman|CR|73;Atınç Nukan|C|70;Duško Tošić|C|73;Matej Mitrović|C|72;Welinton|C|72;Romain Saïss|CD|78;Gabriel Paulista|C|77;Necip Uysal|DR|70;
-İbrahim Üzülmez|L|74;İsmail Köybaşı|L|70;Adriano Correia|L|78;Caner Erkin|L|76;Rıdvan Yılmaz|L|72;Arthur Masuaku|L|74;Andreas Beck|R|76;Gökhan Gönül|R|77;Valentin Rosier|R|74;Jonas Svensson|R|72;
-Atiba Hutchinson|D|80;Oğuzhan Özyakup|M|77;Tolgay Arslan|M|73;José Sosa|A|79;Mehmet Aurélio|D|78;Gary Medel|D|80;Fabian Ernst|M|77;Yusuf Şimşek|M|72;Guti|A|86;Manuel Fernandes|M|79;Anderson Talisca|A|80;Gedson Fernandes|M|76;Alex Oxlade-Chamberlain|M|79;Matías Delgado|A|76;Sergen Yalçın|A|82;Tayfur Havutçu|M|76;Rafa Silva|A|82;Ahmed Hassan|W|78;
-Ricardo Quaresma|WA|84;Olcay Şahan|W|74;Tümer Metin|W|74;Daniel Pancu|W|72;Gökhan Töre|W|75;Rachid Ghezzal|W|77;Rodrigo Tello|W|74;
-Hugo Almeida|F|80;Bobô|F|77;Mustafa Pektemek|F|70;Cenk Tosun|F|77;Vincent Aboubakar|F|80;Mario Gómez|F|84;Demba Ba|F|81;Nobre|F|74;Filip Hološko|F|73;Burak Yılmaz|F|80;Cyle Larin|F|74;Michy Batshuayi|F|78;Ciro Immobile|F|84;Ahmet Dursun|F|70`,
+Pepe|C|86;Domagoj Vida|C|80;Gökhan Zan|C|74;İbrahim Toraman|CR|73;Atınç Nukan|C|70;Duško Tošić|C|73;Matej Mitrović|C|72;Welinton|C|72;Romain Saïss|CD|78;Gabriel Paulista|C|77;Ersan Gülüm|C|72;Francisco Montero|C|72;Necip Uysal|DR|70;
+İbrahim Üzülmez|L|74;İsmail Köybaşı|L|70;Adriano Correia|L|78;Caner Erkin|L|76;Rıdvan Yılmaz|L|72;Arthur Masuaku|L|74;Andreas Beck|R|76;Gökhan Gönül|R|77;Valentin Rosier|R|74;Jonas Svensson|R|72;Ekrem Dağ|R|70;Tomáš Zápotočný|L|72;
+Atiba Hutchinson|D|80;Oğuzhan Özyakup|M|77;Tolgay Arslan|M|73;José Sosa|A|79;Mehmet Aurélio|D|78;Gary Medel|D|80;Fabian Ernst|M|77;Yusuf Şimşek|M|72;Guti|A|86;Manuel Fernandes|M|79;Anderson Talisca|A|80;Gedson Fernandes|M|76;Alex Oxlade-Chamberlain|M|79;Matías Delgado|A|76;Sergen Yalçın|A|82;Tayfur Havutçu|M|76;Rafa Silva|A|82;Ahmed Hassan|W|78;Orkun Kökçü|M|81;Miralem Pjanić|M|82;Adem Ljajić|A|78;Alex Teixeira|A|77;Salih Uçan|M|72;Jean Onana|D|74;Ernest Muçi|A|74;Veli Kavlak|M|72;Ricardinho|A|76;
+Ricardo Quaresma|WA|84;Simão Sabrosa|W|84;Ryan Babel|WF|77;Jeremain Lens|W|75;Georges-Kévin N'Koudou|W|73;Kenan Karaman|WF|72;Ante Rebić|WF|76;İbrahim Akın|W|72;Serdar Özkan|W|70;Olcay Şahan|W|74;Tümer Metin|W|74;Daniel Pancu|W|72;Gökhan Töre|W|75;Rachid Ghezzal|W|77;Rodrigo Tello|W|74;
+Hugo Almeida|F|80;Bobô|F|77;Mustafa Pektemek|F|70;Cenk Tosun|F|77;Vincent Aboubakar|F|80;Mario Gómez|F|84;Demba Ba|F|81;Nobre|F|74;Filip Hološko|F|73;Burak Yılmaz|F|80;Cyle Larin|F|74;Michy Batshuayi|F|78;Ciro Immobile|F|84;Wout Weghorst|F|79;Nihat Kahveci|F|82;Semih Kılıçsoy|F|72;Ahmet Dursun|F|70`,
 Trabzonspor:`Tolga Zengin|G|72;Onur Kıvrak|G|74;Uğurcan Çakır|G|78;Esteban Alvarado|G|70;
 Marc Bartra|C|80;Stefano Denswil|C|74;Vitor Hugo|C|75;Edgar Ié|C|72;Mustafa Yumlu|C|68;Sol Bamba|C|72;Tayfun Cora|C|68;Hüseyin Çimşir|DC|72;
 Filip Novák|L|72;Ferhat Öztorun|L|68;Serkan Balcı|L|70;Eren Elmalı|L|72;Zeki Yavru|R|70;Jens Stryger Larsen|R|75;Kamil Ahmet Çörekçi|R|68;Mustafa Eskihellaç|R|68;
@@ -1464,11 +1465,15 @@ SND.music=function(on){if(!this.ctx)return;on=on&&this.on;if(on===this.musicOn)r
       if(BS[i])this.hit(next,'b',ROOT[bar]*(i===14?1.5:1));if(bar===3&&MEL[i])this.hit(next,'l',MEL[i]);
       next+=st;step++;}},60);
   const cheer=()=>{this.cheerT=setTimeout(()=>{if(!this.musicOn)return;this.menuCheer();cheer();},18000+Math.random()*14000);};cheer();};
-SND.menuCheer=function(){if(!this.ctx||!this.on)return;const c=this.ctx,t=this.t(),n=c.createBufferSource();n.buffer=this.noise;n.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.6;
-  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.5);g.gain.setValueAtTime(.32,t+1.6);g.gain.linearRampToValueAtTime(0,t+3.2);n.connect(bp);bp.connect(g);g.connect(this.master);n.start(t);n.stop(t+3.3);
-  // "goool" bağırışı: yükselen iki ses
-  [0,.06].forEach(d=>{const o=c.createOscillator(),og=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(190+d*400,t+.4);o.frequency.linearRampToValueAtTime(260+d*400,t+1.7);lp.type='lowpass';lp.frequency.value=900;
-    og.gain.setValueAtTime(0,t+.4);og.gain.linearRampToValueAtTime(.05,t+.6);og.gain.setValueAtTime(.05,t+1.6);og.gain.linearRampToValueAtTime(0,t+2.2);o.connect(lp);lp.connect(og);og.connect(this.master);o.start(t+.4);o.stop(t+2.3);});};
+SND.menuCheer=function(){if(!this.ctx||!this.on)return;const c=this.ctx,t=this.t();
+  // alçak, yumuşak taraftar uğultusu
+  const n=c.createBufferSource();n.buffer=this.noise;n.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+1.2);g.gain.setValueAtTime(.14,t+2.4);g.gain.linearRampToValueAtTime(0,t+4.2);
+  n.connect(lp);lp.connect(g);g.connect(this.master);n.start(t);n.stop(t+4.3);
+  // dağınık, hafif alkışlar
+  for(let i=0;i<34;i++){const tt=t+.5+Math.random()*2.8,b=c.createBufferSource();b.buffer=this.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100+Math.random()*900;bp.Q.value=1.2;
+    const ag=c.createGain(),v=.05+Math.random()*.05;ag.gain.setValueAtTime(0,tt);ag.gain.linearRampToValueAtTime(v,tt+.004);ag.gain.exponentialRampToValueAtTime(.0008,tt+.07);
+    b.connect(bp);bp.connect(ag);ag.connect(this.master);b.start(tt,Math.random()*2);b.stop(tt+.09);}};
 const MENU_SCREENS=['setup','acc','prof','inv','invOpen','sent','mkt'];
 function menuMusicSync(){try{const cur=document.querySelector('.screen.on');SND.music(!!cur&&MENU_SCREENS.includes(cur.id));}catch(e){}}
 function sndTopSync(){const b=$('sndTop');if(b)b.textContent=SND.on?'🔊 Ses açık':'🔇 Ses kapalı';}
@@ -2184,7 +2189,7 @@ function accRender(){setTimeout(()=>{try{heroStad();}catch(e){}},0);
   if(!HAS_ACC){['asyncModeBtn','randomModeBtn'].forEach(x=>{const b=$(x);if(b)b.remove();});return;}
   document.querySelectorAll('.noAccMode').forEach(b=>b.remove());
   const bar=$('accBar');bar.style.display='';
-  bar.innerHTML=ACC.me?`<button class="ghost sm walBtn" id="walBtn" title="Tokenlerin ve market">🪙 <b>${WAL?WAL.total:'…'}</b></button>${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm" id="accProf">Profil</button>`
+  bar.innerHTML=ACC.me?`<button class="ghost sm walBtn" id="walBtn" title="Tokenlerin ve market"><i class="tok"></i> <b>${WAL?WAL.total:'…'}</b></button>${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm" id="accProf">Profil</button>`
     :`<span>👤 Misafir olarak oynuyorsun</span><button class="ghost sm" id="accIn">Giriş yap / Kayıt ol</button>`;
   if($('accProf'))$('accProf').onclick=openProfile;
   if($('walBtn'))$('walBtn').onclick=()=>openMarket('setup');
@@ -2209,8 +2214,8 @@ function renderAsyncBox(){
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>m.role==='inviter'&&m.status==='pending'),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
-  let h=RM?`<p style="color:var(--mute);margin-top:0">Tanımadığın, gerçek bir rakiple oyna. Bekleyen bir maç varsa hemen ona katılırsın, yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider.</p><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 🪙</button><div id="rbMsg" class="lbl"></div>`
-    :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 🪙</button>`;
+  let h=RM?`<p style="color:var(--mute);margin-top:0">Tanımadığın, gerçek bir rakiple oyna. Bekleyen bir maç varsa hemen ona katılırsın, yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider.</p><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div>`
+    :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
   if(ACC.err)h+=`<p class="lbl" style="color:#ff8a80">${esc(ACC.err)}</p>`;
   if(turn.length)h+=`<div class="lbl" style="margin-top:14px">Sıra sende</div><div class="mlist">`+turn.map(m=>row(m,`<button class="sm" data-open="${m.id}">${m.status==='judging'?'Sonucu gör':m.opened_at?'Devam et':'Aç'}</button>`,
@@ -2338,9 +2343,9 @@ async function asyncFinish(){
       const j=a.random?await rpc('kd_random_create',{p_token:ACC.token,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])})
         :await rpc('kd_create_invite',{p_token:ACC.token,p_opponent:a.opp,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])});
       a.id=j.id;if(j.wallet)WAL=j.wallet;
-      $('sentInfo').innerHTML=`<b>${esc(a.opp)}</b> daveti açıp kadrosunu kurunca maç oynanacak. Sonucu "Davetli maç" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br>🪙 ${INVITE_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
+      $('sentInfo').innerHTML=`<b>${esc(a.opp)}</b> daveti açıp kadrosunu kurunca maç oynanacak. Sonucu "Davetli maç" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br><i class="tok"></i> ${INVITE_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       $('sent').querySelector('h2').textContent=a.random?'Kadron hazır ✅':'Davet gönderildi ✅';$('sentWa').style.display=a.random?'none':'';
-      if(a.random)$('sentInfo').innerHTML=`Maçın açıldı. "Oyun bul" diyen ilk oyuncu bu soruyla kendi kadrosunu kuracak, sonra maç oynanacak. Sonucu "Tek Kişilik" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br>🪙 ${RANDOM_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
+      if(a.random)$('sentInfo').innerHTML=`Maçın açıldı. "Oyun bul" diyen ilk oyuncu bu soruyla kendi kadrosunu kuracak, sonra maç oynanacak. Sonucu "Tek Kişilik" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       show('sent');accLoad();
     }else{
       const m=await rpc('kd_submit_team',{p_token:ACC.token,p_id:a.view.id,p_team:teamJSON(S.teams[1])});
@@ -2370,15 +2375,15 @@ var WAL=null,INVITE_COST=2,MKT={back:'setup',busy:false};
 // marketteki ürünler: ileride yeni ürün grupları buraya eklenir
 var MARKET=[{grp:'Token paketleri',items:[{id:'tok5',tok:5,tl:5},{id:'tok10',tok:10,tl:10},{id:'tok25',tok:25,tl:25},{id:'tok50',tok:50,tl:50},{id:'tok100',tok:100,tl:100}]}];
 async function walLoad(){if(!HAS_ACC||!ACC.me)return WAL;try{WAL=await rpc('kd_wallet',{p_token:ACC.token});}catch(e){}walRender();return WAL;}
-function walRender(){const b=$('walBtn');if(b)b.innerHTML=`🪙 <b>${WAL?WAL.total:'…'}</b>`;if($('mkt').classList.contains('on'))mktRender();}
-function invCostRender(){const e=$('invCost');if(!e)return;e.innerHTML=WAL?`Davet ücreti: <b>${INVITE_COST} 🪙</b> · Sende: <b>${WAL.total} 🪙</b> (${WAL.gift} hediye + ${WAL.bank} kalıcı)`:`Davet ücreti: <b>${INVITE_COST} 🪙</b>`;
-  $('invGo').textContent=`Kadromu kur ve davet et · ${INVITE_COST} 🪙`;}
+function walRender(){const b=$('walBtn');if(b)b.innerHTML=`<i class="tok"></i> <b>${WAL?WAL.total:'…'}</b>`;if($('mkt').classList.contains('on'))mktRender();}
+function invCostRender(){const e=$('invCost');if(!e)return;e.innerHTML=WAL?`Davet ücreti: <b>${INVITE_COST} <i class="tok"></i></b> · Sende: <b>${WAL.total} <i class="tok"></i></b> (${WAL.gift} hediye + ${WAL.bank} kalıcı)`:`Davet ücreti: <b>${INVITE_COST} <i class="tok"></i></b>`;
+  $('invGo').innerHTML=`Kadromu kur ve davet et · ${INVITE_COST} <i class="tok"></i>`;}
 function openMarket(back){if(!ACC.me){openAcc('login');return;}MKT.back=back||'setup';accMsg('mktMsg','');mktRender();show('mkt');walLoad();}
 function mktRender(){
-  $('mktWal').innerHTML=WAL?`<div class="walBig"><div><b>🪙 ${WAL.total}</b><small>Toplam token</small></div><div><b>${WAL.gift}</b><small>Bugünkü hediye<br>00:00'da yenilenir</small></div><div><b>${WAL.bank}</b><small>Kalıcı<br>video + market</small></div></div>`:`<p class="lbl">Yükleniyor...</p>`;
+  $('mktWal').innerHTML=WAL?`<div class="walBig"><div><b><i class="tok"></i> ${WAL.total}</b><small>Toplam token</small></div><div><b>${WAL.gift}</b><small>Bugünkü hediye<br>00:00'da yenilenir</small></div><div><b>${WAL.bank}</b><small>Kalıcı<br>video + market</small></div></div>`:`<p class="lbl">Yükleniyor...</p>`;
   $('mktAdInfo').textContent=WAL?(WAL.ads_left>0?`Kalıcı token · bugün ${WAL.ads_left} video hakkın kaldı`:'Bugünlük video hakkın bitti, yarın yine izleyebilirsin.'):'Video tokenleri kalıcıdır, ertesi güne geçer.';
   $('mktAd').disabled=!!(WAL&&WAL.ads_left<=0);
-  $('mktPacks').innerHTML=MARKET.map(g=>g.items.map(it=>`<div class="mrow"><span class="ico">🪙</span><div><b>${it.tok} token</b><small>Kalıcı · ertesi güne geçer</small></div><button class="sm" data-buy="${it.id}">${it.tl} TL</button></div>`).join('')).join('');
+  $('mktPacks').innerHTML=MARKET.map(g=>g.items.map(it=>`<div class="mrow"><span class="ico"><i class="tok"></i></span><div><b>${it.tok} token</b><small>Kalıcı · ertesi güne geçer</small></div><button class="sm" data-buy="${it.id}">${it.tl} TL</button></div>`).join('')).join('');
   $('mktPacks').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyPack(b.dataset.buy));
 }
 function ovl(html){$('ovlBox').innerHTML=html;$('ovl').classList.add('on');}
@@ -2399,14 +2404,14 @@ async function watchAd(done){
   const iv=setInterval(async()=>{left--;const l=$('adLeft');if(l)l.textContent=Math.max(0,left);if(left>0||cancelled)return;clearInterval(iv);
     $('adX').disabled=true;$('adX').textContent='Token ekleniyor...';
     try{WAL=await rpc('kd_ad_reward',{p_token:ACC.token});walRender();
-      ovl(`<div style="font-size:54px">🪙</div><h2>+2 token!</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Harika</button>`);}
+      ovl(`<div style="font-size:54px"><i class="tok"></i></div><h2>+2 token!</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Harika</button>`);}
     catch(e){ovl(`<h3>Token eklenemedi</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);}
     MKT.busy=false;$('ovX').onclick=()=>{ovlClose();if(done)done();};},1000);
 }
 // token paketi satın alma (DENEME: gerçek para çekilmez)
 function buyPack(id){
   const it=MARKET.flatMap(g=>g.items).find(x=>x.id===id);if(!it)return;
-  ovl(`<div style="font-size:48px">🪙</div><h2>${it.tok} token · ${it.tl} TL</h2><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  ovl(`<div style="font-size:48px"><i class="tok"></i></div><h2>${it.tok} token · ${it.tl} TL</h2><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
   $('buyNo').onclick=ovlClose;
   $('buyOk').onclick=async()=>{$('buyOk').disabled=true;$('buyOk').textContent='Bekle...';
     try{WAL=await rpc('kd_buy_tokens',{p_token:ACC.token,p_amount:it.tok});walRender();
@@ -2425,7 +2430,7 @@ async function randomGo(){
     if(WAL&&WAL.total<RANDOM_COST){noTokenBox('rbMsg',()=>accMsg('rbMsg','Token yüklendi ✓ Şimdi oyun bulabilirsin.'),'setup',RANDOM_COST);return;}
     const j=await rpc('kd_random_join',{p_token:ACC.token});if(j&&j.wallet){WAL=j.wallet;walRender();}
     if(j&&j.joined&&j.match){const m=j.match;startInviteeBuild(m);S.asy.random=true;
-      ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)"><b>${esc(m.opponent.username)}</b> kadrosunu kurmuş, seni bekliyordu. Sıra sende, süren başladı.<br><br>🪙 ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;return;}
+      ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)"><b>${esc(m.opponent.username)}</b> kadrosunu kurmuş, seni bekliyordu. Sıra sende, süren başladı.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;return;}
     // bekleyen maç yok: önce sen kur, maçın sıradaki oyuncuya gitsin
     S.mode='async';S.asy={role:'inviter',random:true,time:RANDOM_TIME};
     S.custom='';freshKisit();S.time=RANDOM_TIME;S.timeLeft=null;S.tally=[0,0,0];
