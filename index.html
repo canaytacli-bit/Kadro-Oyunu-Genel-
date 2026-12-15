@@ -162,6 +162,22 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .mrow .win{color:#3fcf6b}.mrow .lose{color:#ff8a80}
 #kitSeg button{font-size:14px;padding:8px 2px}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--warn);color:#222;font-size:12px;font-weight:800;margin-left:4px}
+/* token ve market */
+.walBtn{display:inline-flex;align-items:center;gap:4px}
+.walBig{display:flex;gap:10px;margin:8px 0 4px}
+.walBig div{flex:1;background:var(--bg2);border-radius:12px;padding:10px;text-align:center}
+.walBig b{display:block;font:800 30px "Saira Condensed",sans-serif;color:var(--ink)}
+.walBig small{color:var(--mute);font-size:13px}
+.mrow .ico{font-size:26px;width:34px;text-align:center}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.ovl.on{display:flex}
+.ovl .box{background:var(--card);border-radius:18px;padding:22px 18px;max-width:420px;width:100%;text-align:center}
+.adScreen{background:#000;border-radius:12px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:15px;margin:10px 0;position:relative;overflow:hidden}
+.adScreen b{font-size:42px}
+.adBar{position:absolute;left:0;bottom:0;height:5px;background:var(--warn);width:0}
+.demoTag{display:inline-block;background:var(--warn);color:#222;font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px}
+.tokNote{font-size:13px;color:var(--mute);margin-top:10px}
+.tokNote b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -309,6 +325,7 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
     <div class="lbl">Kadro kurma süresi (iki taraf için de)</div>
     <div class="seg" id="invTime"><button data-v="120">2 dk</button><button data-v="180" class="on">3 dk</button><button data-v="300">5 dk</button><button data-v="0">Süresiz</button></div>
     <p style="color:var(--mute);font-size:14px">Soruyu (kısıtı) oyun seçer. Önce sen kadronu kurarsın. Rakibin soruyu ancak daveti açınca görür ve süresi o an başlar.</p>
+    <div id="invCost" class="tokNote" style="margin-top:4px"></div>
     <div id="invMsg" class="lbl"></div>
     <button id="invGo" style="width:100%;margin-top:6px">Kadromu kur ve davet et</button>
     <button class="ghost" id="invBack" style="width:100%;margin-top:8px">Geri</button>
@@ -327,6 +344,22 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
     <button class="ghost" id="ioBack" style="width:100%;margin-top:8px">Sonra</button>
   </div>
 </section>
+
+<!-- MARKET -->
+<section id="mkt" class="screen">
+  <div class="card">
+    <h2 style="margin-bottom:4px">🛒 Market</h2>
+    <div id="mktWal"></div>
+    <div class="lbl" style="margin-top:16px">Ücretsiz token</div>
+    <div class="mrow"><span class="ico">🎬</span><div><b>Video izle, 2 token kazan</b><small id="mktAdInfo">Video tokenleri kalıcıdır, ertesi güne geçer.</small></div><button class="sm" id="mktAd">İzle</button></div>
+    <div class="lbl" style="margin-top:16px">Token paketleri <span class="demoTag">DENEME</span></div>
+    <div id="mktPacks" class="mlist"></div>
+    <div id="mktMsg" class="lbl"></div>
+    <p class="tokNote">• Maç daveti göndermek <b>2 token</b>.<br>• Her gün <b>3 hediye token</b> verilir. Kullanmadığın hediye tokenler gece 00:00'da silinir, yerine 3 yenisi gelir.<br>• Video ve marketten aldığın tokenler <b>kalıcıdır</b>, ertesi güne geçer.<br>• Token harcarken önce hediye tokenlerin kullanılır.<br>• Daveti alan kişi token ödemez.</p>
+    <button class="ghost" id="mktBack" style="width:100%;margin-top:8px">Geri</button>
+  </div>
+</section>
+<div class="ovl" id="ovl"><div class="box" id="ovlBox"></div></div>
 
 <!-- DAVET GÖNDERİLDİ -->
 <section id="sent" class="screen">
@@ -1797,9 +1830,10 @@ function accRender(){
   if(HAS_ACC===undefined)return; // daha başlatılmadı
   if(!HAS_ACC){const b=$('asyncModeBtn');if(b)b.remove();return;}
   const bar=$('accBar');bar.style.display='';
-  bar.innerHTML=ACC.me?`${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm" id="accProf">Profil</button>`
+  bar.innerHTML=ACC.me?`<button class="ghost sm walBtn" id="walBtn" title="Tokenlerin ve market">🪙 <b>${WAL?WAL.total:'…'}</b></button>${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm" id="accProf">Profil</button>`
     :`<span>👤 Misafir olarak oynuyorsun</span><button class="ghost sm" id="accIn">Giriş yap / Kayıt ol</button>`;
   if($('accProf'))$('accProf').onclick=openProfile;
+  if($('walBtn'))$('walBtn').onclick=()=>openMarket('setup');
   if($('accIn'))$('accIn').onclick=()=>openAcc('login');
   const a=S.mode==='async';
   document.querySelectorAll('.nonAsync').forEach(e=>e.style.display=a?'none':'');
@@ -1818,7 +1852,7 @@ function renderAsyncBox(){
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(m.opponent,34)}<div><b>${esc(m.opponent.username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList(),wait=L.filter(m=>m.role==='inviter'&&m.status==='pending'),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
-  let h=`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder</button>`;
+  let h=`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 🪙</button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
   if(ACC.err)h+=`<p class="lbl" style="color:#ff8a80">${esc(ACC.err)}</p>`;
   if(turn.length)h+=`<div class="lbl" style="margin-top:14px">Sıra sende</div><div class="mlist">`+turn.map(m=>row(m,`<button class="sm" data-open="${m.id}">${m.status==='judging'?'Sonucu gör':m.opened_at?'Devam et':'Aç'}</button>`,
@@ -1833,7 +1867,7 @@ function renderAsyncBox(){
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));
 }
 async function accLoad(){
-  if(!HAS_ACC||!ACC.me)return;ACC.loading=true;
+  if(!HAS_ACC||!ACC.me)return;ACC.loading=true;walLoad();
   try{ACC.list=await rpc('kd_my_matches',{p_token:ACC.token})||[];ACC.err='';
     // açılışta sıra bizdeyse doğrudan davetli maç bölümünü göster
     if(!ACC.shownOnce){ACC.shownOnce=1;if(myTurnList().length&&$('setup').classList.contains('on')&&S.mode!=='async'){selectMode('async');}}}
@@ -1880,6 +1914,7 @@ async function openInvite(opp){
   if(!ACC.me){openAcc('reg');return;}
   INV.opp=opp||'';$('invUser').value=INV.opp;$('invSug').innerHTML='';accMsg('invMsg','');show('inv');
   $('invRecentBox').style.display='none';
+  invCostRender();walLoad().then(invCostRender);
   try{const rec=await rpc('kd_recent_opponents',{p_token:ACC.token});if(rec&&rec.length){$('invRecentBox').style.display='';$('invRecent').innerHTML=rec.map(chipHTML).join('');chipWire('invRecent');}}catch(e){}
 }
 const chipHTML=u=>`<button data-u="${esc(u.username)}" class="${normN(u.username)===normN(INV.opp)?'on':''}">${shirtSVG(u,26)}${esc(u.username)}</button>`;
@@ -1887,9 +1922,11 @@ function chipWire(id){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>
 function invSearch(){clearTimeout(INV.t);const q=$('invUser').value.trim();INV.opp=q;if(!q){$('invSug').innerHTML='';return;}
   INV.t=setTimeout(async()=>{try{const L=await rpc('kd_find_users',{p_token:ACC.token,p_q:q});if($('invUser').value.trim()!==q)return;
     $('invSug').innerHTML=L&&L.length?L.map(chipHTML).join(''):`<span class="lbl">Bu adla başlayan kullanıcı yok.</span>`;chipWire('invSug');}catch(e){}},300);}
-function invGo(){
+async function invGo(){
   const opp=$('invUser').value.trim();if(!opp){accMsg('invMsg','Önce rakibini seç.',1);return;}
   if(normN(opp)===normN(ACC.me.username)){accMsg('invMsg','Kendine davet atamazsın.',1);return;}
+  await walLoad();invCostRender();
+  if(WAL&&WAL.total<INVITE_COST){noTokenBox('invMsg',()=>{invCostRender();accMsg('invMsg','Token yüklendi ✓ Şimdi davet edebilirsin.');},'inv');return;}
   S.mode='async';S.asy={role:'inviter',opp,time:INV.time};
   S.custom='';freshKisit();S.time=INV.time;S.timeLeft=null;S.tally=[0,0,0];
   S.teams=[newTeam(ACC.me.username),newTeam(opp)];S.turn=0;S.result=null;
@@ -1940,8 +1977,8 @@ async function asyncFinish(){
   try{
     if(a.role==='inviter'){
       const j=await rpc('kd_create_invite',{p_token:ACC.token,p_opponent:a.opp,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])});
-      a.id=j.id;
-      $('sentInfo').innerHTML=`<b>${esc(a.opp)}</b> daveti açıp kadrosunu kurunca maç oynanacak. Sonucu "Davetli maç" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`;
+      a.id=j.id;if(j.wallet)WAL=j.wallet;
+      $('sentInfo').innerHTML=`<b>${esc(a.opp)}</b> daveti açıp kadrosunu kurunca maç oynanacak. Sonucu "Davetli maç" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br>🪙 ${INVITE_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       show('sent');accLoad();
     }else{
       const m=await rpc('kd_submit_team',{p_token:ACC.token,p_id:a.view.id,p_team:teamJSON(S.teams[1])});
@@ -1950,6 +1987,7 @@ async function asyncFinish(){
   }catch(e){
     $('judgeTitle').textContent='Gönderilemedi';$('judgeLine').innerHTML=`${esc(e.message)}<br><br><button id="afRetry">Tekrar dene</button>`;
     $('afRetry').onclick=asyncFinish;
+    if(/Yeterli tokenin yok/.test(e.message)){$('judgeTitle').textContent='Token yetmedi';$('judgeLine').insertAdjacentHTML('beforeend',`<div id="afTok" style="margin-top:10px"></div><p class="tokNote">Kadron kayboldu sanma, token yükleyince "Tekrar dene"ye bas.</p>`);noTokenBox('afTok',null,'judging');}
   }
 }
 // iki kadro hazır: hakem maçı oynatır, sonuç kaydedilir (önce kaydeden geçerli)
@@ -1959,6 +1997,60 @@ async function asyncSave(r){
   try{const v=await rpc('kd_save_result',{p_token:ACC.token,p_id:m.id,p_result:r});S.asy.view=v;accLoad();return v&&v.result?v.result:null;}catch(e){return null;}
 }
 function watchMatch(m){S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S.tally=[0,0,0];matchTeams(m);S.result=m.result;renderResult();}
+// =====================================================================
+// TOKEN VE MARKET
+// Davet 2 token. Günlük 3 hediye token (devretmez), video +2 (kalıcı), market 1 token = 1 TL (kalıcı).
+// Hesaplar sunucuda (kd_wallet, kd_ad_start, kd_ad_reward, kd_buy_tokens) tutulur.
+// ŞİMDİLİK: video reklam ve satın alma DENEME (gerçek reklam / ödeme yok). Android sürümünde
+// AdMob ödüllü reklam ve Google Play ödemesi bu iki noktaya bağlanacak (watchAd, buyPack).
+// =====================================================================
+var WAL=null,INVITE_COST=2,MKT={back:'setup',busy:false};
+// marketteki ürünler: ileride yeni ürün grupları buraya eklenir
+var MARKET=[{grp:'Token paketleri',items:[{id:'tok5',tok:5,tl:5},{id:'tok10',tok:10,tl:10},{id:'tok25',tok:25,tl:25},{id:'tok50',tok:50,tl:50},{id:'tok100',tok:100,tl:100}]}];
+async function walLoad(){if(!HAS_ACC||!ACC.me)return WAL;try{WAL=await rpc('kd_wallet',{p_token:ACC.token});}catch(e){}walRender();return WAL;}
+function walRender(){const b=$('walBtn');if(b)b.innerHTML=`🪙 <b>${WAL?WAL.total:'…'}</b>`;if($('mkt').classList.contains('on'))mktRender();}
+function invCostRender(){const e=$('invCost');if(!e)return;e.innerHTML=WAL?`Davet ücreti: <b>${INVITE_COST} 🪙</b> · Sende: <b>${WAL.total} 🪙</b> (${WAL.gift} hediye + ${WAL.bank} kalıcı)`:`Davet ücreti: <b>${INVITE_COST} 🪙</b>`;
+  $('invGo').textContent=`Kadromu kur ve davet et · ${INVITE_COST} 🪙`;}
+function openMarket(back){if(!ACC.me){openAcc('login');return;}MKT.back=back||'setup';accMsg('mktMsg','');mktRender();show('mkt');walLoad();}
+function mktRender(){
+  $('mktWal').innerHTML=WAL?`<div class="walBig"><div><b>🪙 ${WAL.total}</b><small>Toplam token</small></div><div><b>${WAL.gift}</b><small>Bugünkü hediye<br>00:00'da yenilenir</small></div><div><b>${WAL.bank}</b><small>Kalıcı<br>video + market</small></div></div>`:`<p class="lbl">Yükleniyor...</p>`;
+  $('mktAdInfo').textContent=WAL?(WAL.ads_left>0?`Kalıcı token · bugün ${WAL.ads_left} video hakkın kaldı`:'Bugünlük video hakkın bitti, yarın yine izleyebilirsin.'):'Video tokenleri kalıcıdır, ertesi güne geçer.';
+  $('mktAd').disabled=!!(WAL&&WAL.ads_left<=0);
+  $('mktPacks').innerHTML=MARKET.map(g=>g.items.map(it=>`<div class="mrow"><span class="ico">🪙</span><div><b>${it.tok} token</b><small>Kalıcı · ertesi güne geçer</small></div><button class="sm" data-buy="${it.id}">${it.tl} TL</button></div>`).join('')).join('');
+  $('mktPacks').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyPack(b.dataset.buy));
+}
+function ovl(html){$('ovlBox').innerHTML=html;$('ovl').classList.add('on');}
+function ovlClose(){$('ovl').classList.remove('on');$('ovlBox').innerHTML='';}
+// token yetmiyorsa: video izle / markete git
+function noTokenBox(id,after,back){const e=$(id);if(!e)return;e.style.color='';
+  e.innerHTML=`<span style="color:#ff8a80">Davet için ${INVITE_COST} token gerekiyor, sende ${WAL?WAL.total:0} var.</span><div style="display:flex;gap:8px;margin-top:8px"><button class="sm" data-nt="ad" style="flex:1">🎬 Video izle (+2)</button><button class="ghost sm" data-nt="mkt" style="flex:1">🛒 Markete git</button></div>`;
+  e.querySelector('[data-nt=ad]').onclick=()=>watchAd(()=>{if(after)after();else e.innerHTML=`<span style="color:#3fcf6b">+2 token eklendi ✓ Toplam: ${WAL?WAL.total:''}</span>`;});
+  e.querySelector('[data-nt=mkt]').onclick=()=>openMarket(back);}
+// ödüllü video (DENEME: gerçek reklam yerine 15 saniyelik bekleme)
+async function watchAd(done){
+  if(MKT.busy)return;MKT.busy=true;
+  try{WAL=await rpc('kd_ad_start',{p_token:ACC.token});}catch(e){MKT.busy=false;ovl(`<h3>Video açılamadı</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;return;}
+  const SEC=15;let left=SEC,cancelled=false;
+  ovl(`<div class="demoTag">DENEME VİDEOSU</div><div class="adScreen"><span>Reklam burada oynayacak</span><b id="adLeft">${SEC}</b><span style="font-size:13px;opacity:.7">Gerçek reklamlar mobil uygulamada gelecek</span><div class="adBar" id="adBar"></div></div><p style="color:var(--mute);font-size:14px">Video bitince <b>2 token</b> kazanacaksın.</p><button class="ghost" id="adX" style="width:100%">Kapat (token kazanmazsın)</button>`);
+  $('adX').onclick=()=>{cancelled=true;clearInterval(iv);MKT.busy=false;ovlClose();};
+  requestAnimationFrame(()=>{const b=$('adBar');if(b){b.style.transition=`width ${SEC}s linear`;b.style.width='100%';}});
+  const iv=setInterval(async()=>{left--;const l=$('adLeft');if(l)l.textContent=Math.max(0,left);if(left>0||cancelled)return;clearInterval(iv);
+    $('adX').disabled=true;$('adX').textContent='Token ekleniyor...';
+    try{WAL=await rpc('kd_ad_reward',{p_token:ACC.token});walRender();
+      ovl(`<div style="font-size:54px">🪙</div><h2>+2 token!</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Harika</button>`);}
+    catch(e){ovl(`<h3>Token eklenemedi</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);}
+    MKT.busy=false;$('ovX').onclick=()=>{ovlClose();if(done)done();};},1000);
+}
+// token paketi satın alma (DENEME: gerçek para çekilmez)
+function buyPack(id){
+  const it=MARKET.flatMap(g=>g.items).find(x=>x.id===id);if(!it)return;
+  ovl(`<div style="font-size:48px">🪙</div><h2>${it.tok} token · ${it.tl} TL</h2><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  $('buyNo').onclick=ovlClose;
+  $('buyOk').onclick=async()=>{$('buyOk').disabled=true;$('buyOk').textContent='Bekle...';
+    try{WAL=await rpc('kd_buy_tokens',{p_token:ACC.token,p_amount:it.tok});walRender();
+      ovl(`<div style="font-size:54px">✅</div><h2>+${it.tok} token</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}
+    catch(e){ovl(`<h3>Satın alınamadı</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}};
+}
 // ---- başlangıç
 function accInit(){
   if(!HAS_ACC){accRender();return;}
@@ -1968,10 +2060,12 @@ function accInit(){
   ['accUser','accPass','accEmail'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accSubmit();}}));
   seg($('kitSeg'),v=>{PROF.kit=v+'_'+parseKit(PROF.kit).c2n;profRender();});
   $('profSave').onclick=profSave;$('profBack').onclick=()=>{show('setup');renderSetup();};
-  $('profOut').onclick=async()=>{try{await rpc('kd_logout',{p_token:ACC.token});}catch(e){}ACC.token='';ACC.me=null;ACC.list=[];LS.set('kd-tok','');show('setup');renderSetup();};
+  $('profOut').onclick=async()=>{try{await rpc('kd_logout',{p_token:ACC.token});}catch(e){}ACC.token='';ACC.me=null;WAL=null;ACC.list=[];LS.set('kd-tok','');show('setup');renderSetup();};
   $('invUser').addEventListener('input',invSearch);
   seg($('invTime'),v=>{INV.time=+v;});
-  $('invGo').onclick=invGo;$('invBack').onclick=()=>{show('setup');selectMode('async');};
+  $('invGo').onclick=invGo;
+  $('mktBack').onclick=()=>{const b=MKT.back||'setup';show(b);if(b==='setup')renderSetup();if(b==='inv')invCostRender();};
+  $('mktAd').onclick=()=>watchAd(()=>mktRender());$('invBack').onclick=()=>{show('setup');selectMode('async');};
   $('ioGo').onclick=ioOpen;$('ioNo').onclick=ioDecline;$('ioBack').onclick=()=>{show('setup');selectMode('async');};
   $('sentWa').onclick=()=>{const a=S.asy||{},dk=a.time?Math.round(a.time/60)+' dakikalık':'süresiz';
     const url=location.origin+location.pathname+'?m='+(a.id||'');
