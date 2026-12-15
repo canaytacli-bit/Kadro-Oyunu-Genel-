@@ -287,6 +287,12 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .fx{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:13.5px;padding:5px 2px;border-top:1px solid var(--line)}
 .fx .h{text-align:right}.fx .sc{font-weight:800;min-width:46px;text-align:center}
 .fx.mine{color:var(--ink);font-weight:600}
+
+.przRow{display:grid;grid-template-columns:auto 90px auto;gap:8px;align-items:center;margin:4px 0}
+.przRow input{text-align:center;padding:8px}
+.przBar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#lnEntryIn{width:100%;text-align:center}
+.warnBox{background:rgba(255,183,77,.1);border:1px solid rgba(255,183,77,.45);border-radius:12px;padding:10px 12px;font-size:14px;text-align:left;margin:10px 0}
 </style>
 </head>
 <body>
@@ -502,7 +508,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 <section id="lgs" class="screen">
   <div class="card">
     <h2 style="text-align:center;margin-bottom:4px">🏟️ Liglerim</h2>
-    <p class="lgInfo">Arkadaşlarınla kendi ligini kur. En az 3 kişi gerekir. Kurmak ücretsiz.</p>
+    <p class="lgInfo">Arkadaşlarınla kendi ligini kur. En az 3, en fazla 20 kişi. Kurmak ücretsiz, her maç oyuncu başı 1 token.</p>
     <button id="lgsNew" style="width:100%">＋ Yeni lig kur</button>
     <div id="lgsMsg" class="lbl"></div>
     <div id="lgsList"></div>
@@ -517,10 +523,11 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="lbl">Lig türü</div>
     <div class="seg" id="lnMode"><button data-v="fun" class="on">Eğlencesine</button><button data-v="pool">Ödül havuzlu</button></div>
     <div id="lnPoolBox" style="display:none">
-      <div class="lbl">Giriş ücreti (kişi başı, havuza girer)</div>
-      <div class="seg" id="lnEntry"><button data-v="5">5</button><button data-v="10" class="on">10</button><button data-v="20">20</button><button data-v="50">50</button></div>
-      <div class="lbl">Ödül dağılımı</div>
-      <div class="seg" id="lnSplit"><button data-v="all" class="on">Birinci hepsini alır</button><button data-v="top3">İlk 3: %60 / %30 / %10</button></div>
+      <div class="lbl">Giriş ücreti (kişi başı token, havuza girer)</div>
+      <input type="number" id="lnEntryIn" min="1" max="1000" value="10" inputmode="numeric">
+      <div class="lbl">Ödül dağılımı (havuzun yüzdesi)</div>
+      <div id="lnPrize"></div>
+      <div class="przBar"><button class="sm ghost" id="przAdd">＋ Sıra ekle</button><button class="sm ghost" id="przDel">− Sıra çıkar</button><button class="sm ghost" id="przSug">Önerilen dağılım</button></div>
     </div>
     <div class="lbl">Herkes herkesle kaç kez oynasın?</div>
     <div class="seg" id="lnLegs"><button data-v="1" class="on">1 kez</button><button data-v="2">2 kez</button><button data-v="3">3 kez</button><button data-v="4">4 kez</button></div>
@@ -2472,7 +2479,12 @@ function ligRender(){const L=LIG&&LIG.top||[],me=LIG&&LIG.me,md=['🥇','🥈','
 // =====================================================================
 // ARKADAŞLAR VE KENDİ LİGİNİ KUR
 // =====================================================================
-var FR={data:null,back:'setup',t:0},LG={list:[],cur:null,back:null,sel:new Set(),f:{mode:'fun',entry:10,split:'all',legs:1,tempo:'gun1',time:600}};
+var FR={data:null,back:'setup',t:0},LG={list:[],cur:null,back:null,sel:new Set(),f:{mode:'fun',entry:10,prize:[70,30],przEdited:false,legs:1,tempo:'gun1',time:600}};
+function przSuggest(n){return n<=4?[70,30]:n<=8?[60,30,10]:n<=14?[50,25,15,10]:[40,25,15,10,10];}
+function prizeTxt(P){return (P||[]).map((p,i)=>`${i+1}.: %${p}`).join(' · ');}
+function przRender(){const F=LG.f,el=$('lnPrize');if(!el)return;const pot=F.entry*(LG.sel.size+1),sum=F.prize.reduce((a,b)=>a+(+b||0),0);
+  el.innerHTML=F.prize.map((p,i)=>`<div class="przRow"><b>${i+1}. sıra</b><input type="number" min="1" max="100" value="${p}" data-i="${i}"><small style="color:var(--mute)">% · ≈ ${Math.floor(pot*p/100)} <i class="tok"></i></small></div>`).join('')+`<div class="lbl" style="color:${sum===100?'#3fcf6b':'#ff8a80'}">Toplam: %${sum}${sum===100?' ✓':' (100 olmalı)'}</div>`;
+  el.querySelectorAll('input').forEach(x=>x.onchange=()=>{F.prize[+x.dataset.i]=Math.max(1,Math.min(100,Math.round(+x.value||0)));F.przEdited=true;lnRender();});}
 const fmtD=s=>{try{return new Date(s).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
 const TEMPO_TXT={gun1:'Günde 1 maç',gunhep:'Her gün herkesle 1 maç',gun2:'2 günde 1 maç',hafta:'Haftada 1 maç'};
 async function frLoad(){if(!HAS_ACC||!ACC.me)return null;try{FR.data=await rpc('kd_friends',{p_token:ACC.token});}catch(e){}
@@ -2507,7 +2519,7 @@ function frSearch(){clearTimeout(FR.t);const q=$('frUser').value.trim();if(!q){$
 function badgeLg(){const b=$('lgBtn');if(!b)return;const n=(LG.list||[]).reduce((a,l)=>a+(l.my_status==='invited'?1:0)+(+l.todo||0),0);b.innerHTML='🏟️ Kendi Ligini Kur'+(n?`<span class="badge">${n}</span>`:'');}
 async function lgLoad(){if(!HAS_ACC||!ACC.me)return;try{LG.list=await rpc('kd_my_leagues',{p_token:ACC.token})||[];}catch(e){accMsg('lgsMsg',e.message,1);}badgeLg();if($('lgs').classList.contains('on'))lgsRender();}
 function openLeagues(){if(!ACC.me){openAcc('reg');return;}accMsg('lgsMsg','');lgsRender();show('lgs');lgLoad();}
-function lgModeTxt(l){return l.mode==='pool'?`Ödül havuzu: <b>${l.pot} <i class="tok"></i></b> · giriş ${l.entry} <i class="tok"></i>`:'Eğlencesine · her maç 1 <i class="tok"></i>';}
+function lgModeTxt(l){return l.mode==='pool'?`Ödül havuzu: <b>${l.pot} <i class="tok"></i></b> · giriş ${l.entry} <i class="tok"></i> · her maç 1 <i class="tok"></i>`:'Eğlencesine · her maç 1 <i class="tok"></i>';}
 function lgsRender(){const L=LG.list||[],el=$('lgsList');
   const st={forming:'Oyuncular bekleniyor',active:'Devam ediyor',done:'Bitti'};
   const inv=L.filter(l=>l.my_status==='invited'),mine=L.filter(l=>l.my_status!=='invited');
@@ -2518,23 +2530,31 @@ function lgsRender(){const L=LG.list||[],el=$('lgsList');
   el.innerHTML=h;el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLeague(b.dataset.open));}
 // ---- yeni lig
 async function openLgNew(){if(!ACC.me){openAcc('login');return;}LG.sel=new Set();accMsg('lnMsg','');lnRender();show('lgNew');await frLoad();lnRender();}
+function lnSumOnly(){lnRender();}
 function lnRender(){const F=LG.f,D=FR.data;
   $('lnPoolBox').style.display=F.mode==='pool'?'':'none';
   const fr=D?D.friends:[];
   $('lnFr').innerHTML=!D?'<span class="lbl">Yükleniyor...</span>':fr.length?fr.map(u=>`<button class="pick ${LG.sel.has(u.username)?'on':''}" data-u="${esc(u.username)}">${shirtSVG(u,26)}${esc(u.username)}${LG.sel.has(u.username)?' ✓':''}</button>`).join('')
     :`<span class="lbl">Arkadaş listen boş. Önce <a href="#" id="lnAddFr">arkadaş ekle</a>.</span>`;
-  $('lnFr').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;LG.sel.has(u)?LG.sel.delete(u):LG.sel.size<9&&LG.sel.add(u);lnRender();});
+  $('lnFr').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;LG.sel.has(u)?LG.sel.delete(u):LG.sel.size<19&&LG.sel.add(u);if(!LG.f.przEdited)LG.f.prize=przSuggest(LG.sel.size+1);lnRender();});
   if($('lnAddFr'))$('lnAddFr').onclick=e=>{e.preventDefault();openFriends('lgNew');};
+  przRender();
   const n=LG.sel.size+1,per=(n-1)*F.legs,rounds=(n%2?n:n-1)*F.legs,days=F.tempo==='gunhep'?F.legs:F.tempo==='gun2'?rounds*2:F.tempo==='hafta'?rounds*7:rounds;
   $('lnSum').innerHTML=n<3?'Lig için sen dahil en az 3 kişi gerekir.':
     `<b>${n} oyuncu</b> (hepsi katılırsa): herkes <b>${per} maç</b> yapar. Lig yaklaşık <b>${days} gün</b> sürer. Bir maçı zamanında kurmayan hükmen 3-0 kaybeder.<br>`+
-    (F.mode==='pool'?`Herkes katılırken <b>${F.entry} <i class="tok"></i></b> öder (sen kurarken). Havuz ${F.entry*n} <i class="tok"></i> olur; lig bitince ${F.split==='all'?'birinci hepsini alır':'ilk üçe %60 / %30 / %10 dağıtılır'}. Maçlar ayrıca ücretsiz.`
-      :`Giriş ücreti yok. Her oyuncu her maçını açarken <b>1 <i class="tok"></i></b> öder.`)+`<br>Ligi kurmak ücretsiz. Kurduktan sonra en az 3 kişi katılınca "Ligi başlat"a basarsın.`;}
+    (F.mode==='pool'?`Herkes katılırken <b>${F.entry} <i class="tok"></i></b> öder (sen kurarken). Hepsi katılırsa havuz ${F.entry*n} <i class="tok"></i> olur; lig bitince ${prizeTxt(F.prize)} dağıtılır. `
+      :`Giriş ücreti yok. `)+`Her oyuncu her maçını açarken <b>1 <i class="tok"></i></b> öder.<br>Ligi kurmak ücretsiz. En fazla 20 kişi. Kurduktan sonra en az 3 kişi katılınca "Ligi başlat"a basarsın.`;}
 async function lnGo(){const F=LG.f,name=$('lnName').value.trim();
   if(name.length<2){accMsg('lnMsg','Lige bir ad ver.',1);return;}
   if(LG.sel.size<2){accMsg('lnMsg','En az 2 arkadaşını seç (sen dahil en az 3 kişi).',1);return;}
+  if(F.mode==='pool'){F.entry=Math.round(+$('lnEntryIn').value||0);if(F.entry<1||F.entry>1000){accMsg('lnMsg','Giriş ücreti 1 ile 1000 token arasında olmalı.',1);return;}
+    if(F.prize.reduce((a,b)=>a+b,0)!==100){accMsg('lnMsg','Ödül yüzdelerinin toplamı 100 olmalı.',1);return;}
+    if(F.prize.length>LG.sel.size+1){accMsg('lnMsg','Ödül alan sıra sayısı oyuncu sayısından fazla olamaz.',1);return;}}
+  if(!LG.okCreate){ovl(`<div style="font-size:46px">⚠️</div><h2>Lig kurulmadan önce</h2><div class="warnBox">• Lig başladıktan sonra <b>iptal edilemez, feshedilemez</b>. Bütün maçlar oynanana kadar sürer.<br>• Lig başlamadan önce iptal edersen herkesin giriş tokeni geri verilir.<br>• Katılan oyuncular ligden çıkamaz.<br>• Her oyuncu her maçı için <b>1 <i class="tok"></i></b> öder.${F.mode==='pool'?`<br>• Giriş ücreti: <b>${F.entry} <i class="tok"></i></b> (senden de şimdi alınır).<br>• Ödül dağılımı: <b>${prizeTxt(F.prize)}</b>`:''}</div><button id="ovX" style="width:100%">Anladım, ligi kur</button><button class="ghost" id="ovN" style="width:100%;margin-top:8px">Vazgeç</button>`);
+    $('ovX').onclick=()=>{ovlClose();LG.okCreate=1;lnGo();};$('ovN').onclick=ovlClose;return;}
+  LG.okCreate=0;
   $('lnGo').disabled=true;accMsg('lnMsg','Lig kuruluyor...');
-  try{const j=await rpc('kd_league_create',{p_token:ACC.token,p_name:name,p_mode:F.mode,p_entry:F.entry,p_split:F.split,p_legs:F.legs,p_tempo:F.tempo,p_time:F.time,p_members:[...LG.sel]});
+  try{const j=await rpc('kd_league_create',{p_token:ACC.token,p_name:name,p_mode:F.mode,p_entry:F.mode==='pool'?F.entry:0,p_prize:F.mode==='pool'?F.prize:[100],p_legs:F.legs,p_tempo:F.tempo,p_time:F.time,p_members:[...LG.sel]});
     if(j.wallet){WAL=j.wallet;walRender();}$('lnName').value='';lgLoad();openLeague(j.id);}
   catch(e){accMsg('lnMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('lnMsg',null,'lgNew',F.entry);}finally{$('lnGo').disabled=false;}}
 // ---- lig sayfası
@@ -2542,13 +2562,13 @@ async function openLeague(id){if(!ACC.me){openAcc('login');return;}accMsg('lgVMs
   try{LG.cur=await rpc('kd_league_get',{p_token:ACC.token,p_id:id});}catch(e){accMsg('lgVMsg',e.message,1);}lgVRender();lgLoad();}
 function lgVRender(){const L=LG.cur,el=$('lgVBody');if(!L||L.loading){el.innerHTML='<p class="lbl">Yükleniyor...</p>';return;}
   const me=ACC.me.username,joined=(L.members||[]).filter(m=>m.status==='joined');
-  let h=`<h2 style="text-align:center;margin-bottom:2px">🏟️ ${esc(L.name)}</h2><p class="lgInfo">Kurucu: ${esc(L.owner)} · ${lgModeTxt(L)}${L.mode==='pool'?` · ${L.split==='all'?'birinci hepsini alır':'ilk 3: %60/%30/%10'}`:''}<br>Herkesle ${L.legs} kez · ${TEMPO_TXT[L.tempo]} · kadro süresi ${Math.round(L.time_limit/60)} dk</p>`;
+  let h=`<h2 style="text-align:center;margin-bottom:2px">🏟️ ${esc(L.name)}</h2><p class="lgInfo">Kurucu: ${esc(L.owner)} · ${lgModeTxt(L)}${L.mode==='pool'&&L.prize?`<br>Ödül: ${prizeTxt(L.prize)}`:''}<br>Herkesle ${L.legs} kez · ${TEMPO_TXT[L.tempo]} · kadro süresi ${Math.round(L.time_limit/60)} dk</p>`;
   if(L.status==='forming'){
     const stx={joined:'✅ Katıldı',invited:'⏳ Davet edildi',declined:'❌ Reddetti',left:'↩️ Ayrıldı'};
     h+=`<div class="lbl">Oyuncular (${joined.length} katıldı)</div><div class="mlist">`+L.members.map(m=>`<div class="mrow">${shirtSVG(m,30)}<div><b>${esc(m.username)}</b></div><small>${stx[m.status]||''}</small></div>`).join('')+'</div>';
-    if(L.my_status==='invited')h+=`<p class="tokNote" style="text-align:center">${L.entry?`Katılmak için <b>${L.entry} <i class="tok"></i></b> giriş ücreti havuza girer. Lig başlamadan ayrılırsan geri alırsın.`:'Katılmak ücretsiz. Her maçını açarken 1 token ödersin.'}</p><button id="lvJoin" style="width:100%">Lige katıl${L.entry?` · ${L.entry} <i class="tok"></i>`:''}</button><button class="ghost" id="lvNo" style="width:100%;margin-top:8px">Reddet</button>`;
-    else if(L.is_owner)h+=`<p class="tokNote" style="text-align:center">${joined.length<3?'Başlatmak için en az 3 kişinin katılması gerekiyor. Arkadaşların "Kendi Ligini Kur" bölümünden daveti kabul edebilir.':'Hazırsan ligi başlat. Katılmayanlar ligden çıkar, fikstür hemen oluşur ve ilk maçlar açılır.'}</p><button id="lvStart" style="width:100%" ${joined.length<3?'disabled':''}>Ligi başlat</button><button class="ghost" id="lvCancel" style="width:100%;margin-top:8px">Ligi iptal et${L.pot?' (tokenler geri verilir)':''}</button>`;
-    else h+=`<p class="tokNote" style="text-align:center">Kurucunun ligi başlatması bekleniyor.</p><button class="ghost" id="lvLeave" style="width:100%">Ligden ayrıl${L.entry?' (tokenin geri verilir)':''}</button>`;
+    if(L.my_status==='invited')h+=`<div class="warnBox"><b>Katılmadan önce oku:</b><br>• Giriş ücreti: <b>${L.entry?L.entry+' <i class="tok"></i> (havuza girer)':'yok'}</b><br>${L.mode==='pool'?`• Ödül dağılımı: <b>${prizeTxt(L.prize)}</b><br>`:''}• Her maçın için <b>1 <i class="tok"></i></b> ödersin.<br>• <b>Lige katıldıktan sonra ligden çıkamazsın.</b> Oynamadığın maçı hükmen 3-0 kaybedersin.</div><button id="lvJoin" style="width:100%">Lige katıl${L.entry?` · ${L.entry} <i class="tok"></i>`:''}</button><button class="ghost" id="lvNo" style="width:100%;margin-top:8px">Reddet</button>`;
+    else if(L.is_owner)h+=`<div class="warnBox">⚠️ Lig başladıktan sonra <b>iptal edilemez, feshedilemez</b>. Şimdi iptal edersen herkesin giriş tokeni geri verilir.</div><p class="tokNote" style="text-align:center">${joined.length<3?'Başlatmak için en az 3 kişinin katılması gerekiyor. Arkadaşların "Kendi Ligini Kur" bölümünden daveti kabul edebilir.':'Hazırsan ligi başlat. Katılmayanlar ligden çıkar, fikstür hemen oluşur ve ilk maçlar açılır.'}</p><button id="lvStart" style="width:100%" ${joined.length<3?'disabled':''}>Ligi başlat</button><button class="ghost" id="lvCancel" style="width:100%;margin-top:8px">Ligi iptal et${L.pot?' (tokenler geri verilir)':''}</button>`;
+    else h+=`<p class="tokNote" style="text-align:center">Lige katıldın ✅ Kurucunun ligi başlatması bekleniyor. Katılan oyuncular ligden çıkamaz.</p>`;
   }else{
     if(L.status==='done'&&L.final){const t=L.final.table||[],P=L.final.payouts||[];
       h+=`<div class="lgChamp"><div style="font-size:34px">🏆</div><b style="font-size:18px">Şampiyon: ${esc(t[0]?t[0].username:'')}</b>${P.length?'<br>'+P.map(p=>`${['🥇','🥈','🥉'][p.place-1]} ${esc(p.username)}: +${p.tokens} <i class="tok"></i>`).join(' · '):''}</div>`;}
@@ -2569,7 +2589,7 @@ function lgVRender(){const L=LG.cur,el=$('lgVBody');if(!L||L.loading){el.innerHT
   }
   el.innerHTML=h;
   const act=async(fn,args,after)=>{try{const r=await rpc(fn,Object.assign({p_token:ACC.token,p_id:L.id},args||{}));if(r&&r.wallet){WAL=r.wallet;walRender();}else walLoad();after(r);}catch(e){accMsg('lgVMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('lgVMsg',null,'lgV',L.entry||1);}};
-  if($('lvJoin'))$('lvJoin').onclick=()=>act('kd_league_answer',{p_accept:true},r=>{LG.cur=r;lgVRender();lgLoad();accMsg('lgVMsg','Lige katıldın ✓');});
+  if($('lvJoin'))$('lvJoin').onclick=()=>{if($('lvJoin').dataset.sure!=='1'){$('lvJoin').dataset.sure='1';$('lvJoin').innerHTML='Kuralları okudum, kabul ediyorum: katıl';return;}act('kd_league_answer',{p_accept:true},r=>{LG.cur=r;lgVRender();lgLoad();accMsg('lgVMsg','Lige katıldın ✓');});};
   if($('lvNo'))$('lvNo').onclick=()=>act('kd_league_answer',{p_accept:false},()=>{lgLoad();openLeagues();});
   if($('lvStart'))$('lvStart').onclick=()=>act('kd_league_start',{},r=>{LG.cur=r;lgVRender();lgLoad();accMsg('lgVMsg','Lig başladı! İlk maçlar açıldı.');});
   if($('lvCancel'))$('lvCancel').onclick=()=>{if($('lvCancel').dataset.sure!=='1'){$('lvCancel').dataset.sure='1';$('lvCancel').textContent='Emin misin? İptal için tekrar bas';return;}act('kd_league_leave',{},()=>{lgLoad();openLeagues();});};
@@ -2593,7 +2613,10 @@ function lgInit(){
   if(!HAS_ACC){const w=$('lgWrap');if(w)w.style.display='none';return;}
   $('lgBtn').onclick=openLeagues;$('lgsNew').onclick=openLgNew;$('lgsBack').onclick=()=>{show('setup');renderSetup();};
   $('lnBack').onclick=openLeagues;$('lnGo').onclick=lnGo;$('lgVBack').onclick=openLeagues;
-  seg($('lnMode'),v=>{LG.f.mode=v;lnRender();});seg($('lnEntry'),v=>{LG.f.entry=+v;lnRender();});seg($('lnSplit'),v=>{LG.f.split=v;lnRender();});
+  seg($('lnMode'),v=>{LG.f.mode=v;lnRender();});$('lnEntryIn').addEventListener('input',()=>{LG.f.entry=Math.max(0,Math.round(+$('lnEntryIn').value||0));przRender();lnSumOnly();});
+  $('przAdd').onclick=()=>{const F=LG.f;if(F.prize.length>=Math.min(20,LG.sel.size+1))return;F.prize.push(1);F.przEdited=true;lnRender();};
+  $('przDel').onclick=()=>{const F=LG.f;if(F.prize.length<=1)return;F.prize.pop();F.przEdited=true;lnRender();};
+  $('przSug').onclick=()=>{LG.f.prize=przSuggest(LG.sel.size+1);LG.f.przEdited=false;lnRender();};
   seg($('lnLegs'),v=>{LG.f.legs=+v;lnRender();});seg($('lnTempo'),v=>{LG.f.tempo=v;lnRender();});seg($('lnTime'),v=>{LG.f.time=+v;lnRender();});
   $('frGo').onclick=frAdd;$('frUser').addEventListener('input',frSearch);$('frUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();frAdd();}});
   $('frBack').onclick=()=>{if(FR.back==='lgNew'){show('lgNew');frLoad();}else{show('setup');renderSetup();}};

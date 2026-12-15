@@ -941,8 +941,153 @@ end $$;
 
 revoke all on function public.kd_is_friend(uuid, uuid), public.kd_league_table(uuid), public.kd_league_tick(uuid) from public, anon, authenticated;
 grant execute on function public.kd_friends(text), public.kd_friend_add(text, text), public.kd_friend_answer(text, text, boolean), public.kd_friend_remove(text, text),
-  public.kd_league_create(text, text, text, int, text, int, text, int, jsonb), public.kd_league_answer(text, uuid, boolean), public.kd_league_leave(text, uuid),
+  public.kd_league_answer(text, uuid, boolean), public.kd_league_leave(text, uuid),
   public.kd_league_start(text, uuid), public.kd_league_get(text, uuid), public.kd_my_leagues(text), public.kd_league_open(text, uuid, text) to anon, authenticated;
+
+-- =====================================================================
+-- LİG AYARLARI (güncelleme): giriş ücretini ve ödül dağılımını kurucu belirler,
+-- en fazla 20 kişi, her lig maçı oyuncu başı 1 token, katılan ligden çıkamaz,
+-- lig başladıktan sonra iptal edilemez.
+-- =====================================================================
+alter table public.kd_leagues add column if not exists prize jsonb;   -- ör. [60,30,10] (yüzde, sıraya göre)
+drop function if exists public.kd_league_create(text, text, text, int, text, int, text, int, jsonb);
+create or replace function public.kd_league_create(p_token text, p_name text, p_mode text, p_entry int, p_prize jsonb,
+  p_legs int, p_tempo text, p_time int, p_members jsonb) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); lid uuid; nm text; uid uuid; ent int; pr jsonb; tot int; bad int;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  if length(btrim(coalesce(p_name, ''))) < 2 or length(p_name) > 40 then raise exception 'Lig adı 2-40 harf olmalı.'; end if;
+  if p_mode not in ('pool', 'fun') or p_tempo not in ('gun1', 'gunhep', 'gun2', 'hafta') then raise exception 'Seçenekler hatalı.'; end if;
+  if p_legs not between 1 and 4 then raise exception 'Devre sayısı 1-4 olmalı.'; end if;
+  if p_time not in (300, 600, 1200, 3600) then raise exception 'Kadro süresi hatalı.'; end if;
+  if jsonb_typeof(p_members) <> 'array' or jsonb_array_length(p_members) < 2 then raise exception 'En az 2 arkadaşını seçmelisin (sen dahil en az 3 kişi).'; end if;
+  if jsonb_array_length(p_members) > 19 then raise exception 'Bir ligde en fazla 20 kişi olabilir.'; end if;
+  ent := 0; pr := null;
+  if p_mode = 'pool' then
+    ent := coalesce(p_entry, 0);
+    if ent < 1 or ent > 1000 then raise exception 'Giriş ücreti 1 ile 1000 token arasında olmalı.'; end if;
+    if jsonb_typeof(p_prize) <> 'array' or jsonb_array_length(p_prize) < 1 or jsonb_array_length(p_prize) > jsonb_array_length(p_members) + 1 then
+      raise exception 'Ödül dağılımı hatalı (en az 1, en fazla oyuncu sayısı kadar sıra).'; end if;
+    select coalesce(sum(v::int), 0), count(*) filter (where v::int < 1 or v::int > 100) into tot, bad from jsonb_array_elements_text(p_prize) v;
+    if tot <> 100 or bad > 0 then raise exception 'Ödül yüzdelerinin toplamı 100 olmalı.'; end if;
+    pr := p_prize;
+  end if;
+  insert into kd_leagues(owner, name, mode, entry, split, prize, legs, tempo, time_limit)
+  values (me, btrim(p_name), p_mode, ent, 'custom', pr, p_legs, p_tempo, p_time) returning id into lid;
+  if ent > 0 then perform kd_spend(me, ent, 'lig_giris', lid::text); update kd_leagues set pot = ent where id = lid; end if;
+  insert into kd_league_members(league_id, user_id, status, paid) values (lid, me, 'joined', ent);
+  for nm in select jsonb_array_elements_text(p_members) loop
+    select id into uid from kd_users where lower(username) = lower(btrim(nm));
+    if uid is null or uid = me then continue; end if;
+    if not kd_is_friend(me, uid) then raise exception '% arkadaş listende değil.', nm; end if;
+    insert into kd_league_members(league_id, user_id) values (lid, uid) on conflict do nothing;
+  end loop;
+  return json_build_object('id', lid, 'wallet', kd_wallet_of(me));
+end $$;
+
+-- katılan ligden çıkamaz; kurucu yalnızca lig başlamadan iptal edebilir (tokenler geri verilir)
+create or replace function public.kd_league_leave(p_token text, p_id uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); l kd_leagues; r record;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  select * into l from kd_leagues where id = p_id for update;
+  if l.id is null then raise exception 'Lig bulunamadı.'; end if;
+  if l.owner <> me then raise exception 'Lige katıldıktan sonra ayrılamazsın.'; end if;
+  if l.status <> 'forming' then raise exception 'Lig başladıktan sonra iptal edilemez.'; end if;
+  for r in select * from kd_league_members where league_id = p_id and paid > 0 loop
+    update kd_users set tok_bank = tok_bank + r.paid where id = r.user_id;
+    insert into kd_token_log(user_id, delta, kind, note) values (r.user_id, r.paid, 'lig_iade', l.name);
+    update kd_league_members set paid = 0 where league_id = p_id and user_id = r.user_id;
+  end loop;
+  update kd_leagues set status = 'cancelled', pot = 0 where id = p_id;
+  return json_build_object('ok', true, 'wallet', kd_wallet_of(me));
+end $$;
+
+-- her lig maçı (iki türde de) oyuncu başı 1 token, maçı açarken
+create or replace function public.kd_league_open(p_token text, p_id uuid, p_kisit text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); m kd_matches;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  select * into m from kd_matches where id = p_id and (inviter = me or invitee = me) and league_id is not null for update;
+  if m.id is null then raise exception 'Maç bulunamadı.'; end if;
+  if m.status <> 'pending' then return kd_match_view(m, me); end if;
+  if (m.inviter = me and m.inviter_opened_at is not null) or (m.invitee = me and m.invitee_opened_at is not null) then return kd_match_view(m, me); end if;
+  if m.avail_at > now() then raise exception 'Bu maçın zamanı henüz gelmedi.'; end if;
+  if m.deadline < now() then raise exception 'Bu maçın süresi doldu.'; end if;
+  if length(coalesce(p_kisit, '')) < 5 or length(p_kisit) > 400 then raise exception 'Kısıt hatalı.'; end if;
+  perform kd_spend(me, 1, 'lig_mac', m.id::text);
+  update kd_matches set kisit = case when kisit = '' then p_kisit else kisit end,
+    inviter_opened_at = case when inviter = me then now() else inviter_opened_at end,
+    invitee_opened_at = case when invitee = me then now() else invitee_opened_at end,
+    inviter_paid = inviter_paid or inviter = me, invitee_paid = invitee_paid or invitee = me
+  where id = m.id returning * into m;
+  return kd_match_view(m, me);
+end $$;
+
+-- lig bitişi: ödüller kurucunun belirlediği yüzdelere göre (oyuncudan fazla sıra varsa artan pay birinciye)
+create or replace function public.kd_league_tick(p_lid uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare l kd_leagues; k kd_matches; tbl jsonb; pay jsonb := '[]'::jsonb; shares int[]; i int; np int; amt int; uid uuid;
+begin
+  select * into l from kd_leagues where id = p_lid for update;
+  if l.id is null or l.status <> 'active' then return; end if;
+  for k in select * from kd_matches where league_id = p_lid and status = 'pending' and deadline < now() loop
+    update kd_matches set status = 'done', done_at = now(), result =
+      case when k.inviter_team is not null and k.invitee_team is null then '{"score":[3,0],"winner":0,"forfeit":true}'::jsonb
+           when k.invitee_team is not null and k.inviter_team is null then '{"score":[0,3],"winner":1,"forfeit":true}'::jsonb
+           else '{"score":[0,0],"winner":null,"forfeit":"both"}'::jsonb end
+    where id = k.id;
+  end loop;
+  if exists (select 1 from kd_matches where league_id = p_lid and status <> 'done') then return; end if;
+  tbl := kd_league_table(p_lid);
+  if l.mode = 'pool' and l.pot > 0 then
+    if l.prize is not null then select array_agg(v::int order by o) into shares from jsonb_array_elements_text(l.prize) with ordinality t(v, o);
+    else shares := case when l.split = 'top3' then array[60, 30, 10] else array[100] end; end if;
+    np := least(array_length(shares, 1), jsonb_array_length(tbl));
+    for i in 1 .. np loop
+      amt := case when i = 1 then l.pot - (select coalesce(sum(floor(l.pot * shares[j] / 100.0)), 0) from generate_series(2, np) j)
+                  else floor(l.pot * shares[i] / 100.0) end;
+      select id into uid from kd_users where username = tbl -> (i - 1) ->> 'username';
+      if amt > 0 and uid is not null then
+        update kd_users set tok_bank = tok_bank + amt where id = uid;
+        insert into kd_token_log(user_id, delta, kind, note) values (uid, amt, 'lig_odul', l.name);
+        pay := pay || jsonb_build_object('username', tbl -> (i - 1) ->> 'username', 'tokens', amt, 'place', i);
+      end if;
+    end loop;
+  end if;
+  update kd_leagues set status = 'done', ended_at = now(), final = jsonb_build_object('table', tbl, 'payouts', pay) where id = p_lid;
+end $$;
+
+-- lig bilgisine ödül yüzdeleri eklenir
+create or replace function public.kd_league_get(p_token text, p_id uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); l kd_leagues;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  if not exists (select 1 from kd_league_members where league_id = p_id and user_id = me) then raise exception 'Lig bulunamadı.'; end if;
+  perform kd_league_tick(p_id);
+  select * into l from kd_leagues where id = p_id;
+  return json_build_object(
+    'id', l.id, 'name', l.name, 'status', l.status, 'mode', l.mode, 'entry', l.entry, 'split', l.split,
+    'prize', coalesce(l.prize, case when l.mode = 'pool' then case when l.split = 'top3' then '[60,30,10]'::jsonb else '[100]'::jsonb end end), 'legs', l.legs,
+    'tempo', l.tempo, 'time_limit', l.time_limit, 'pot', l.pot, 'started_at', l.started_at, 'ended_at', l.ended_at, 'final', l.final,
+    'owner', (select username from kd_users where id = l.owner), 'is_owner', l.owner = me, 'now', now(),
+    'my_status', (select status from kd_league_members where league_id = p_id and user_id = me),
+    'members', (select json_agg(json_build_object('username', u.username, 'color', u.color, 'kit', u.kit, 'status', lm.status) order by lm.created_at)
+                from kd_league_members lm join kd_users u on u.id = lm.user_id where lm.league_id = p_id),
+    'table', case when l.status in ('active', 'done') then kd_league_table(p_id) end,
+    'matches', (select json_agg(json_build_object('id', k.id, 'round', k.lround, 'avail_at', k.avail_at, 'deadline', k.deadline, 'status', k.status,
+                  'home', hu.username, 'away', au.username, 'home_c', json_build_object('color', hu.color, 'kit', hu.kit), 'away_c', json_build_object('color', au.color, 'kit', au.kit),
+                  'mine', (k.inviter = me or k.invitee = me), 'side', case when k.inviter = me then 0 when k.invitee = me then 1 end,
+                  'home_done', k.inviter_team is not null, 'away_done', k.invitee_team is not null,
+                  'my_open', case when k.inviter = me then k.inviter_opened_at when k.invitee = me then k.invitee_opened_at end,
+                  'score', k.result -> 'score', 'winner', k.result -> 'winner', 'forfeit', k.result -> 'forfeit') order by k.lround, k.created_at)
+                from kd_matches k join kd_users hu on hu.id = k.inviter join kd_users au on au.id = k.invitee where k.league_id = p_id));
+end $$;
+grant execute on function public.kd_league_create(text, text, text, int, jsonb, int, text, int, jsonb) to anon, authenticated;
 
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
