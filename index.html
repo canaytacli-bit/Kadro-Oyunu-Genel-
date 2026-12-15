@@ -1402,7 +1402,7 @@ function renderResult(){
     <div class="sbd" id="hlSB"></div>
     <div class="hlBar" id="hlBar"></div>
     <div class="hlWrap"><canvas id="hl" aria-label="Maçın önemli anları, kuşbakışı saha animasyonu"></canvas></div>
-    <div class="row hlBtns"><button id="hlPlay">Oynat</button><button class="ghost" id="hlNext">Sonraki an</button><button class="ghost" id="hlSpeed">1x</button><button class="ghost" id="hlRe">Baştan</button><button class="ghost" id="hlSkip">Sonucu göster</button><button class="ghost" id="hlSnd" aria-label="Ses">🔊</button></div>
+    <div class="row hlBtns"><button id="hlPlay">Oynat</button><button class="ghost" id="hlNext">Sonraki an</button><button class="ghost" id="hlSpeed">1x</button><button class="ghost" id="hlRe">Baştan</button><button class="ghost" id="hlSkip">Sonucu göster</button><button class="ghost" id="hlSnd" aria-label="Ses">🔊</button><button id="hlNew" hidden></button><button class="ghost" id="hlHome">🏠 Ana menü</button></div>
     <ul id="hlFeed" class="hlFeed"></ul>
   </div>
   <div id="resRest" hidden>
@@ -1437,6 +1437,7 @@ function renderResult(){
   $('resBody').innerHTML=h;
   $('resBody').querySelectorAll('.chip').forEach(c=>c.tabIndex=-1);
   $('nextBtn').parentNode.hidden=true;
+  $('hlHome').onclick=()=>$('homeBtn').click();$('hlNew').onclick=()=>$('nextBtn').click();
   initHL(r,T);
   $('hlSkip').onclick=()=>hlFinish();
   if(!HL||HL.reduced)revealResult();else{HL.playing=true;syncBtns();loop();}
@@ -1810,7 +1811,7 @@ function initHL(r,T){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){HL.reduced=true;ev.filter(e=>e.type!=='lost').forEach(e=>feed(e.min+"' "+(e.text||{goal:'Gol',save:'Kurtarış',miss:'Kaçan pozisyon',post:'Direk'}[e.type]+' – '+e.player)));}
   syncBtns();draw();
 }
-function syncBtns(){$('hlPlay').textContent=HL.done?'Tekrar izle':HL.playing?'Durdur':'Oynat';$('hlSnd').textContent=SND.on?'🔊':'🔇';sndTopSync();
+function syncBtns(){{const nb=$('hlNew');if(nb){const ok=HL.done&&$('nextBtn').style.display!=='none';nb.hidden=!ok;nb.textContent=$('nextBtn').textContent;}}$('hlPlay').textContent=HL.done?'Tekrar izle':HL.playing?'Durdur':'Oynat';$('hlSnd').textContent=SND.on?'🔊':'🔇';sndTopSync();
   try{SND.init();const live=HL.playing&&!HL.done;if(live&&!HL.kicked){HL.kicked=1;SND.whistle(1,true);}SND.setCrowd(live);}catch(e){}}
 function board(){const el=$('hlSB');if(!el)return;const T=HL.T,sc=HL.score;
   // gol atanlar: her takımın skordaki gol sayısı kadar gol olayı (dakika sırasıyla)
