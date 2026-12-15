@@ -15,7 +15,8 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 const SEL = `?p p:P106/ps:P106 wd:Q937857 ; wikibase:sitelinks ?sl . OPTIONAL { ?p p:P569/ps:P569 ?b } FILTER(?sl >= 2 && (!BOUND(?b) || YEAR(?b) >= 1960))`;
 async function q(name, body) {
   const t0 = Date.now();
-  for (let i = 0; i < 3; i++) {
+  await new Promise(r => setTimeout(r, 3000)); // sunucuyu yormamak için sorgular arası kısa bekleme
+  for (let i = 0; i < 6; i++) {
     try {
       const r = await fetch(EP, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/tab-separated-values', 'user-agent': 'KadroDuellosu-build/1.0 (football quiz; https://kadroduellosu.vercel.app)' }, body: new URLSearchParams({ query: PFX + body }) });
       const t = await r.text();
@@ -23,7 +24,7 @@ async function q(name, body) {
       const rows = t.split('\n').slice(1).filter(Boolean).map(l => l.split('\t').map(clean));
       console.log(name, rows.length, 'rows', Date.now() - t0, 'ms');
       return rows;
-    } catch (e) { console.log(name, 'error', e.message); await new Promise(r => setTimeout(r, 5000)); }
+    } catch (e) { console.log(name, 'error', e.message.slice(0, 120)); await new Promise(r => setTimeout(r, 20000 * (i + 1))); }
   }
   throw new Error(name + ' failed');
 }
