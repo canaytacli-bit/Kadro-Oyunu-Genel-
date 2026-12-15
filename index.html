@@ -616,6 +616,9 @@ const WDPOS=[[/goalkeeper/,['KL']],[/centre back|center back|central defender|sw
   [/left wing/,['SLK','SLO','SĞK']],[/right wing/,['SĞK','SĞO','SLK']],[/winger|wide/,['SLK','SĞK','SLO','SĞO']],[/forward|striker|centre forward|second striker/,['FV','SLK','SĞK']]];
 function wdPos(P,code){if(!P.pos.length)return code==='KL'?null:true;const ok=new Set();P.pos.forEach(p=>{const n=normN(p).replace(/-/g,' ');for(const [re,cs] of WDPOS)if(re.test(n)){cs.forEach(c=>ok.add(c));break;}});
   if(!ok.size)return code==='KL'?null:true;/* mevki bilgisi yok ya da belirsiz: kısıta uyuyorsa kabul */if(code==='KL'||ok.has('KL'))return ok.has(code)?true:false;return ok.has(code)?true:null;}
+// Wikidata'dan bilinen ad: etiket en fazla 2 isimse o, değilse 2 isimlik bir takma ad
+const units=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean);let c=0;for(let i=0;i<w.length;i++){if(/^(de|di|da|do|dos|das|del|della|van|von|der|den|ter|el|al|le|la|mac|mc|ben|bin|st|dal|du)$/i.test(w[i])&&i<w.length-1)i++;c++;}return c;};
+function wdKnown(P){if(units(P.name)<=2)return P.name;const a=P.aliases.find(x=>units(x)===2&&/^[A-ZÀ-ÞĞŞİÇÖÜ]/.test(x))||P.aliases.find(x=>units(x)<=2&&x.length>3);return a||P.name;}
 function wdShort(P){return {ad:P.name,dogum:P.born,mevki:P.pos.slice(0,3),uyruk:P.nat.slice(0,2),kulupler:P.clubs.filter(c=>!BAD_TEAM.test(normN(c.c))).slice(-14).map(c=>c.c+' '+(c.s||'?')+'-'+(c.e||''))};}
 // bir kaydı Wikidata ile karara bağla; olmazsa null döner ve yapay zekaya bilgi notu bırakır
 async function wdDecide(it){
@@ -627,7 +630,7 @@ async function wdDecide(it){
   if(!C.length)return {res:null,facts};
   for(const P of C){const r=wdRule(P,it.typed),p=r?wdPos(P,it.code):null;
     if(r===true&&p===true){const tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
-    const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,msg:'Uygun',src:'wd'},facts};}}
+    const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);return {res:{slot:it.slot,status:'ok',name:nm,kisa:wdKnown(P),msg:'Uygun',src:'wd'},facts};}}
   // reddi burada vermek için: isme uyan ve kariyer verisi olan tüm adaylar kısıta uymamalı
   const D=C.filter(x=>x.clubs.length>=3),multi=bareNm(it.typed).split(/\s+/).length>1;
   if(D.length&&D.every(x=>wdRule(x,it.typed)===false)&&(multi||(P0[0]===D[0]&&D[0].clubs.length>=6)))
@@ -665,7 +668,8 @@ Her kayıt için bir sonuç döndür:
 - status "constraint": gerçek ama kısıta uymuyor.
 - status "position": gerçek ve kısıta uyuyor ama bu mevkiye uymuyor. "alt" alanına oynayabileceği mevki kodlarını yaz.
 "msg": Türkçe, en fazla 12 kelimelik kısa açıklama (ör. "Lukaku forvet, orta sahada oynamadı").
-Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","msg":"...","alt":[]}]}`;
+"kisa": futbolcunun herkesin bildiği adı, EN FAZLA 2 isim (de/da/van/di gibi ekler soyadına dahil). Resmi tam adı değil, maç yayınlarında ve formada kullanılan bilinen adı yaz. Örnek: "Cristiano Ronaldo dos Santos Aveiro" -> "Cristiano Ronaldo", "Ronaldo de Assis Moreira" -> "Ronaldinho", "Gedson Carvalho Fernandes" -> "Gedson Fernandes", "Alexsandro de Souza" -> "Alex de Souza", "Kevin De Bruyne" -> "Kevin De Bruyne". Her durumda (ok, typo, position, constraint) doldur.
+Yalnızca JSON döndür: {"results":[{"slot":0,"status":"ok","name":"...","kisa":"...","msg":"...","alt":[]}]}`;
         const j=await ask(mk(items,wdNote),'quick');let res=Array.isArray(j.results)?j.results:[];
         // hızlı model "kurala uymuyor" ya da "bulunamadı" dediyse daha bilgili modele (gerekirse internette arayarak) bir kez daha sor
         const doubt=items.filter(it=>{const r=res.find(x=>+x.slot===it.slot);return r&&(r.status==='constraint'||r.status==='unknown');});
@@ -682,6 +686,8 @@ let preT=0;
 function prefetch(){clearTimeout(preT);preT=setTimeout(()=>{if(locked||!edOpen())return;const t=curTeam(),v=$('ed').value.trim();if(bareNm(v).length<3)return;
   const f=FORMS[t.form],it={slot:sel,position:POSNAME[f[sel][0]],code:f[sel][0],typed:v},k=preKey(it);if(PRE[k])return;
   PRE[k]=checkItems([it]).then(r=>{const x=r.find(y=>+y.slot===it.slot)||r[0];if(!x)delete PRE[k];return x;},e=>{delete PRE[k];throw e;});PRE[k].catch(()=>{});},800);}
+// kadroya yazılacak ad: bilinen ad (en fazla 2 isim), yoksa tam ad
+function knownNm(r,typed){const k=String(r.kisa||'').trim(),n=String(r.name||typed||'').trim();if(k&&units(k)<=2&&k.length<=30)return k;return n;}
 async function runQueue(t){
   if(busy)return;busy=true;
   try{
@@ -702,14 +708,14 @@ async function runQueue(t){
         if(!c||c.v!==it.typed||c.st!=='wait')continue;
         const r=res.find(x=>+x.slot===i);
         if(!r){t.chk[i]={v:it.typed,st:'err',msg:HL_ERR};}
-        else if(r.status==='ok'&&r.name&&!sameName(it.typed,String(r.name))){t.chk[i]={v:it.typed,st:'typo',fix:String(r.name),fixMsg:'Bu oyuncuyu mu kastettin?'};}
+        else if(r.status==='ok'&&r.name&&!sameName(it.typed,String(r.name))&&!(r.kisa&&sameName(it.typed,String(r.kisa)))){t.chk[i]={v:it.typed,st:'typo',fix:knownNm(r,''),fixMsg:'Bu oyuncuyu mu kastettin?'};}
         else if(r.status==='ok'){
-          const nm=String(r.name||it.typed);
+          const nm=knownNm(r,it.typed);
           if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};}
           else{t.players[i]=nm;t.chk[i]={v:nm,st:'ok',msg:String(r.msg||'Uygun')};}
         }
-        else if(r.status==='typo')t.chk[i]={v:it.typed,st:'typo',fix:String(r.name||''),fixMsg:String(r.msg||'')};
-        else{t.chk[i]={v:it.typed,st:'bad',msg:String(r.msg||'kurala uymuyor.'),alt:Array.isArray(r.alt)?r.alt.map(String):[],ok:r.status==='position'?String(r.name||it.typed):''};}
+        else if(r.status==='typo')t.chk[i]={v:it.typed,st:'typo',fix:r.name?knownNm(r,''):'',fixMsg:String(r.msg||'')};
+        else{t.chk[i]={v:it.typed,st:'bad',msg:String(r.msg||'kurala uymuyor.'),alt:Array.isArray(r.alt)?r.alt.map(String):[],ok:r.status==='position'?knownNm(r,it.typed):''};}
         if(t===curTeam()&&$('build').classList.contains('on')){drawChk(i);if(i===sel&&edOpen()&&t.chk[i].st==='ok'){setSlotText(i,t.players[i]);closeEditor();}}
       }
       if(t===curTeam())renderBuildPitch();
