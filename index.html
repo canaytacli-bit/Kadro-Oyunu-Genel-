@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icon.svg">
 <meta name="theme-color" content="#0d3a22">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0d3a22;--bg2:#124a2c;--card:#16573a;--line:rgba(255,255,255,.18);--ink:#f3f6ef;--mute:#bcd3c2;--a:#ff5252;--b:#4fc8ff;--chalk:#f3f6ef;--warn:#ffcf4a}
 *{box-sizing:border-box;min-width:0}
@@ -230,6 +230,35 @@ button:not(:disabled):active{transform:scale(.96)}
 .sbd .sbG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:6px;font:600 12.5px/1.45 Inter,sans-serif;color:#cfd6dd;min-height:18px}
 .sbd .sbG div:last-child{text-align:right}
 .sbd .sbG span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== SAKİN MODERN görünüm ===== */
+:root{--bg:#0f1d18;--bg2:#162822;--card:#14241f;--line:rgba(255,255,255,.10);--ink:#eaf2ed;--mute:#9db3a8;--chalk:#eaf2ed}
+body{font-family:Outfit,Inter,system-ui,sans-serif;background:radial-gradient(ellipse 90% 50% at 50% -5%,#1d3a2e 0%,#0f1d18 55%,#0b1512 100%) fixed;letter-spacing:.1px}
+h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:700;letter-spacing:-.2px}
+.card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);box-shadow:0 6px 24px rgba(0,0,0,.25);border-radius:20px;backdrop-filter:blur(6px)}
+.lbl{font-weight:500;letter-spacing:.2px;color:var(--mute)}
+#setup .lbl,#setup .card>p,#setup .tokNote,#asyncBox p,#asyncBox>.lbl{text-align:center}
+.hero{grid-template-columns:minmax(0,1fr)!important;gap:18px;text-align:center}
+.hero p{font-size:16.5px;line-height:1.65;max-width:520px;margin-left:auto;margin-right:auto;color:#b9cbc1;font-weight:400}
+.titleBox h1{text-shadow:0 2px 0 rgba(0,0,0,.25),0 0 22px rgba(255,215,90,.10)}
+.seg{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+.seg button{color:#cfe0d6;font-weight:500;border-radius:12px}
+.seg button.on{background:#eaf2ed;color:#10241b;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#modeSeg button{font-size:14.5px}
+button{font-weight:600;border-radius:14px}
+button.ghost{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+#startBtn,#rbGo,#abNew,#invGo,#accGo,#doneBtn{background:linear-gradient(180deg,#3ddc97,#1fb978);color:#06251a;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(31,185,120,.28)}
+.kisit{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid rgba(255,255,255,.10);box-shadow:none;text-align:center}
+.kisit small{color:var(--mute);opacity:1;font-weight:500}
+.kisit b{font-family:Outfit,sans-serif;font-weight:600;font-size:clamp(19px,4.8vw,24px);line-height:1.35}
+.quizTag{background:rgba(255,82,82,.16);color:#ffb3b3;border:1px solid rgba(255,82,82,.35);font-weight:600}
+.titleBox .quizTag{box-shadow:none}
+.sndTop{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);font-weight:500}
+.mrow{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.tokNote{line-height:1.6}
+.kisit .dq{display:block;font-size:16px;font-weight:500;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+.kisit .dq:first-child{border-top:0}
+input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:12px}
 </style>
 </head>
 <body>
@@ -590,7 +619,7 @@ function renderSetup(){
   $('kisitTxt').textContent=S.custom||S.example;
   const lk=$('lobKisit');if(lk)lk.textContent=S.custom?S.custom:'Maç başlayınca açılacak';
   $('diffBox').style.display=S.mode==='bot'?'':'none';
-  if(S.mode==='bot'){$('kisitLbl').textContent='Demo soruları (her maçta biri gelir)';$('kisitSmall').textContent='Demo modunda bu 4 sorudan biri sorulur.';$('kisitTxt').innerHTML=DEMO_QS.map(esc).join('<br>');$('customBox').style.display='none';}
+  if(S.mode==='bot'){$('kisitLbl').textContent='Demo soruları (her maçta biri gelir)';$('kisitSmall').textContent='Demo modunda bu 4 sorudan biri sorulur.';$('kisitTxt').innerHTML=DEMO_QS.map(q=>'<span class="dq">'+esc(q)+'</span>').join('');$('customBox').style.display='none';}
   $('kisitBtns').style.display=S.mode==='bot'?'none':'';
   $('nameBBox').style.display=S.mode==='pvp'?'':'none';
   $('onlineBox').style.display=S.mode==='online'?'':'none';
