@@ -1132,6 +1132,8 @@ function buildScript(e,T,R){
   const wx=side?.86:.14,gx=.42+R()*.16,A=[];
   const P=(from,to,x,f,kind,say)=>A.push({t:'pass',from,to,at:{x,f},kind,say});
   const D=(p,x,f,say)=>A.push({t:'drib',p,at:{x,f},say});
+  // ikili mücadele: en yakın rakip üstüne gelir; win=false ise topu kaptırır
+  const DU=(p,win,say,sayEnd)=>A.push({t:'duel',p,win,say,sayEnd});
   if(e.type==='lost'){ // ara an: paslaşma, sonra top kaybı
     const od=sur(T[o].players[idxOf(T[o],'',['STP','SLB','SĞB','MO'],R)]||'Amatör oyuncu');
     const f0=.3+R()*.1;
@@ -1140,7 +1142,9 @@ function buildScript(e,T,R){
     else D(mid,.5+(R()-.5)*.2,f0+.12,`${N(mid)} topu orta sahada sürüyor.`);
     const last=A[A.length-1].to??A[A.length-1].p;
     P(last,wg,wx*.7+.15,f0+.3,e.v==='ofsayt'?'through':'ground',`${N(last)} ileride ${dat(N(wg))} baktı.`);
-    const say={kesildi:`${od} araya girdi, ${T[o].name} topu kazandı.`,ofsayt:`Ofsayt! Yan hakem bayrağını kaldırdı, ${N(wg)} ofsayttaydı.`,faul:`Faul! ${od} ${dat(N(wg))} arkadan girdi, hakem oyunu durdurdu.`}[e.v];
+    if(e.v==='kesildi'){DU(wg,false,`${N(wg)} ile __D__ ikili mücadelede...`,`__D__ topu ayağından aldı!`);A.push({t:'out',kind:'lost',v:'kesildi',toDef:1,at:{x:.5,f:.5},say:`${T[o].name} topu kazandı, şimdi onlar hücumda.`});return {k,o,acts:A,shooter:wg,how:'lost',e};}
+    if(e.v==='faul')DU(wg,false,`${N(wg)} topla ilerlerken __D__ sert geldi...`,`Faul! __D__ ${dat(N(wg))} arkadan girdi.`);
+    const say={ofsayt:`Ofsayt! Yan hakem bayrağını kaldırdı, ${N(wg)} ofsayttaydı.`,faul:`Hakem oyunu durdurdu, serbest vuruş.`}[e.v];
     A.push({t:'out',kind:'lost',v:e.v,at:{x:wx*.6+.2,f:f0+.36},say});
     return {k,o,acts:A,shooter:wg,how:'lost',e};
   }
@@ -1153,27 +1157,34 @@ function buildScript(e,T,R){
     A.push({t:'shot',p:sh,kind:'header',say:`${N(sh)} yükseldi, kafa vuruşu!`});
   }else if(how==='kontra'){
     A.push({t:'place',at:{x:.5,f:.32},p:mid,say:`${e.min}' ${N(mid)} topu kaptı, ${tm.name} hızlı hücumda!`,set:'counter'});
+    D(mid,.5+(R()-.5)*.25,.5,`${N(mid)} boş alanda topu sürüyor, önü açık!`);
     P(mid,sh,gx,.68,'through',`${N(mid)} boşluğa harika bir ara pas attı.`);
-    D(sh,.5+(gx-.5)*.4,.84,`${N(sh)} savunmanın arkasına sarktı, tek başına gidiyor!`);
+    D(sh,.5+(gx-.5)*.6,.78,`${N(sh)} savunmanın arkasına sarktı, tek başına gidiyor!`);
+    DU(sh,true,`__D__ son anda yetişti, ${N(sh)} ile omuz omuza...`,`${N(sh)} bedenini koydu, __D__ geride kaldı!`);
+    D(sh,.5+(gx-.5)*.4,.86,`${N(sh)} ceza sahasında!`);
     A.push({t:'shot',p:sh,kind:'ground',say:`${N(sh)} kaleciyle karşı karşıya, vurdu!`});
   }else if(how==='kanat'){
     P(cb,mid,.45,.4,'ground',`${e.min}' ${tm.name} topu geride çeviriyor, ${N(mid)} pas istedi.`);
-    P(mid,fb,wx,.48,'ground',`${N(mid)} oyunu kanatta ${dat(N(fb))} açtı.`);
-    P(fb,wg,wx,.66,'ground',`${N(fb)} topu ileride ${dat(N(wg))} verdi.`);
-    D(wg,side?.92:.08,.86,`${N(wg)} çizgiye indi, rakibini geçti!`);
+    P(mid,fb,wx,.42,'ground',`${N(mid)} oyunu kanatta ${dat(N(fb))} açtı.`);
+    D(fb,wx,.56,`${N(fb)} boş koridorda topla ilerliyor.`);
+    P(fb,wg,wx,.68,'ground',`${N(fb)} topu ileride ${dat(N(wg))} verdi.`);
+    DU(wg,true,`${N(wg)} karşısında __D__, bire bir!`,`${N(wg)} çalımla __D__'yi geçti!`);
+    D(wg,side?.92:.08,.87,`${N(wg)} çizgiye indi!`);
     const tgt=sh;
     A.push({t:'cross',from:wg,to:tgt,at:{x:.44+R()*.12,f:.9},say:`${N(wg)} içeri ortaladı...`});
     A.push({t:'shot',p:tgt,kind:R()<.6?'header':'ground',say:`${N(tgt)} topla buluştu!`});
   }else if(how==='uzak'){
-    P(cb,mid,.5,.5,'ground',`${e.min}' ${tm.name} sabırla oynuyor, top ${loc(N(mid))}.`);
+    P(cb,mid,.5,.42,'ground',`${e.min}' ${tm.name} sabırla oynuyor, top ${loc(N(mid))}.`);
+    D(mid,.5+(R()-.5)*.2,.55,`${N(mid)} orta sahada topu sürüyor.`);
     P(mid,wg,wx,.72,'ground',`${N(mid)} kanatta ${dat(N(wg))} baktı.`);
     P(wg,as,.5+(R()-.5)*.2,.73,'ground',`${N(wg)} topu ceza sahası önüne çevirdi.`);
     A.push({t:'shot',p:as,kind:'long',say:`${N(as)} uzaktan sert vurdu!`,scorer:true});
   }else{ // orta
     P(cb,fb,wx,.36,'ground',`${e.min}' ${N(cb)} geriden oyunu kuruyor, top kanatta ${loc(N(fb))}.`);
     P(fb,mid,.42,.48,'ground',`${N(fb)} içeri, ${dat(N(mid))} verdi.`);
-    P(mid,as,.58,.62,'ground',`${N(mid)} pasını ${dat(N(as))} verdi.`);
-    D(as,.52,.7,`${N(as)} topu sürdü, arayı kolluyor.`);
+    P(mid,as,.58,.6,'ground',`${N(mid)} pasını ${dat(N(as))} verdi.`);
+    DU(as,true,`${N(as)} ile __D__ ikili mücadelede...`,`${N(as)} topu korudu ve döndü!`);
+    D(as,.52,.72,`${N(as)} topu sürdü, arayı kolluyor.`);
     P(as,sh,gx,.85,'through',`${N(as)} ceza sahasına şık bir pas çıkardı!`);
     A.push({t:'shot',p:sh,kind:'ground',say:`${N(sh)} vurdu!`});
   }
@@ -1185,8 +1196,10 @@ function buildScript(e,T,R){
 }
 // maçı uzatan ara anlar: atak kurulur ama kesilir, ofsayt ya da faulle biter
 function addFillers(ev,R){
+  // en fazla 9 an oynatılır (süre 100-150 sn kalsın): fazlaysa önce kaçan şutlar, sonra kurtarışlar çıkarılır
+  ev=ev.slice();for(const ty of ['miss','post','save'])while(ev.length>9){const i=ev.findIndex(e=>e.type===ty);if(i<0)break;ev.splice(i,1);}
   // hedef: 1x hızda maç ~100-150 sn (toplam ~13 an); ara anlar en boş aralıklara konur
-  const want=Math.max(0,11-ev.length),out=[],mins=[0,...ev.map(e=>e.min),91];
+  const want=Math.max(0,9-ev.length),out=[],mins=[0,...ev.map(e=>e.min),91];
   for(let n=0;n<want;n++){let bi=-1,bg=6;for(let i=0;i<mins.length-1;i++){const g=mins[i+1]-mins[i];if(g>bg){bg=g;bi=i;}}
     if(bi<0)break;const m=Math.round((mins[bi]+mins[bi+1])/2);mins.splice(bi+1,0,m);if(m<=1||m>=90||m===45)continue;
     out.push({min:m,team:R()<.5?0:1,type:'lost',v:['kesildi','kesildi','kesildi','ofsayt','faul'][R()*5|0],how:'',player:'',assist:'',text:''});}
@@ -1224,7 +1237,7 @@ function nextEv(){
     feed('Hakem maçı bitirdi! Son skor: '+HL.score.join(' – ')+((HL.r&&HL.r.penalties)?', penaltılarda '+HL.r.penalties:'')+'.');syncBtns();return;}
   const e=HL.ev[HL.i];
   HL.cur=buildScript(e,HL.T,HL.R);HL.ai=-1;HL.phase='reset';HL.pt=0;HL.from={...HL.ball};
-  HL.m0=HL.minute;HL.m1=e.min;HL.carrier=null;HL.over={};HL.cele=null;HL.net=null;HL.dive=0;HL.ballFrom=null;
+  HL.m0=HL.minute;HL.m1=e.min;HL.carrier=null;HL.over={};HL.cele=null;HL.net=null;HL.dive=0;HL.ballFrom=null;HL.duel=null;HL.duelLost=null;HL.trans={k:HL.cur.k,t:HL.tt};
   if(HL.restart){beginRestart(HL.restart);HL.restart=null;}
 }
 function startAct(){
@@ -1237,9 +1250,16 @@ function startAct(){
   if(a.t==='pass'||a.t==='cross'){const w=W2(k,a.at.x,a.at.f);a.w=w;const d=dist(HL.ball,w);const air=a.t==='cross'||a.kind==='air';a.dur=Math.max(.45,d/(air?.5:a.kind==='through'?.62:.55));a.air=air;HL.carrier=null;HL.over[k+':'+a.to]={x:w.x,y:w.y,t:a.dur};}
   if(a.t==='drib'){const w=W2(k,a.at.x,a.at.f);a.w=w;a.dur=Math.max(.8,dist(HL.ball,w)/.22);HL.carrier=[k,a.p];HL.over[k+':'+a.p]={x:w.x,y:w.y,t:a.dur};}
   if(a.t==='shot'){a.dur=a.kind==='pen'?1:.35;}
+  if(a.t==='duel'){const att=pos[a.p];let d=1,best=9;HL.pos[c.o].forEach((q,i)=>{if(!i)return;const dd=dist(q,att);if(dd<best){best=dd;d=i;}});
+    a.d=d;a.dur=1.25;HL.carrier=[k,a.p];const dn=sur(HL.T[c.o].players[d]||'Amatör');a.say=String(a.say).replace(/__D__/g,dn);a.sayEnd=String(a.sayEnd).replace(/__D__/g,dn);
+    const fw=W2(k,0,1),dirY=fw.y>.5?1:-1;a.at0={x:att.x,y:att.y};
+    HL.over[c.o+':'+d]={x:att.x+(att.x<.5?.012:-.012),y:att.y+dirY*.022,t:.7};HL.duel={a:[k,a.p],d:[c.o,d]};}
+  if(a.t==='pass'||a.t==='cross')a.from0={...HL.ball};
+
   if(a.t==='out'){const w=W2(k,a.at.x,a.at.f);a.w=w;const d=dist(HL.ball,w);a.dur=Math.max(.35,d/1.1);HL.carrier=null;
     const gk=HL.pos[c.o][0];a.gk0={x:gk.x,y:gk.y};
     const dive=a.kind==='save'?w.x:a.kind==='goal'?(w.x<.5?.56:.44):gk.x;a.gk1={x:dive,y:gk.y};}
+  if(a.t==='out'&&a.toDef){const pd=HL.duelLost;if(pd){const q=HL.pos[pd[0]][pd[1]];a.w={x:q.x,y:q.y};a.dur=.5;}}
   if(a.say&&a.t!=='out')feed(a.say);
 }
 function loop(){
@@ -1248,6 +1268,7 @@ function loop(){
   const step=now=>{
     HL.raf=0;if(!HL.playing)return draw();
     let dt=Math.min(.05,(now-last)/1000)*HL.speed*TEMPO;last=now;
+    {const ca=HL.cur&&HL.phase==='act'&&HL.cur.acts[HL.ai];if(ca&&(ca.t==='shot'||(ca.t==='out'&&ca.kind!=='lost')))dt*=.6;}
     if(HL.skip){HL.skip=false;if(HL.cur&&RESTART_PH.includes(HL.phase)){HL.phase='reset';HL.pt=0;HL.from={...HL.ball};}else if(HL.cur&&HL.phase!=='reset'){endEvent();}}
     if(!HL.cur){nextEv();if(HL.done){draw();return;}}
     tick(dt);draw();HL.raf=requestAnimationFrame(step);
@@ -1316,22 +1337,29 @@ function tick(dt){
     if(HL.possT!=null){if(HL.possT!==c.k&&c.how!=='lost'&&!['penalti','duran','kontra'].includes(c.how))feed(HL.T[c.k].name+' baskı yaptı ve topu geri kazandı.');HL.possT=null;}
     if(HL.m0<45&&HL.m1>45&&!HL.ht){HL.ht=1;HL.htT=0;try{SND.whistle(2,true);}catch(e){}feed('İlk yarı sona erdi: '+HL.score.join(' – ')+'. Takımlar soyunma odasına gidiyor.');}
     if(HL.ht===1){HL.htT+=dt;HL.minute=45;board();HL.banner={t:'DEVRE ARASI',k:0,goal:false,t0:HL.banner&&HL.banner.t==='DEVRE ARASI'?HL.banner.t0:performance.now()};moveTeams(dt,c.k);if(HL.htT<2.4)return;HL.ht=2;HL.banner=null;HL.m0=45;HL.minute=45;feed('İkinci yarı başladı!');try{SND.whistle(1,false);}catch(e){}beginRestart({kind:'kick',t:1});return;}
-    const p=Math.min(1,HL.pt/1.1);HL.minute=HL.m0+(HL.m1-HL.m0)*ease(p);board();
-    const st=W2(c.k,.5,.3);HL.ball.x=HL.from.x+(st.x-HL.from.x)*ease(p);HL.ball.y=HL.from.y+(st.y-HL.from.y)*ease(p);HL.ball.h=0;
+    const p=Math.min(1,HL.pt/1.35);HL.minute=HL.m0+(HL.m1-HL.m0)*ease(p);board();
+    // top, atağı başlatacak oyuncuya pasla gider (ışınlanmaz)
+    const a0=c.acts[0],who=a0&&(a0.t==='pass'||a0.t==='drib')?(a0.from??a0.p):null,tq=who!=null?HL.pos[c.k][who]:null,st=tq?{x:tq.x,y:tq.y}:W2(c.k,.5,.3);
+    const q=Math.min(1,Math.max(0,(HL.pt-.35)/1.0));HL.ball.x=HL.from.x+(st.x-HL.from.x)*ease(q);HL.ball.y=HL.from.y+(st.y-HL.from.y)*ease(q);HL.ball.h=Math.sin(Math.PI*q)*Math.min(.05,Math.hypot(st.x-HL.from.x,st.y-HL.from.y)*.15);
+    if(q>0&&q<1&&!HL.resetLine)HL.resetLine={a:{...HL.from},k:c.k};if(q>=1&&HL.resetLine){HL.lastPass={a:HL.resetLine.a,b:st,k:c.k,t:HL.tt};HL.resetLine=null;}
     if(HL.ht!==1)HL.banner=null;HL.pen=false;
     moveTeams(dt,c.k);
-    if(p>=1){const a0=c.acts[0];if(a0.t==='pass'||a0.t==='drib'){const s=HL.pos[c.k][a0.from??a0.p];HL.ball={x:s.x,y:s.y,h:0};}startAct();}
+    if(p>=1){HL.resetLine=null;if(who!=null){HL.carrier=[c.k,who];}startAct();}
     return;
   }
   if(HL.phase==='after'){ // gol sevinci ya da oyunun durması
     moveTeams(dt,c.k);
     const lost=c.acts[c.acts.length-1].kind==='lost';
-    if(HL.pt>(HL.cele!=null?3.4:lost?1.0:2.0))endEvent();
+    if(HL.pt>(HL.cele!=null?3.0:lost?.9:1.5))endEvent();
     return;
   }
   const a=c.acts[HL.ai],p=Math.min(1,HL.pt/a.dur),z=ease(p);
   if(a.t==='pass'||a.t==='cross'){HL.ball.x=HL.from.x+(a.w.x-HL.from.x)*(a.air?p:z);HL.ball.y=HL.from.y+(a.w.y-HL.from.y)*(a.air?p:z);HL.ball.h=a.air?Math.sin(Math.PI*p)*.07:0;}
-  if(a.t==='drib'){const q=HL.pos[c.k][a.p];HL.ball.x=q.x+(c.k===0?0:0)+.004;HL.ball.y=q.y+(c.k===0?-.012:.012);HL.ball.h=0;}
+  if(a.t==='drib'){const q=HL.pos[c.k][a.p],dx=a.w.x-q.x,dy=a.w.y-q.y,dl=Math.hypot(dx,dy)||1,tch=.012+.006*Math.abs(Math.sin(HL.tt*9));
+    HL.ball.x=q.x+dx/dl*tch;HL.ball.y=q.y+dy/dl*tch;HL.ball.h=0;}
+  if(a.t==='duel'){const q=HL.pos[c.k][a.p],dq=HL.pos[c.o][a.d],sw=Math.sin(HL.pt*11)*.008;
+    q.x=a.at0.x+sw;dq.x+= (q.x-dq.x)*.0+0;HL.ball.x=q.x+(dq.x<q.x?.01:-.01);HL.ball.y=q.y+(HL.pos[c.o][0].y<.5?-.012:.012);HL.ball.h=0;
+    if(!a.saidHalf&&p>.15){a.saidHalf=1;}}
   if(a.t==='shot'){const q=HL.pos[c.k][a.p];if(a.kind==='pen'&&p<.8){q.y+=(c.k===0?-1:1)*dt*.02;}}
   if(a.t==='out'){
     const tgt=a.kind==='post'&&p>.6?null:a.w;
@@ -1342,6 +1370,10 @@ function tick(dt){
   }
   moveTeams(dt,c.k);
   if(p>=1){
+    if(a.t==='duel'){HL.duel=null;if(a.sayEnd)feed(a.sayEnd);
+      if(!a.win){HL.duelLost=[c.o,a.d];HL.carrier=[c.o,a.d];try{SND.ooh();}catch(e){}}
+      else{HL.flash={x:HL.pos[c.k][a.p].x,y:HL.pos[c.k][a.p].y,t:HL.tt};HL.over[c.o+':'+a.d]={x:HL.pos[c.o][a.d].x,y:HL.pos[c.o][a.d].y+(HL.pos[c.o][0].y<.5?-.03:.03),t:.6};}
+      startAct();return;}
     if(a.t==='out'){
       if(a.kind==='goal'){HL.score[c.k]++;board();HL.net={k:c.k,x:a.w.x,t:0};HL.cele=a.shooter;}
       feed(a.say);if(a.kind==='goal'&&c.e.text)feed(c.e.text);
@@ -1351,7 +1383,7 @@ function tick(dt){
       try{a.kind==='goal'?SND.goal():SND.ooh();}catch(e){}
       HL.dive=0;HL.phase='after';HL.pt=0;return;
     }
-    if(a.t==='pass'||a.t==='cross')HL.carrier=[c.k,a.to];
+    if(a.t==='pass'||a.t==='cross'){HL.carrier=[c.k,a.to];HL.lastPass={a:a.from0,b:{x:a.w.x,y:a.w.y},k:c.k,t:HL.tt};}
     startAct();
   }
 }
@@ -1432,6 +1464,14 @@ function draw(){
   if(HL.carrier)key.push(HL.carrier.join(':'));
   if(c&&HL.phase==='act'){const a=c.acts[HL.ai];if(a&&(a.t==='pass'||a.t==='cross'))key.push(c.k+':'+a.to);if(a&&a.t==='out')key.push(c.k+':'+a.shooter);}
   if(HL.cele!=null&&HL.phase==='after'&&c)key.push(c.k+':'+HL.cele);
+  if(HL.duel){key.push(HL.duel.a.join(':'),HL.duel.d.join(':'));}
+  // pas çizgisi: oynanan pas (kesik çizgi + ok), biten pas kısa süre soluk kalır
+  const arrow=(a,b,col,al)=>{const x1=X(a.x),y1=Y(a.y),x2=X(b.x),y2=Y(b.y),an=Math.atan2(y2-y1,x2-x1);g.save();g.globalAlpha=al;g.strokeStyle=col;g.fillStyle=col;g.lineWidth=Math.max(2,W/170);g.setLineDash([7,6]);
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);const L=Math.max(9,W/45);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-L*Math.cos(an-.4),y2-L*Math.sin(an-.4));g.lineTo(x2-L*Math.cos(an+.4),y2-L*Math.sin(an+.4));g.closePath();g.fill();g.restore();};
+  if(c&&HL.phase==='act'){const a=c.acts[HL.ai];if(a&&(a.t==='pass'||a.t==='cross')&&a.from0&&a.w)arrow(a.from0,a.w,'#fff',.85);
+    if(a&&a.t==='drib'&&a.w){const q=HL.pos[c.k][a.p];arrow(q,a.w,cols[c.k],.55);}}
+  if(HL.resetLine&&c){const a0=c.acts[0],who=a0&&(a0.from??a0.p);const tq=who!=null?HL.pos[c.k][who]:null;if(tq)arrow(HL.resetLine.a,tq,cols[c.k],.8);}
+  if(HL.lastPass&&HL.tt-HL.lastPass.t<.7)arrow(HL.lastPass.a,HL.lastPass.b,'#fff',.6*(1-(HL.tt-HL.lastPass.t)/.7));
   // top izi
   HL.trail.push({x:HL.ball.x,y:HL.ball.y});if(HL.trail.length>14)HL.trail.shift();
   HL.trail.forEach((p,i)=>{g.fillStyle=`rgba(255,255,255,${i/40})`;g.beginPath();g.arc(X(p.x),Y(p.y),2,0,7);g.fill();});
@@ -1448,6 +1488,7 @@ function draw(){
     if(i===0)g.fillStyle='#222';g.font=`800 ${Math.round(r*1.05)}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(HL.nums[tk][i],0,1);
     g.restore();
     if(key.includes(tk+':'+i)){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(x,y,r+4,0,7);g.stroke();}
+    if(HL.duel&&((HL.duel.a[0]===tk&&HL.duel.a[1]===i)||(HL.duel.d[0]===tk&&HL.duel.d[1]===i))){const pr=r+6+Math.abs(Math.sin(HL.tt*10))*4;g.strokeStyle='#ffd23f';g.lineWidth=3;g.beginPath();g.arc(x,y,pr,0,7);g.stroke();}
   });
   drawLabels(g,spots,r,W,H,cols);
   // top: yükseldikçe büyür, gölgesi ayrılır
@@ -1455,6 +1496,15 @@ function draw(){
   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(X(HL.ball.x)+2+bh*PW*.6,Y(HL.ball.y)+3+bh*PH*.6,br*.9,br*.6,0,0,7);g.fill();
   g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=1.5;g.beginPath();g.arc(X(HL.ball.x),Y(HL.ball.y),br,0,7);g.fill();g.stroke();
   g.fillStyle='#111';g.beginPath();g.arc(X(HL.ball.x),Y(HL.ball.y),br*.35,0,7);g.fill();
+  // ikili mücadele işareti ve çalım parıltısı
+  if(HL.duel){const A1=HL.pos[HL.duel.a[0]][HL.duel.a[1]],B1=HL.pos[HL.duel.d[0]][HL.duel.d[1]],mx2=X((A1.x+B1.x)/2),my2=Y((A1.y+B1.y)/2)-r*2.2;
+    g.font=`800 ${Math.round(W*.034)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';const tx='İKİLİ MÜCADELE',tw=g.measureText(tx).width+12;
+    g.fillStyle='rgba(0,0,0,.75)';g.fillRect(mx2-tw/2,my2-W*.024,tw,W*.048);g.fillStyle='#ffd23f';g.fillText(tx,mx2,my2+1);}
+  if(HL.flash&&HL.tt-HL.flash.t<.6){const k2=(HL.tt-HL.flash.t)/.6;g.strokeStyle=`rgba(255,210,63,${1-k2})`;g.lineWidth=3;g.beginPath();g.arc(X(HL.flash.x),Y(HL.flash.y),r*(1.5+k2*2.5),0,7);g.stroke();}
+  // pozisyonlar arası geçiş: dakika ve hücum eden takım
+  if(c&&HL.phase==='reset'&&HL.ht!==1){const al=Math.min(1,HL.pt*3);g.save();g.globalAlpha=al;const tx=Math.round(HL.minute)+"'  "+HL.T[c.k].name.toLocaleUpperCase('tr')+' HÜCUMDA '+(Y(W2(c.k,.5,1).y)<H/2?'▲':'▼');
+    g.font=`800 ${Math.round(W*.045)}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(tx).width+24,bh=W*.075;
+    g.fillStyle='rgba(0,0,0,.72)';g.fillRect(W/2-tw/2,H*.5-bh/2,tw,bh);g.fillStyle=cols[c.k];g.fillRect(W/2-tw/2,H*.5-bh/2,6,bh);g.fillStyle='#fff';g.fillText(tx,W/2+3,H*.5+1);g.restore();}
   if(HL.banner){const age=(performance.now()-HL.banner.t0)/1000,sc=Math.min(1,age*4);
     g.save();g.translate(W/2,H*.5);g.scale(sc,sc);g.font=`800 ${Math.round(W*(HL.banner.goal?.2:.13))}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';
     g.lineWidth=8;g.strokeStyle='rgba(0,0,0,.65)';g.strokeText(HL.banner.t,0,0);g.fillStyle=HL.banner.goal?cols[HL.banner.k]:'#fff';g.fillText(HL.banner.t,0,0);g.restore();}
