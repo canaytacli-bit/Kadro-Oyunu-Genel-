@@ -272,6 +272,21 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .lgRow.g1 .rk,.lgRow.g2 .rk,.lgRow.g3 .rk{font-size:22px}
 .lgRow.meR{outline:2px solid var(--chalk)}
 .elo{font-weight:800}.elo.up{color:#3fcf6b}.elo.dn{color:#ff8a80}
+
+.lgWrap{text-align:center;margin-top:14px}
+.lgBtn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:999px;background:linear-gradient(135deg,rgba(242,201,76,.18),rgba(242,201,76,.05));color:#f2c94c;border:1.5px solid rgba(242,201,76,.55);font-weight:700}
+.frAdd{display:grid;grid-template-columns:1fr auto;gap:8px}
+.chips button.pick.on{border-color:#f2c94c;background:rgba(242,201,76,.12)}
+.lgInfo{color:var(--mute);font-size:14px;text-align:center;margin:2px 0 10px}
+.lgT{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.lgT th{color:var(--mute);font-weight:600;font-size:12px;padding:4px 3px;text-align:center}
+.lgT td{padding:6px 3px;text-align:center;border-top:1px solid var(--line)}
+.lgT td.nm{text-align:left;display:flex;align-items:center;gap:6px;font-weight:600}
+.lgT tr.me td{background:rgba(255,255,255,.05)}.lgT td.p{font-weight:800;color:#f2c94c}
+.lgChamp{text-align:center;background:linear-gradient(135deg,rgba(242,201,76,.25),rgba(242,201,76,.05));border:1px solid rgba(242,201,76,.5);border-radius:14px;padding:12px;margin:8px 0}
+.fx{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:13.5px;padding:5px 2px;border-top:1px solid var(--line)}
+.fx .h{text-align:right}.fx .sc{font-weight:800;min-width:46px;text-align:center}
+.fx.mine{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -303,6 +318,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
       <button data-v="pvp" class="noAccMode">Aynı telefonda</button>
       <button data-v="online" class="noAccMode">Online, farklı telefon</button>
     </div>
+    <div class="lgWrap" id="lgWrap"><button id="lgBtn" class="lgBtn">🏟️ Kendi Ligini Kur</button></div>
     <div id="diffBox">
       <p class="tokNote" style="margin-top:4px">🎮 <b>Demo modu (bilgisayara karşı):</b> ücretsiz ve sınırsız. 4 sabit sorudan biri gelir (hangisi olduğu maça başlayınca açılır) ve yapay zeka çalışmaz; oyuncular oyunun içindeki sınırlı bir listeden kontrol edilir. <b>11 mevkiyi de doğru oyuncuyla doldurursan maçı sen kazanırsın.</b></p>
       <div class="lbl">Bilgisayarın zorluğu</div>
@@ -422,6 +438,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="lbl">Rakibinin kullanıcı adı</div>
     <input type="text" id="invUser" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Kullanıcı adı yaz">
     <div id="invSug" class="chips"></div>
+    <div id="invFrBox" style="display:none"><div class="lbl">Arkadaşların</div><div id="invFr" class="chips"></div></div>
     <div id="invRecentBox"><div class="lbl">Son rakiplerin</div><div id="invRecent" class="chips"></div></div>
     <div class="lbl">Kadro kurma süresi (iki taraf için de)</div>
     <div class="seg" id="invTime"><button data-v="120">2 dk</button><button data-v="180" class="on">3 dk</button><button data-v="300">5 dk</button><button data-v="0">Süresiz</button></div>
@@ -470,6 +487,58 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div id="ligList" class="mlist" style="margin-top:10px"></div>
     <button class="ghost" id="ligBack" style="width:100%;margin-top:12px">Geri</button>
   </div>
+</section>
+<section id="frd" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:6px">👥 Arkadaşlarım</h2>
+    <div class="lbl">Kullanıcı adıyla arkadaş ekle</div>
+    <div class="frAdd"><input type="text" id="frUser" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Kullanıcı adı yaz"><button id="frGo" class="sm">Ekle</button></div>
+    <div id="frSug" class="chips"></div>
+    <div id="frMsg" class="lbl"></div>
+    <div id="frList"></div>
+    <button class="ghost" id="frBack" style="width:100%;margin-top:12px">Geri</button>
+  </div>
+</section>
+<section id="lgs" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:4px">🏟️ Liglerim</h2>
+    <p class="lgInfo">Arkadaşlarınla kendi ligini kur. En az 3 kişi gerekir. Kurmak ücretsiz.</p>
+    <button id="lgsNew" style="width:100%">＋ Yeni lig kur</button>
+    <div id="lgsMsg" class="lbl"></div>
+    <div id="lgsList"></div>
+    <button class="ghost" id="lgsBack" style="width:100%;margin-top:12px">Geri</button>
+  </div>
+</section>
+<section id="lgNew" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:8px">Yeni lig kur</h2>
+    <div class="lbl">Lig adı</div>
+    <input type="text" id="lnName" maxlength="40" placeholder="Örn. Cuma Ligi">
+    <div class="lbl">Lig türü</div>
+    <div class="seg" id="lnMode"><button data-v="fun" class="on">Eğlencesine</button><button data-v="pool">Ödül havuzlu</button></div>
+    <div id="lnPoolBox" style="display:none">
+      <div class="lbl">Giriş ücreti (kişi başı, havuza girer)</div>
+      <div class="seg" id="lnEntry"><button data-v="5">5</button><button data-v="10" class="on">10</button><button data-v="20">20</button><button data-v="50">50</button></div>
+      <div class="lbl">Ödül dağılımı</div>
+      <div class="seg" id="lnSplit"><button data-v="all" class="on">Birinci hepsini alır</button><button data-v="top3">İlk 3: %60 / %30 / %10</button></div>
+    </div>
+    <div class="lbl">Herkes herkesle kaç kez oynasın?</div>
+    <div class="seg" id="lnLegs"><button data-v="1" class="on">1 kez</button><button data-v="2">2 kez</button><button data-v="3">3 kez</button><button data-v="4">4 kez</button></div>
+    <div class="lbl">Maç sıklığı</div>
+    <div class="seg" id="lnTempo" style="grid-auto-flow:row;grid-template-columns:1fr 1fr"><button data-v="gun1" class="on">Günde 1 maç</button><button data-v="gunhep">Her gün herkesle 1 maç</button><button data-v="gun2">2 günde 1 maç</button><button data-v="hafta">Haftada 1 maç</button></div>
+    <div class="lbl">Maç başı kadro kurma süresi</div>
+    <div class="seg" id="lnTime"><button data-v="300">5 dk</button><button data-v="600" class="on">10 dk</button><button data-v="1200">20 dk</button><button data-v="3600">1 saat</button></div>
+    <div class="lbl">Davet edeceğin arkadaşlar (en az 2)</div>
+    <div id="lnFr" class="chips"></div>
+    <div id="lnSum" class="tokNote"></div>
+    <div id="lnMsg" class="lbl"></div>
+    <button id="lnGo" style="width:100%;margin-top:6px">Ligi kur ve davet gönder</button>
+    <button class="ghost" id="lnBack" style="width:100%;margin-top:8px">Geri</button>
+  </div>
+</section>
+<section id="lgV" class="screen">
+  <div class="card"><div id="lgVBody"></div><div id="lgVMsg" class="lbl"></div>
+    <button class="ghost" id="lgVBack" style="width:100%;margin-top:12px">Liglerime dön</button></div>
 </section>
 <!-- DAVET GÖNDERİLDİ -->
 <section id="sent" class="screen">
@@ -1264,7 +1333,7 @@ function renderResult(){
   if(!HL||HL.reduced)revealResult();else{HL.playing=true;syncBtns();loop();}
   const guest=S.mode==='online'&&NET&&!NET.host;
   $('nextBtn').style.display=$('againBtn').style.display=guest?'none':'';
-  $('nextBtn').textContent=S.mode==='async'?(isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';
+  $('nextBtn').textContent=S.mode==='async'?(S.asy&&S.asy.view&&S.asy.view.league?'Lige dön':isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';
   $('resNote').textContent=guest?'Yeni turu odayı kuran başlatacak, bekle.':'';if(!$('resRest').hidden)eloNote();
   show('result');
 }
@@ -1496,7 +1565,7 @@ SND.menuCheer=function(){if(!this.ctx||!this.on)return;const c=this.ctx,t=this.t
   for(let i=0;i<34;i++){const tt=t+.5+Math.random()*2.8,b=c.createBufferSource();b.buffer=this.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100+Math.random()*900;bp.Q.value=1.2;
     const ag=c.createGain(),v=.05+Math.random()*.05;ag.gain.setValueAtTime(0,tt);ag.gain.linearRampToValueAtTime(v,tt+.004);ag.gain.exponentialRampToValueAtTime(.0008,tt+.07);
     b.connect(bp);bp.connect(ag);ag.connect(this.master);b.start(tt,Math.random()*2);b.stop(tt+.09);}};
-const MENU_SCREENS=['setup','acc','prof','inv','invOpen','sent','mkt','lig'];
+const MENU_SCREENS=['setup','acc','prof','inv','invOpen','sent','mkt','lig','frd','lgs','lgNew','lgV'];
 function menuMusicSync(){try{const cur=document.querySelector('.screen.on');SND.music(!!cur&&MENU_SCREENS.includes(cur.id));}catch(e){}}
 function sndTopSync(){const b=$('sndTop');if(b)b.textContent=SND.on?'🔊 Ses açık':'🔇 Ses kapalı';}
 $('sndTop').onclick=()=>{SND.toggle();sndTopSync();if(!SND.on)SND.music(false);menuMusicSync();};
@@ -1982,7 +2051,7 @@ function draw(){
   if(HL.done){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,H*.42,W,H*.16);g.fillStyle='#fff';g.font=`800 ${Math.round(W*.09)}px "Saira Condensed",Impact,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('MAÇ SONU  '+HL.score.join(' – '),W/2,H*.5);}
 }
 
-$('nextBtn').onclick=()=>{if(S.mode==='async'){if(isRnd()){show('setup');selectMode('random');randomGo();}else asyncRematch();return;}S.custom='';freshKisit();renderSetup();S.mode==='online'?hostRound():startRound();};
+$('nextBtn').onclick=()=>{if(S.mode==='async'&&S.asy&&S.asy.view&&S.asy.view.league){openLeague(S.asy.view.league);return;}if(S.mode==='async'){if(isRnd()){show('setup');selectMode('random');randomGo();}else asyncRematch();return;}S.custom='';freshKisit();renderSetup();S.mode==='online'?hostRound():startRound();};
 $('againBtn').onclick=()=>S.mode==='online'?hostRound():startRound();
 $('homeBtn').onclick=()=>{if(S.mode==='async'){show('setup');renderSetup();accLoad();return;}netLeave();S.tally=[0,0,0];S.teams=[];renderSetup();show('setup');};
 
@@ -2237,7 +2306,7 @@ function renderAsyncBox(){
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>m.role==='inviter'&&m.status==='pending'),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
   let h=RM?`<p style="color:var(--mute);margin-top:0">Tanımadığın, gerçek bir rakiple oyna. Bekleyen bir maç varsa hemen ona katılırsın, yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider.</p><div id="rkBox"></div><div class="lbl" style="margin-top:10px">Kadro kurma süresi</div><div class="seg rtSeg" id="rtSeg">${RT_TIMES.map(t=>`<button data-v="${t[0]}" class="${t[0]===rtPref()?'on':''}">${t[1]}</button>`).join('')}</div><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div>`
-    :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button>`;
+    :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button><button id="abFr" class="ghost" style="width:100%;margin-top:8px">${frBtnTxt()}</button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
   if(ACC.err)h+=`<p class="lbl" style="color:#ff8a80">${esc(ACC.err)}</p>`;
   if(turn.length)h+=`<div class="lbl" style="margin-top:14px">Sıra sende</div><div class="mlist">`+turn.map(m=>row(m,`<button class="sm" data-open="${m.id}">${m.status==='judging'?'Sonucu gör':m.opened_at?'Devam et':'Aç'}</button>`,
@@ -2248,12 +2317,12 @@ function renderAsyncBox(){
       return row(m,`<button class="ghost sm" data-open="${m.id}">İzle</button>`,`<span class="${w?'win':'lose'}">${w?'Kazandın':'Kaybettin'}</span>${m.elo!=null?' '+eloTag(m.elo):''} · ${esc(s[me])}–${esc(s[1-me])} · ${esc(m.kisit||'')}`);}).join('')+`</div>`;
   if(!ACC.loading&&!L.length)h+=`<p style="color:var(--mute);margin-top:12px">${RM?'Henüz tek kişilik maçın yok. "Oyun bul"a bas.':'Henüz maçın yok. Bir arkadaşına davet at, o da hesabını açsın.'}</p>`;
   box.innerHTML=h;
-  if($('abNew'))$('abNew').onclick=()=>openInvite('');
+  if($('abNew'))$('abNew').onclick=()=>openInvite('');if($('abFr')){$('abFr').onclick=()=>openFriends('setup');if(!FR.data)frLoad();}
   if($('rbGo'))$('rbGo').onclick=randomGo;if($('rtSeg'))seg($('rtSeg'),v=>LS.set('kd-rt-time',v));if($('rkBox')){rkRender();if(!LIG)ligLoad();}
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));
 }
 async function accLoad(){
-  if(!HAS_ACC||!ACC.me)return;ACC.loading=true;walLoad();
+  if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();ACC.loading=true;walLoad();
   try{ACC.list=await rpc('kd_my_matches',{p_token:ACC.token})||[];ACC.err='';
     // açılışta sıra bizdeyse doğrudan davetli maç bölümünü göster
     if(!ACC.shownOnce){ACC.shownOnce=1;const TL=myTurnList();if(TL.length&&$('setup').classList.contains('on')&&S.mode!=='async'&&S.mode!=='random'){selectMode(TL.some(m=>!m.random)?'async':'random');}}}
@@ -2300,11 +2369,12 @@ async function openInvite(opp){
   if(!ACC.me){openAcc('reg');return;}
   INV.opp=opp||'';$('invUser').value=INV.opp;$('invSug').innerHTML='';accMsg('invMsg','');show('inv');
   $('invRecentBox').style.display='none';
+  frLoad().then(D=>{if(D&&D.friends.length){$('invFrBox').style.display='';$('invFr').innerHTML=D.friends.map(chipHTML).join('');chipWire('invFr');}else $('invFrBox').style.display='none';});
   invCostRender();walLoad().then(invCostRender);
   try{const rec=await rpc('kd_recent_opponents',{p_token:ACC.token});if(rec&&rec.length){$('invRecentBox').style.display='';$('invRecent').innerHTML=rec.map(chipHTML).join('');chipWire('invRecent');}}catch(e){}
 }
 const chipHTML=u=>`<button data-u="${esc(u.username)}" class="${normN(u.username)===normN(INV.opp)?'on':''}">${shirtSVG(u,26)}${esc(u.username)}</button>`;
-function chipWire(id){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{INV.opp=b.dataset.u;$('invUser').value=INV.opp;document.querySelectorAll('#invSug button,#invRecent button').forEach(x=>x.classList.toggle('on',x.dataset.u===INV.opp));});}
+function chipWire(id){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{INV.opp=b.dataset.u;$('invUser').value=INV.opp;document.querySelectorAll('#invSug button,#invRecent button,#invFr button').forEach(x=>x.classList.toggle('on',x.dataset.u===INV.opp));});}
 function invSearch(){clearTimeout(INV.t);const q=$('invUser').value.trim();INV.opp=q;if(!q){$('invSug').innerHTML='';return;}
   INV.t=setTimeout(async()=>{try{const L=await rpc('kd_find_users',{p_token:ACC.token,p_q:q});if($('invUser').value.trim()!==q)return;
     $('invSug').innerHTML=L&&L.length?L.map(chipHTML).join(''):`<span class="lbl">Bu adla başlayan kullanıcı yok.</span>`;chipWire('invSug');}catch(e){}},300);}
@@ -2371,7 +2441,7 @@ async function asyncFinish(){
       show('sent');accLoad();
     }else{
       const m=await rpc('kd_submit_team',{p_token:ACC.token,p_id:a.view.id,p_team:teamJSON(S.teams[1])});
-      LS.set(DRAFT(a.view.id),'');runJudge(m);
+      LS.set(DRAFT(a.view.id),'');if(m.league&&m.status!=='judging'){lgSubmitted(m);return;}runJudge(m);
     }
   }catch(e){
     $('judgeTitle').textContent='Gönderilemedi';$('judgeLine').innerHTML=`${esc(e.message)}<br><br><button id="afRetry">Tekrar dene</button>`;
@@ -2398,6 +2468,136 @@ function ligRender(){const L=LIG&&LIG.top||[],me=LIG&&LIG.me,md=['🥇','🥈','
   $('ligMe').innerHTML=me?`<div class="rkCard" style="margin-top:6px"><div style="font-size:30px">⭐</div><div><small>Senin puanın</small><div class="rkN">${me.rating}</div><small>${me.rank?`Sıran: <b>${me.rank}</b> / ${me.total} · ${me.played} maç, ${me.won} galibiyet`:'Henüz tek kişilik maç oynamadın'}</small></div><span></span></div>`:'';
   $('ligList').innerHTML=!LIG?'<p class="lbl">Yükleniyor...</p>':!L.length?'<p class="lbl" style="text-align:center">Henüz kimse tek kişilik maç bitirmedi. İlk sen ol!</p>'
     :L.map(t=>`<div class="lgRow ${t.rank<=3?'g'+t.rank:''} ${t.me?'meR':''}"><div class="rk">${t.rank<=3?md[t.rank-1]:t.rank}</div>${shirtSVG(t,30)}<div><b>${esc(t.username)}</b><small>${t.played} maç · ${t.won}G ${t.lost}M</small></div><div class="pt">${t.rating}</div></div>`).join('');}
+
+// =====================================================================
+// ARKADAŞLAR VE KENDİ LİGİNİ KUR
+// =====================================================================
+var FR={data:null,back:'setup',t:0},LG={list:[],cur:null,back:null,sel:new Set(),f:{mode:'fun',entry:10,split:'all',legs:1,tempo:'gun1',time:600}};
+const fmtD=s=>{try{return new Date(s).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+const TEMPO_TXT={gun1:'Günde 1 maç',gunhep:'Her gün herkesle 1 maç',gun2:'2 günde 1 maç',hafta:'Haftada 1 maç'};
+async function frLoad(){if(!HAS_ACC||!ACC.me)return null;try{FR.data=await rpc('kd_friends',{p_token:ACC.token});}catch(e){}
+  if($('frd').classList.contains('on'))frRender();if($('lgNew').classList.contains('on'))lnRender();badgeLg();
+  if($('setup').classList.contains('on')&&S.mode==='async'&&$('abFr'))$('abFr').innerHTML=frBtnTxt();return FR.data;}
+function frBtnTxt(){const n=FR.data&&FR.data.incoming.length;return '👥 Arkadaşlarım'+(n?`<span class="badge">${n}</span>`:'');}
+function openFriends(back){if(!ACC.me){openAcc('login');return;}FR.back=back||'setup';$('frUser').value='';$('frSug').innerHTML='';accMsg('frMsg','');frRender();show('frd');frLoad();}
+function frRender(){const D=FR.data,el=$('frList');if(!D){el.innerHTML='<p class="lbl">Yükleniyor...</p>';return;}
+  const row=(u,right,sub)=>`<div class="mrow">${shirtSVG(u,32)}<div><b>${esc(u.username)}</b>${sub?`<small>${sub}</small>`:''}</div><div style="display:flex;gap:6px">${right}</div></div>`;
+  let h='';
+  if(D.incoming.length)h+=`<div class="lbl" style="margin-top:12px">Arkadaşlık istekleri</div><div class="mlist">`+D.incoming.map(u=>row(u,`<button class="sm" data-acc="${esc(u.username)}">Kabul</button><button class="sm ghost" data-rej="${esc(u.username)}">✕</button>`,'Seni arkadaş olarak eklemek istiyor')).join('')+'</div>';
+  h+=`<div class="lbl" style="margin-top:12px">Arkadaşların (${D.friends.length})</div>`;
+  h+=D.friends.length?`<div class="mlist">`+D.friends.map(u=>row(u,`<button class="sm" data-inv="${esc(u.username)}">Maç daveti</button><button class="sm ghost" data-del="${esc(u.username)}" title="Arkadaşlıktan çıkar">✕</button>`,u.rating?u.rating+' puan':'')).join('')+'</div>'
+    :`<p style="color:var(--mute);text-align:center">Henüz arkadaşın yok. Yukarıya arkadaşının kullanıcı adını yaz. O kabul edince listende görünür.</p>`;
+  if(D.outgoing.length)h+=`<div class="lbl" style="margin-top:12px">Cevap bekleyen isteklerin</div><div class="mlist">`+D.outgoing.map(u=>row(u,`<button class="sm ghost" data-del="${esc(u.username)}">Geri al</button>`,'Kabul etmesi bekleniyor')).join('')+'</div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>frAct('kd_friend_answer',{p_username:b.dataset.acc,p_accept:true},b.dataset.acc+' artık arkadaşın ✓'));
+  el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>frAct('kd_friend_answer',{p_username:b.dataset.rej,p_accept:false},''));
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>frAct('kd_friend_remove',{p_username:b.dataset.del},''));
+  el.querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>openInvite(b.dataset.inv));
+}
+async function frAct(fn,args,okMsg){try{FR.data=await rpc(fn,Object.assign({p_token:ACC.token},args));accMsg('frMsg',okMsg);}catch(e){accMsg('frMsg',e.message,1);}frRender();badgeLg();}
+async function frAdd(){const u=$('frUser').value.trim();if(!u)return;$('frGo').disabled=true;
+  try{const before=FR.data;FR.data=await rpc('kd_friend_add',{p_token:ACC.token,p_username:u});
+    const isF=FR.data.friends.some(x=>normN(x.username)===normN(u));accMsg('frMsg',isF?u+' artık arkadaşın ✓':u+' kullanıcısına arkadaşlık isteği gönderildi. Kabul edince listende görünecek.');
+    $('frUser').value='';$('frSug').innerHTML='';}catch(e){accMsg('frMsg',e.message,1);}finally{$('frGo').disabled=false;}frRender();}
+function frSearch(){clearTimeout(FR.t);const q=$('frUser').value.trim();if(!q){$('frSug').innerHTML='';return;}
+  FR.t=setTimeout(async()=>{try{const L=await rpc('kd_find_users',{p_token:ACC.token,p_q:q});if($('frUser').value.trim()!==q)return;
+    $('frSug').innerHTML=L&&L.length?L.map(u=>`<button data-u="${esc(u.username)}">${shirtSVG(u,26)}${esc(u.username)}</button>`).join(''):`<span class="lbl">Bu adla başlayan kullanıcı yok.</span>`;
+    $('frSug').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('frUser').value=b.dataset.u;frAdd();});}catch(e){}},300);}
+// ---- ligler
+function badgeLg(){const b=$('lgBtn');if(!b)return;const n=(LG.list||[]).reduce((a,l)=>a+(l.my_status==='invited'?1:0)+(+l.todo||0),0);b.innerHTML='🏟️ Kendi Ligini Kur'+(n?`<span class="badge">${n}</span>`:'');}
+async function lgLoad(){if(!HAS_ACC||!ACC.me)return;try{LG.list=await rpc('kd_my_leagues',{p_token:ACC.token})||[];}catch(e){accMsg('lgsMsg',e.message,1);}badgeLg();if($('lgs').classList.contains('on'))lgsRender();}
+function openLeagues(){if(!ACC.me){openAcc('reg');return;}accMsg('lgsMsg','');lgsRender();show('lgs');lgLoad();}
+function lgModeTxt(l){return l.mode==='pool'?`Ödül havuzu: <b>${l.pot} <i class="tok"></i></b> · giriş ${l.entry} <i class="tok"></i>`:'Eğlencesine · her maç 1 <i class="tok"></i>';}
+function lgsRender(){const L=LG.list||[],el=$('lgsList');
+  const st={forming:'Oyuncular bekleniyor',active:'Devam ediyor',done:'Bitti'};
+  const inv=L.filter(l=>l.my_status==='invited'),mine=L.filter(l=>l.my_status!=='invited');
+  let h='';
+  if(inv.length)h+=`<div class="lbl" style="margin-top:14px">Lig davetleri</div><div class="mlist">`+inv.map(l=>`<div class="mrow"><span class="ico">🏟️</span><div><b>${esc(l.name)}</b><small>${esc(l.owner)} seni davet etti · ${lgModeTxt(l)}</small></div><button class="sm" data-open="${l.id}">Gör</button></div>`).join('')+'</div>';
+  if(mine.length)h+=`<div class="lbl" style="margin-top:14px">Liglerin</div><div class="mlist">`+mine.map(l=>`<div class="mrow"><span class="ico">${l.status==='done'?'🏆':'🏟️'}</span><div><b>${esc(l.name)}</b><small>${st[l.status]||''} · ${l.joined} oyuncu${l.todo?` · <b style="color:var(--warn)">${l.todo} maçın hazır</b>`:''}</small></div><button class="sm ${l.todo?'':'ghost'}" data-open="${l.id}">Aç</button></div>`).join('')+'</div>';
+  if(!L.length)h+=`<p style="color:var(--mute);text-align:center;margin-top:14px">Henüz bir ligde değilsin. Yeni bir lig kur ve arkadaşlarını davet et.</p>`;
+  el.innerHTML=h;el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLeague(b.dataset.open));}
+// ---- yeni lig
+async function openLgNew(){if(!ACC.me){openAcc('login');return;}LG.sel=new Set();accMsg('lnMsg','');lnRender();show('lgNew');await frLoad();lnRender();}
+function lnRender(){const F=LG.f,D=FR.data;
+  $('lnPoolBox').style.display=F.mode==='pool'?'':'none';
+  const fr=D?D.friends:[];
+  $('lnFr').innerHTML=!D?'<span class="lbl">Yükleniyor...</span>':fr.length?fr.map(u=>`<button class="pick ${LG.sel.has(u.username)?'on':''}" data-u="${esc(u.username)}">${shirtSVG(u,26)}${esc(u.username)}${LG.sel.has(u.username)?' ✓':''}</button>`).join('')
+    :`<span class="lbl">Arkadaş listen boş. Önce <a href="#" id="lnAddFr">arkadaş ekle</a>.</span>`;
+  $('lnFr').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;LG.sel.has(u)?LG.sel.delete(u):LG.sel.size<9&&LG.sel.add(u);lnRender();});
+  if($('lnAddFr'))$('lnAddFr').onclick=e=>{e.preventDefault();openFriends('lgNew');};
+  const n=LG.sel.size+1,per=(n-1)*F.legs,rounds=(n%2?n:n-1)*F.legs,days=F.tempo==='gunhep'?F.legs:F.tempo==='gun2'?rounds*2:F.tempo==='hafta'?rounds*7:rounds;
+  $('lnSum').innerHTML=n<3?'Lig için sen dahil en az 3 kişi gerekir.':
+    `<b>${n} oyuncu</b> (hepsi katılırsa): herkes <b>${per} maç</b> yapar. Lig yaklaşık <b>${days} gün</b> sürer. Bir maçı zamanında kurmayan hükmen 3-0 kaybeder.<br>`+
+    (F.mode==='pool'?`Herkes katılırken <b>${F.entry} <i class="tok"></i></b> öder (sen kurarken). Havuz ${F.entry*n} <i class="tok"></i> olur; lig bitince ${F.split==='all'?'birinci hepsini alır':'ilk üçe %60 / %30 / %10 dağıtılır'}. Maçlar ayrıca ücretsiz.`
+      :`Giriş ücreti yok. Her oyuncu her maçını açarken <b>1 <i class="tok"></i></b> öder.`)+`<br>Ligi kurmak ücretsiz. Kurduktan sonra en az 3 kişi katılınca "Ligi başlat"a basarsın.`;}
+async function lnGo(){const F=LG.f,name=$('lnName').value.trim();
+  if(name.length<2){accMsg('lnMsg','Lige bir ad ver.',1);return;}
+  if(LG.sel.size<2){accMsg('lnMsg','En az 2 arkadaşını seç (sen dahil en az 3 kişi).',1);return;}
+  $('lnGo').disabled=true;accMsg('lnMsg','Lig kuruluyor...');
+  try{const j=await rpc('kd_league_create',{p_token:ACC.token,p_name:name,p_mode:F.mode,p_entry:F.entry,p_split:F.split,p_legs:F.legs,p_tempo:F.tempo,p_time:F.time,p_members:[...LG.sel]});
+    if(j.wallet){WAL=j.wallet;walRender();}$('lnName').value='';lgLoad();openLeague(j.id);}
+  catch(e){accMsg('lnMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('lnMsg',null,'lgNew',F.entry);}finally{$('lnGo').disabled=false;}}
+// ---- lig sayfası
+async function openLeague(id){if(!ACC.me){openAcc('login');return;}accMsg('lgVMsg','');if(!LG.cur||LG.cur.id!==id){LG.cur={id,loading:1};}lgVRender();show('lgV');
+  try{LG.cur=await rpc('kd_league_get',{p_token:ACC.token,p_id:id});}catch(e){accMsg('lgVMsg',e.message,1);}lgVRender();lgLoad();}
+function lgVRender(){const L=LG.cur,el=$('lgVBody');if(!L||L.loading){el.innerHTML='<p class="lbl">Yükleniyor...</p>';return;}
+  const me=ACC.me.username,joined=(L.members||[]).filter(m=>m.status==='joined');
+  let h=`<h2 style="text-align:center;margin-bottom:2px">🏟️ ${esc(L.name)}</h2><p class="lgInfo">Kurucu: ${esc(L.owner)} · ${lgModeTxt(L)}${L.mode==='pool'?` · ${L.split==='all'?'birinci hepsini alır':'ilk 3: %60/%30/%10'}`:''}<br>Herkesle ${L.legs} kez · ${TEMPO_TXT[L.tempo]} · kadro süresi ${Math.round(L.time_limit/60)} dk</p>`;
+  if(L.status==='forming'){
+    const stx={joined:'✅ Katıldı',invited:'⏳ Davet edildi',declined:'❌ Reddetti',left:'↩️ Ayrıldı'};
+    h+=`<div class="lbl">Oyuncular (${joined.length} katıldı)</div><div class="mlist">`+L.members.map(m=>`<div class="mrow">${shirtSVG(m,30)}<div><b>${esc(m.username)}</b></div><small>${stx[m.status]||''}</small></div>`).join('')+'</div>';
+    if(L.my_status==='invited')h+=`<p class="tokNote" style="text-align:center">${L.entry?`Katılmak için <b>${L.entry} <i class="tok"></i></b> giriş ücreti havuza girer. Lig başlamadan ayrılırsan geri alırsın.`:'Katılmak ücretsiz. Her maçını açarken 1 token ödersin.'}</p><button id="lvJoin" style="width:100%">Lige katıl${L.entry?` · ${L.entry} <i class="tok"></i>`:''}</button><button class="ghost" id="lvNo" style="width:100%;margin-top:8px">Reddet</button>`;
+    else if(L.is_owner)h+=`<p class="tokNote" style="text-align:center">${joined.length<3?'Başlatmak için en az 3 kişinin katılması gerekiyor. Arkadaşların "Kendi Ligini Kur" bölümünden daveti kabul edebilir.':'Hazırsan ligi başlat. Katılmayanlar ligden çıkar, fikstür hemen oluşur ve ilk maçlar açılır.'}</p><button id="lvStart" style="width:100%" ${joined.length<3?'disabled':''}>Ligi başlat</button><button class="ghost" id="lvCancel" style="width:100%;margin-top:8px">Ligi iptal et${L.pot?' (tokenler geri verilir)':''}</button>`;
+    else h+=`<p class="tokNote" style="text-align:center">Kurucunun ligi başlatması bekleniyor.</p><button class="ghost" id="lvLeave" style="width:100%">Ligden ayrıl${L.entry?' (tokenin geri verilir)':''}</button>`;
+  }else{
+    if(L.status==='done'&&L.final){const t=L.final.table||[],P=L.final.payouts||[];
+      h+=`<div class="lgChamp"><div style="font-size:34px">🏆</div><b style="font-size:18px">Şampiyon: ${esc(t[0]?t[0].username:'')}</b>${P.length?'<br>'+P.map(p=>`${['🥇','🥈','🥉'][p.place-1]} ${esc(p.username)}: +${p.tokens} <i class="tok"></i>`).join(' · '):''}</div>`;}
+    const T=L.table||[];
+    h+=`<div class="lbl">Puan tablosu</div><table class="lgT"><tr><th>#</th><th style="text-align:left">Oyuncu</th><th>O</th><th>G</th><th>M</th><th>AV</th><th>P</th></tr>`+
+      T.map((r,i)=>`<tr class="${r.username===me?'me':''}"><td>${i<3&&L.status==='done'?['🥇','🥈','🥉'][i]:i+1}</td><td class="nm">${shirtSVG(r,22)}${esc(r.username)}</td><td>${r.o}</td><td>${r.g}</td><td>${r.m}</td><td>${r.av>0?'+':''}${r.av}</td><td class="p">${r.pts}</td></tr>`).join('')+'</table>';
+    const M=L.matches||[],now=new Date(L.now),mine=M.filter(m=>m.mine);
+    const mrow=m=>{const opp=m.side===0?{username:m.away,...m.away_c}:{username:m.home,...m.home_c},my=m.side===0?m.home_done:m.away_done,od=m.side===0?m.away_done:m.home_done;
+      let sub='',btn='';const av=new Date(m.avail_at),dl=new Date(m.deadline);
+      if(m.status==='done'){const s=m.score||[0,0],w=m.winner===m.side;sub=m.forfeit==='both'?'İkiniz de oynamadınız':`<span class="${w?'win':'lose'}">${w?'Kazandın':'Kaybettin'}</span> ${s[m.side]}–${s[1-m.side]}${m.forfeit?' (hükmen)':''}`;btn=m.forfeit?'':`<button class="sm ghost" data-play="${m.id}">İzle</button>`;}
+      else if(m.status==='judging'){sub='İki kadro da hazır';btn=`<button class="sm" data-play="${m.id}">Sonucu gör</button>`;}
+      else if(av>now){sub='🔒 '+fmtD(m.avail_at)+' açılır';}
+      else if(my){sub='Kadron hazır · rakip bekleniyor · son '+fmtD(m.deadline);}
+      else{sub=(od?'Rakibin kadrosunu kurdu · ':'')+'son '+fmtD(m.deadline);btn=`<button class="sm" data-play="${m.id}">${m.my_open?'Devam et':'Kadronu kur'}</button>`;}
+      return `<div class="mrow">${shirtSVG(opp,30)}<div><b>${m.round}. tur · ${esc(opp.username)}</b><small>${sub}</small></div>${btn||'<span></span>'}</div>`;};
+    if(mine.length)h+=`<div class="lbl" style="margin-top:14px">Senin maçların</div><div class="mlist">`+mine.map(mrow).join('')+'</div>';
+    h+=`<details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Tüm fikstür (${M.length} maç)</summary>`+M.map(m=>`<div class="fx ${m.mine?'mine':''}"><span class="h">${esc(m.home)}</span><span class="sc">${m.status==='done'?(m.score||[0,0]).join('–')+(m.forfeit?'*':''):m.round+'. tur'}</span><span>${esc(m.away)}</span></div>`).join('')+`<p class="lbl">* hükmen</p></details>`;
+  }
+  el.innerHTML=h;
+  const act=async(fn,args,after)=>{try{const r=await rpc(fn,Object.assign({p_token:ACC.token,p_id:L.id},args||{}));if(r&&r.wallet){WAL=r.wallet;walRender();}else walLoad();after(r);}catch(e){accMsg('lgVMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('lgVMsg',null,'lgV',L.entry||1);}};
+  if($('lvJoin'))$('lvJoin').onclick=()=>act('kd_league_answer',{p_accept:true},r=>{LG.cur=r;lgVRender();lgLoad();accMsg('lgVMsg','Lige katıldın ✓');});
+  if($('lvNo'))$('lvNo').onclick=()=>act('kd_league_answer',{p_accept:false},()=>{lgLoad();openLeagues();});
+  if($('lvStart'))$('lvStart').onclick=()=>act('kd_league_start',{},r=>{LG.cur=r;lgVRender();lgLoad();accMsg('lgVMsg','Lig başladı! İlk maçlar açıldı.');});
+  if($('lvCancel'))$('lvCancel').onclick=()=>{if($('lvCancel').dataset.sure!=='1'){$('lvCancel').dataset.sure='1';$('lvCancel').textContent='Emin misin? İptal için tekrar bas';return;}act('kd_league_leave',{},()=>{lgLoad();openLeagues();});};
+  if($('lvLeave'))$('lvLeave').onclick=()=>act('kd_league_leave',{},()=>{lgLoad();openLeagues();});
+  el.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>lgPlay(b.dataset.play));
+}
+// ---- lig maçı: aç, kadro kur, teslim et; iki taraf da bitince hakem
+async function lgPlay(mid){
+  const lid=LG.cur&&LG.cur.id;accMsg('lgVMsg','Maç açılıyor...');
+  S.mode='async';S.custom='';freshKisit();
+  let m;try{m=await rpc('kd_league_open',{p_token:ACC.token,p_id:mid,p_kisit:S.kisit});}catch(e){accMsg('lgVMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('lgVMsg',null,'lgV',1);return;}
+  walLoad();accMsg('lgVMsg','');
+  if(m.status==='done'&&m.result){watchMatch(m);return;}
+  if(m.status==='judging'){runJudge(m);return;}
+  if(m.my_done){accMsg('lgVMsg','Kadron hazır, rakibin bekleniyor.');return;}
+  startInviteeBuild(m);
+}
+function lgSubmitted(m){ovl(`<div style="font-size:54px">✅</div><h2>Kadron teslim edildi</h2><p style="color:var(--mute)">${esc(m.opponent.username)} kadrosunu kurunca maç oynanacak. Sonucu lig sayfasında göreceksin.</p><button id="ovX" style="width:100%">Lige dön</button>`);
+  $('ovX').onclick=()=>{ovlClose();openLeague(m.league);};}
+function lgInit(){
+  if(!HAS_ACC){const w=$('lgWrap');if(w)w.style.display='none';return;}
+  $('lgBtn').onclick=openLeagues;$('lgsNew').onclick=openLgNew;$('lgsBack').onclick=()=>{show('setup');renderSetup();};
+  $('lnBack').onclick=openLeagues;$('lnGo').onclick=lnGo;$('lgVBack').onclick=openLeagues;
+  seg($('lnMode'),v=>{LG.f.mode=v;lnRender();});seg($('lnEntry'),v=>{LG.f.entry=+v;lnRender();});seg($('lnSplit'),v=>{LG.f.split=v;lnRender();});
+  seg($('lnLegs'),v=>{LG.f.legs=+v;lnRender();});seg($('lnTempo'),v=>{LG.f.tempo=v;lnRender();});seg($('lnTime'),v=>{LG.f.time=+v;lnRender();});
+  $('frGo').onclick=frAdd;$('frUser').addEventListener('input',frSearch);$('frUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();frAdd();}});
+  $('frBack').onclick=()=>{if(FR.back==='lgNew'){show('lgNew');frLoad();}else{show('setup');renderSetup();}};
+}
 async function asyncSave(r){
   const m=S.asy&&S.asy.view;if(!m)return null;
   try{const v=await rpc('kd_save_result',{p_token:ACC.token,p_id:m.id,p_result:r});S.asy.view=v;accLoad();return v&&v.result?v.result:null;}catch(e){return null;}
@@ -2480,6 +2680,7 @@ async function randomGo(){
 }
 // ---- başlangıç
 function accInit(){
+  lgInit();
   if(!HAS_ACC){accRender();return;}
   $('accBack').onclick=()=>{show('setup');renderSetup();};
   seg($('accSeg'),v=>{accTab=v;accTabRender();accMsg('accMsg','');});
