@@ -53,6 +53,8 @@ for (const [p, st, c, s, e] of C) { const x = by.get(p); if (x && clubName.has(c
 for (const [p, l] of PO) { const x = by.get(p); if (x && !x.pos.includes(l)) x.pos.push(l); }
 for (const [p, l] of NA) { const x = by.get(p); if (x && !x.nat.includes(l)) x.nat.push(l); }
 
+// kontrol: çok bilinen birkaç oyuncu her aşamada var mı
+for (const id of ['Q615', 'Q11571', 'Q507815']) { const x = by.get(id); console.log('check', id, x ? JSON.stringify({ n: x.name, sl: x.sl, b: x.born, c: x.clubs.length }) : 'YOK', 'inP', P.some(r => r[0] === id), 'inC', C.some(r => r[0] === id)); }
 // 2000 sonrası aktif ve (yeterince bilinen ya da Türkiye'de oynamış) oyuncular
 const now = new Date().getFullYear();
 const active = x => x.clubs.some(c => { const e = c.e != null ? c.e : (c.s != null ? now : null); return e != null && e >= 2000; }) || (!x.clubs.length && x.born >= 1978);
