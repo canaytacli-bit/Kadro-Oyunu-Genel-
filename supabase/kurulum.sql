@@ -1,4 +1,4 @@
--- Kadro Düellosu: kullanıcılar ve sıra tabanlı (davetli) maçlar
+-- Kadro Düellosu: kullanıcılar, sıra tabanlı (davetli) maçlar, token ve market
 -- Supabase > SQL Editor'e yapıştırıp "Run" demen yeterli. Birden fazla çalıştırmak zarar vermez.
 create extension if not exists pgcrypto with schema extensions;
 
@@ -147,6 +147,116 @@ begin
     group by u.username, u.color, u.kit order by last desc limit 8) x), '[]'::json);
 end $$;
 
+-- =====================================================================
+-- TOKEN SİSTEMİ VE MARKET
+-- Davet atmak 2 token. Her gün (Türkiye saatiyle gece 00:00'da) 3 hediye token verilir,
+-- kullanılmayan hediye tokenler ertesi güne geçmez. Video ve market tokenleri kalıcıdır.
+-- Harcarken önce hediye tokenler kullanılır.
+-- =====================================================================
+alter table public.kd_users add column if not exists tok_gift int not null default 0;
+alter table public.kd_users add column if not exists tok_gift_day date not null default date '2000-01-01';
+alter table public.kd_users add column if not exists tok_bank int not null default 0;
+alter table public.kd_users add column if not exists ad_day date not null default date '2000-01-01';
+alter table public.kd_users add column if not exists ad_count int not null default 0;
+alter table public.kd_users add column if not exists ad_started_at timestamptz;
+
+-- her token hareketi kaydedilir (kim, ne kadar, neden)
+create table if not exists public.kd_token_log (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  user_id uuid not null references public.kd_users(id) on delete cascade,
+  delta int not null,
+  kind text not null,          -- hediye | video | satin_alma_deneme | davet
+  note text
+);
+create index if not exists kd_token_log_user on public.kd_token_log (user_id, created_at desc);
+alter table public.kd_token_log enable row level security;
+revoke all on public.kd_token_log from anon, authenticated;
+
+create or replace function public.kd_today() returns date
+language sql stable as $$ select (now() at time zone 'Europe/Istanbul')::date $$;
+
+-- günün hediye tokenleri: yeni günse eskiler silinir, 3 yenisi verilir
+create or replace function public.kd_refresh_tokens(p_uid uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  update kd_users set tok_gift = 3, tok_gift_day = kd_today() where id = p_uid and tok_gift_day < kd_today();
+  if found then insert into kd_token_log(user_id, delta, kind) values (p_uid, 3, 'hediye'); end if;
+end $$;
+
+create or replace function public.kd_wallet_of(p_uid uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare u kd_users;
+begin
+  perform kd_refresh_tokens(p_uid);
+  select * into u from kd_users where id = p_uid;
+  return json_build_object('gift', u.tok_gift, 'bank', u.tok_bank, 'total', u.tok_gift + u.tok_bank,
+    'ads_left', greatest(0, 20 - case when u.ad_day = kd_today() then u.ad_count else 0 end),
+    'invite_cost', 2, 'ad_reward', 2);
+end $$;
+
+-- token harca (önce hediye, sonra kalıcı); yetmezse hata
+create or replace function public.kd_spend(p_uid uuid, p_n int, p_kind text, p_note text default null) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare u kd_users; g int;
+begin
+  perform kd_refresh_tokens(p_uid);
+  select * into u from kd_users where id = p_uid for update;
+  if u.tok_gift + u.tok_bank < p_n then
+    raise exception 'Yeterli tokenin yok (% gerekiyor, sende % var). Video izleyerek ya da marketten token alabilirsin.', p_n, u.tok_gift + u.tok_bank;
+  end if;
+  g := least(u.tok_gift, p_n);
+  update kd_users set tok_gift = tok_gift - g, tok_bank = tok_bank - (p_n - g) where id = p_uid;
+  insert into kd_token_log(user_id, delta, kind, note) values (p_uid, -p_n, p_kind, p_note);
+end $$;
+
+create or replace function public.kd_wallet(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  return kd_wallet_of(me);
+end $$;
+
+-- video başladı (ödül ancak video bitince, en az 14 saniye sonra alınabilir)
+create or replace function public.kd_ad_start(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); u kd_users;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  select * into u from kd_users where id = me;
+  if u.ad_day = kd_today() and u.ad_count >= 20 then raise exception 'Bugünlük video hakkın bitti. Yarın yine izleyebilirsin.'; end if;
+  update kd_users set ad_started_at = now() where id = me;
+  return kd_wallet_of(me);
+end $$;
+
+-- video bitti: +2 kalıcı token
+create or replace function public.kd_ad_reward(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); u kd_users;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  select * into u from kd_users where id = me for update;
+  if u.ad_started_at is null or now() - u.ad_started_at < interval '14 seconds' then raise exception 'Video tamamlanmadı.'; end if;
+  if u.ad_day <> kd_today() then u.ad_count := 0; end if;
+  if u.ad_count >= 20 then raise exception 'Bugünlük video hakkın bitti. Yarın yine izleyebilirsin.'; end if;
+  update kd_users set ad_started_at = null, ad_day = kd_today(), ad_count = u.ad_count + 1, tok_bank = tok_bank + 2 where id = me;
+  insert into kd_token_log(user_id, delta, kind) values (me, 2, 'video');
+  return kd_wallet_of(me);
+end $$;
+
+-- market: token paketi (1 token = 1 TL). ŞİMDİLİK DENEME: gerçek ödeme yok, Google Play ödemesi eklenince değişecek.
+create or replace function public.kd_buy_tokens(p_token text, p_amount int) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  if p_amount not in (5, 10, 25, 50, 100) then raise exception 'Böyle bir paket yok.'; end if;
+  update kd_users set tok_bank = tok_bank + p_amount where id = me;
+  insert into kd_token_log(user_id, delta, kind, note) values (me, p_amount, 'satin_alma_deneme', p_amount || ' TL (deneme, para çekilmedi)');
+  return kd_wallet_of(me);
+end $$;
+
 create or replace function public.kd_create_invite(p_token text, p_opponent text, p_time int, p_kisit text, p_team jsonb) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare me uuid := kd_uid(p_token); opp uuid; mid uuid;
@@ -157,9 +267,10 @@ begin
   if opp = me then raise exception 'Kendine davet atamazsın.'; end if;
   if length(coalesce(p_kisit, '')) < 5 or length(p_kisit) > 400 then raise exception 'Kısıt hatalı.'; end if;
   if length(p_team::text) > 6000 then raise exception 'Kadro çok uzun.'; end if;
+  perform kd_spend(me, 2, 'davet', p_opponent);  -- davet atmak 2 token
   insert into kd_matches(inviter, invitee, kisit, time_limit, inviter_team)
   values (me, opp, p_kisit, greatest(0, least(coalesce(p_time, 0), 3600)), p_team) returning id into mid;
-  return json_build_object('id', mid);
+  return json_build_object('id', mid, 'wallet', kd_wallet_of(me));
 end $$;
 
 -- bir maçın, soran kişiye görünen hali (rakibin kadrosu ve kısıt sadece zamanı gelince)
@@ -252,9 +363,11 @@ end $$;
 
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
+revoke all on function public.kd_refresh_tokens(uuid), public.kd_wallet_of(uuid), public.kd_spend(uuid, int, text, text) from public, anon, authenticated;
 grant execute on function public.kd_register(text, text, text), public.kd_login(text, text), public.kd_logout(text), public.kd_me(text),
   public.kd_update_profile(text, text, text, text), public.kd_change_password(text, text, text), public.kd_find_users(text, text),
   public.kd_recent_opponents(text), public.kd_create_invite(text, text, int, text, jsonb), public.kd_my_matches(text),
   public.kd_get_match(text, uuid), public.kd_open_invite(text, uuid), public.kd_decline(text, uuid),
-  public.kd_submit_team(text, uuid, jsonb), public.kd_save_result(text, uuid, jsonb) to anon, authenticated;
+  public.kd_submit_team(text, uuid, jsonb), public.kd_save_result(text, uuid, jsonb),
+  public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int) to anon, authenticated;
 notify pgrst, 'reload schema';
