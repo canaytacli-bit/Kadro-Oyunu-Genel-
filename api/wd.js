@@ -27,14 +27,16 @@ function dbPlayer(r, rank) {
 function dbSearch(q) {
   if (!loadDB()) return null;
   const k = norm(q.replace(/[\(\[].*?[\)\]]/g, ' ')); if (!k) return null;
-  let ids = DB.full.get(k) ? [...DB.full.get(k)] : [];
-  // tam ad yoksa: yazılan bütün kelimeleri içeren oyuncular (en bilinenler önce; liste zaten bilinirliğe göre sıralı)
+  // tam ad/takma ad eşleşmeleri + yazılan bütün kelimeleri içeren oyuncular; liste bilinirliğe göre sıralı (küçük sıra = daha bilinen)
+  const set = new Set(DB.full.get(k) || []);
   const ws = k.split(' ').filter(w => w.length >= 2);
   if (ws.length) {
     const lists = ws.map(w => DB.tok.get(w) || []).sort((a, b) => a.length - b.length);
-    if (lists[0].length) { const rest = lists.slice(1).map(l => new Set(l)); for (const i of lists[0]) if (ids.length < 12 && !ids.includes(i) && rest.every(s => s.has(i))) ids.push(i); }
+    const rest = lists.slice(1).map(l => new Set(l)); let n = 0;
+    for (const i of lists[0]) { if (rest.every(s2 => s2.has(i))) { set.add(i); if (++n >= 15) break; } }
   }
-  ids = ids.slice(0, 8);
+  let ids = [...set].sort((a, b) => a - b);
+  ids = ids.slice(0, 20);
   return ids.map((i, n) => dbPlayer(DB.d.p[i], n));
 }
 const UA = 'KadroDuellosu/1.0 (football quiz game; https://kadroduellosu.vercel.app)';

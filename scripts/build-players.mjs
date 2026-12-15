@@ -11,7 +11,8 @@ PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 `;
-const SEL = `?p wdt:P106 wd:Q937857 ; wikibase:sitelinks ?sl ; wdt:P569 ?b . FILTER(YEAR(?b) >= 1960 && ?sl >= 2)`;
+// meslek ve doğum tarihi tüm sıralamalardan okunur (ör. Messi'de 'tercih edilen' başka bir meslek olduğu için doğrudan bağlantı eksik kalıyordu)
+const SEL = `?p p:P106/ps:P106 wd:Q937857 ; wikibase:sitelinks ?sl . OPTIONAL { ?p p:P569/ps:P569 ?b } FILTER(?sl >= 2 && (!BOUND(?b) || YEAR(?b) >= 1960))`;
 async function q(name, body) {
   const t0 = Date.now();
   for (let i = 0; i < 3; i++) {
@@ -38,7 +39,7 @@ const yr = v => { const m = String(v || '').match(/^"?(-?\d{4})/); return m ? +m
 const P = await q('players', `SELECT ?p (MAX(?sl) AS ?s) (MIN(YEAR(?b)) AS ?by) (SAMPLE(?en) AS ?e) (SAMPLE(?tr) AS ?t) WHERE { ${SEL}
   OPTIONAL { ?p rdfs:label ?en FILTER(LANG(?en)="en") } OPTIONAL { ?p rdfs:label ?tr FILTER(LANG(?tr)="tr") } } GROUP BY ?p`);
 const A = await q('aliases', `SELECT DISTINCT ?p ?a WHERE { ${SEL} ?p skos:altLabel ?a FILTER(LANG(?a)="en" || LANG(?a)="tr") }`);
-const C = await q('clubs', `SELECT ?p ?c ?s ?e WHERE { ${SEL} ?p p:P54 ?st . ?st ps:P54 ?c . OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } }`);
+const C = await q('clubs', `SELECT DISTINCT ?p ?st ?c ?s ?e WHERE { ${SEL} ?p p:P54 ?st . ?st ps:P54 ?c . OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } }`);
 const CL = await q('clubLabels', `SELECT DISTINCT ?c ?l ?tr WHERE { ${SEL} ?p wdt:P54 ?c . ?c rdfs:label ?l FILTER(LANG(?l)="en") OPTIONAL { ?c wdt:P17 ?tr FILTER(?tr = wd:Q43) } }`);
 const PO = await q('positions', `SELECT DISTINCT ?p ?l WHERE { ${SEL} ?p wdt:P413 ?x . ?x rdfs:label ?l FILTER(LANG(?l)="en") }`);
 const NA = await q('nationality', `SELECT DISTINCT ?p ?l WHERE { ${SEL} { ?p wdt:P27 ?x } UNION { ?p wdt:P1532 ?x } ?x rdfs:label ?l FILTER(LANG(?l)="en") }`);
@@ -46,9 +47,9 @@ const NA = await q('nationality', `SELECT DISTINCT ?p ?l WHERE { ${SEL} { ?p wdt
 const clubName = new Map(), turkClub = new Set();
 for (const [c, l, tr] of CL) { if (!clubName.has(c)) clubName.set(c, l); if (tr) turkClub.add(c); }
 const by = new Map();
-for (const [p, sl, b, en, tr] of P) by.set(p, { id: p, sl: +sl || 0, born: +b || null, name: tr || en || '', en: en || '', aliases: [], clubs: [], pos: [], nat: [] });
+for (const [p, sl, b, en, tr] of P) by.set(p, { id: p, sl: +sl || 0, born: yr(b), name: tr || en || '', en: en || '', aliases: [], clubs: [], pos: [], nat: [] });
 for (const [p, a] of A) { const x = by.get(p); if (x && x.aliases.length < 8 && a.length <= 40 && !x.aliases.includes(a)) x.aliases.push(a); }
-for (const [p, c, s, e] of C) { const x = by.get(p); if (x && clubName.has(c)) x.clubs.push({ q: c, s: yr(s), e: yr(e) }); }
+for (const [p, st, c, s, e] of C) { const x = by.get(p); if (x && clubName.has(c)) x.clubs.push({ q: c, s: yr(s), e: yr(e) }); }
 for (const [p, l] of PO) { const x = by.get(p); if (x && !x.pos.includes(l)) x.pos.push(l); }
 for (const [p, l] of NA) { const x = by.get(p); if (x && !x.nat.includes(l)) x.nat.push(l); }
 
