@@ -1,0 +1,3277 @@
+{
+ "sample": [
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Lionel_Messi"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/ontology/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dani_Alves"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/ontology/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Gökhan_Gönül"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/ontology/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Sergio_Ramos"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/ontology/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Lionel_Messi"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/property/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dani_Alves"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/property/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Gökhan_Gönül"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/property/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Sergio_Ramos"
+   },
+   "pr": {
+    "type": "uri",
+    "value": "http://dbpedia.org/property/position"
+   },
+   "v": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  }
+ ],
+ "page": [
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Walrus_Island_(Pribilof_Islands)"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "right"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Yuri_Krylov"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Winger_(ice_hockey)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/15_October_Coalition"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Big_tent"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2022–23_Dhaka_Third_Division_Football_League"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "top"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023_Dutch_Masters_of_Motocross"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "right"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023_Dutch_Masters_of_Motocross"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "top"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023_Dutch_Masters_of_Motocross"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "bottom"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023_Para_Hockey_Cup"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "left"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023_Prague_shootings"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "top"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Arizona_Wildcats_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Arizona_Wildcats_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Arizona_Wildcats_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Arizona_Wildcats_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "POST"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_BYU_Cougars_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Baylor_Bears_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Baylor_Bears_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Baylor_Bears_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "P"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Boston_College_Eagles_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Boston_College_Eagles_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_California_Golden_Bears_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_California_Golden_Bears_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Dayton_Flyers_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Dayton_Flyers_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "#26 SG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Duke_Blue_Devils_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Duke_Blue_Devils_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Duke_Blue_Devils_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G/F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Duquesne_Dukes_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Duquesne_Dukes_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_East_Carolina_Pirates_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Florida_State_Seminoles_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Florida_State_Seminoles_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Fordham_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "CG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Fordham_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "#46 SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Georgia_Tech_Yellow_Jackets_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Georgia_Tech_Yellow_Jackets_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Georgia_Tech_Yellow_Jackets_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F/C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Georgia_Tech_Yellow_Jackets_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G/F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Iowa_State_Cyclones_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Iowa_State_Cyclones_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Iowa_State_Cyclones_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Iowa_State_Cyclones_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "P"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Kansas_Jayhawks_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_La_Salle_Explorers_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Louisville_Cardinals_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Louisville_Cardinals_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Loyola_Ramblers_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Loyola_Ramblers_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Loyola_Ramblers_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "#47 PF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Miami_Hurricanes_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_NC_State_Wolfpack_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_NC_State_Wolfpack_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_NC_State_Wolfpack_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Notre_Dame_Fighting_Irish_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Notre_Dame_Fighting_Irish_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Notre_Dame_Fighting_Irish_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oklahoma_Sooners_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oklahoma_Sooners_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oklahoma_Sooners_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Old_Dominion_Monarchs_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oregon_Ducks_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oregon_Ducks_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oregon_Ducks_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Oregon_State_Beavers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Pittsburgh_Panthers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Pittsburgh_Panthers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Rhode_Island_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Rhode_Island_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Rhode_Island_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Rhode_Island_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Rhode_Island_Rams_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "#45 PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Saint_Louis_Billikens_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Saint_Louis_Billikens_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Saint_Louis_Billikens_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Saint_Louis_Billikens_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_St._Bonaventure_Bonnies_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_St._Bonaventure_Bonnies_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_St._Bonaventure_Bonnies_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Stanford_Cardinal_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Stanford_Cardinal_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Stanford_Cardinal_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Syracuse_Orange_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Syracuse_Orange_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Syracuse_Orange_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "C"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_TCU_Horned_Frogs_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_TCU_Horned_Frogs_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Texas_Tech_Lady_Raiders_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_UCLA_Bruins_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_UCLA_Bruins_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_UCLA_Bruins_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_UCLA_Bruins_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "P"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_UIC_Flames_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "SF"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Utah_Utes_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Utah_Utes_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Villanova_Wildcats_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Virginia_Cavaliers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Virginia_Cavaliers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Virginia_Tech_Hokies_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Virginia_Tech_Hokies_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Virginia_Tech_Hokies_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Wake_Forest_Demon_Deacons_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Washington_Huskies_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Washington_Huskies_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "PG"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_Washington_State_Cougars_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_West_Virginia_Mountaineers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "W"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_West_Virginia_Mountaineers_women's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "P"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_William_&_Mary_Tribe_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "G"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2023–24_William_&_Mary_Tribe_men's_basketball_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "F"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Cincinnati_Bearcats_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "CB"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Cincinnati_Bearcats_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "WR"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Cincinnati_Bearcats_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "QB"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Cincinnati_Bearcats_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "TE"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Athlete"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Running back"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Quarterback"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Cornerback"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Defensive end"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Safety"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Wide receiver"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Punter"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Tight end"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Defensive tackle"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Offensive tackle"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "EDGE"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Defensive lineman"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Outside linebacker"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Georgia_Bulldogs_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Tide end"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "CB"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "WR"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "QB"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "OT"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "DL"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "LB"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "RB"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "ATH"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "IOL"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "TE"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2024_Michigan_Wolverines_football_team"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "EDGE"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/2025–26_UEFA_Champions_League"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "left"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/AIADMK-led_Alliance"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre to Centre-left"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Abdellah_Baallal"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Abdur_Rahim_(footballer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Winger_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Aboubakar_Karamoko"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Abraham_del_Moral"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Abu_Sama"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Running_back"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Abubakar_Inalkayev"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ace_Bailey_(basketball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Shooting_guard"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ace_Bailey_(basketball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Small_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Acura_Niuqila"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Fly half / Wing"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Adama_Coulibaly_(footballer,_born_2005)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Adewale_Sapara"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Adrian_Greene_(Canadian_football)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defensive_back"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Agustín_Albarracín"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Aisea_Halo"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Rugby_union_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ajay_Faleafaga"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Rugby_union_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Akuila_Matanibukaca"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Lock"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Alessandro_Provazza"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Alex_Pope"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ally_Cook"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ally_Mackay"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ally_Morphett"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Ruck"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Amet_Korça"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Amine_Benfriha"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Amine_Benfriha"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Amir_Hossein_Tatari"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Basketball_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Amir_Memari"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Amos_Shapiro-Thompson"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Andrea_Capone_(footballer,_born_2002)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Andrea_Muraro"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Prop"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Andreas_Niță"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Andrew_Buah"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Andrew_Rupcich"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Guard_(gridiron_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/André_Luís_(footballer,_born_1977)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Goalkeeper_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Anel_Pirić"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Angus_Crookshank"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Winger_(ice_hockey)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Anna_Kukely"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre back"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Anne_Bailey_Colombo"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Goalkeeper_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Anselmo_(footballer,_born_1967)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Goalkeeper_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Anthony_Bennett_(gridiron_football)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Lineman_(gridiron_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Anthony_D'Arcy"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Prop"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Archie_Vanes"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Rugby_union_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Arjan_Malić"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Arlind_Dakaj"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Aron_Stasiak"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Artiguist_Legion"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Originally right-wing, later far-right"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Artur_Remenyak"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Artur_Remenyak"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Winger_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Asa_Newell"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Power_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Asjia_O'Neal"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Middle_blocker"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Astemir_Khezhev"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Aurelio_Vásquez"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Austin_Anderson"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Rugby_union_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ava_Tankersley"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Aven_Ryan_Pratama"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Power_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Awakening_of_German_Patriots_-_Central_Germany"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Far-right_politics_in_Germany_(1945–present)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Axel_Kayombo"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Winger_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Axel_Sandler"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ayman_Aourir"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/BFF_Elite_Football_Academy"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Bangladesh Championship League, 10th of 10"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bandoch"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bangladesh_Boys_Club"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "TBD"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Barry_Ninnes"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Lock"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Barry_Wesley"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Tackle_(gridiron_football_position)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Barun_Bikash_Dewan"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Barun_Bikash_Dewan"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Beanie_Bishop"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cornerback"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Belal_Halbouni"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Beltran_Mvuka"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ben_Afshar"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Rugby_union_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Ben_Ross_(baseball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Infielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Benny_Sapp_III"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Safety_(gridiron_football_position)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Beres_Ellwood"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Berg_(footballer,_born_1964)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Berg_(footballer,_born_1978)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bilal_Tabbara"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Small_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bilal_Tabbara"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Power_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bill_Cerutti"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Prop"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bill_Gates_(footballer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Billy_Bowman_Jr."
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Safety_(gridiron_football_position)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bino_(footballer,_born_1940)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bivesh_Gurung"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bob_Appleby_(footballer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Goalkeeper_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bob_Bateson"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Linebacker"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bob_Hesford_(rugby_union)"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "No. 8"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bohdan_Chuyev"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Botswana_Republican_Party"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre-right to right-wing"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Braden_Fiske"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defensive_end"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brahima_Ouattara"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Braiden_Graham"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brandon_Sebastian"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cornerback"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brashard_Smith"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Running_back"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brayan_Moreno_(footballer,_born_1999)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Breno_Sossai"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Goalkeeper_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brittyn_Fleming"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Winger_(ice_hockey)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brock_Gowanlock"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Fullback_(gridiron_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Brock_Gowanlock"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defensive_end"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bruce_Thornton_(basketball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Point_guard"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bruno_Duarte_(footballer,_born_1995)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bryan_Thompson_(American_football)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Wide_receiver"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bub_Carrington"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Shooting_guard"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bub_Carrington"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Point_guard"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bub_Means"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Wide_receiver"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bugre_(footballer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bùi_Văn_Đức"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Bùi_Văn_Đức"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/C.P.D._Caer_Clwyd"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/North_Wales_Coast_East_Football_League"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/CV_Xàtiva"
+   },
+   "x": {
+    "type": "literal",
+    "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+    "value": "1"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Caernarfon_Wanderers_F.C."
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Welsh Alliance League Division One, 16th of 16"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cai_Haochang"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Caio_Matheus"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Callum_Powell"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cam_Robinson_(baseball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Pitcher"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cameron_Skattebo"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Running_back"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cameron_Tucker_(soccer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cannon_Clough"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Carlee_Giammona"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Carlins_Platel"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cornerback"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Carnejy_Antoine"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Carol_Nogueira"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Carson_Rehkopf"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(ice_hockey)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cassiopeia_Manuputty"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Point_guard"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cebola"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Chandler_Redmond"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/First_baseman"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Charley_Boone"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Charlie_Condon_(baseball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/First_baseman"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Charlie_Condon_(baseball)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Outfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Charlotte_Blair"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Australian_rules_football_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Charlotte_McLean"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Chen_Yanpu"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Chris_Macasaet"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Volleyball"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Christian_Falangist_Party_of_Germany"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Far-right_politics"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Christiano_(footballer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Christopher_Williams_(rugby_union)"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Fly-half"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Clarrie_Davis"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre / Wing"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Claudemir_(footballer,_born_1969)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Claudia_Dabda"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Claudiu_Negoescu"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cole_Nelson"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Lineman_(gridiron_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cole_Spieker"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Wide_receiver"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Cole_Tucker_(Canadian_football)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Wide_receiver"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Communist_Party_of_India_(Marxist),_West_Bengal"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Left-wing_politics"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Conor_McGlynn"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Corey_Luciano"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Assistant coach"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Craig_McMullen"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Centre / Fly-half"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Criss_Cross_King_Crunchers"
+   },
+   "x": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "Runner-up"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dalton_Knecht"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Shooting_guard"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dalton_Knecht"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Small_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dame_Diagne"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Small_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dame_Diagne"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Power_forward"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Damian_Jackson_(gridiron_football)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Fullback_(gridiron_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dan_Hall_(soccer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Blanco_(Venezuelan_footballer)"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Botha"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Rugby_union_positions"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Mahaffy"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Mikic"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Defender_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Rökman"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Midfielder"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Scherning"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Skaarud"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniel_Szelągowski"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Forward_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Daniil_Khudyakov"
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Goalkeeper_(association_football)"
+   }
+  },
+  {
+   "p": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Dante_Trader_Jr."
+   },
+   "x": {
+    "type": "uri",
+    "value": "http://dbpedia.org/resource/Safety_(gridiron_football_position)"
+   }
+  }
+ ]
+}
