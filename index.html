@@ -326,6 +326,12 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .navBar button{min-height:40px;padding:6px 14px;font-size:15px;border-radius:999px}
 .bNav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .bNav button{min-height:34px;padding:4px 12px;font-size:14px;border-radius:999px}
+
+.frTop{position:relative;display:inline-flex;align-items:center;gap:5px}
+.frTop .onN{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:#7ee2a8;font-weight:700}
+.onDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3fcf6b;box-shadow:0 0 0 2px rgba(63,207,107,.25)}
+.offDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5f7468}
+.mrow.online{border:1px solid rgba(63,207,107,.45)}
 </style>
 </head>
 <body>
@@ -533,7 +539,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 </section>
 <section id="frd" class="screen">
   <div class="card">
-    <h2 style="text-align:center;margin-bottom:6px">👥 Arkadaş listem</h2>
+    <h2 style="text-align:center;margin-bottom:6px">👥 Arkadaşlarım</h2>
     <div class="lbl">Kullanıcı adıyla arkadaş ekle</div>
     <div class="frAdd"><input type="text" id="frUser" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Kullanıcı adı yaz"><button id="frGo" class="sm">Ekle</button></div>
     <div id="frSug" class="chips"></div>
@@ -2428,9 +2434,9 @@ function accRender(){setTimeout(()=>{try{heroStad();}catch(e){}},0);
   if(!HAS_ACC){['asyncModeBtn','randomModeBtn'].forEach(x=>{const b=$(x);if(b)b.remove();});return;}
   document.querySelectorAll('.noAccMode').forEach(b=>b.remove());
   const bar=$('accBar');bar.style.display='';
-  bar.innerHTML=ACC.me?`<button class="ghost sm walBtn" id="walBtn" title="Tokenlerin ve market"><i class="tok"></i> <b>${WAL?WAL.total:'…'}</b></button>${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm" id="accProf">Profil</button>`
+  bar.innerHTML=ACC.me?`<button class="ghost sm walBtn" id="walBtn" title="Tokenlerin ve market"><i class="tok"></i> <b>${WAL?WAL.total:'…'}</b></button>${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm frTop" id="frTop" title="Arkadaşlarım">${frTopTxt()}</button><button class="ghost sm" id="accProf">Profil</button>`
     :`<span>👤 Misafir olarak oynuyorsun</span><button class="ghost sm" id="accIn">Giriş yap / Kayıt ol</button>`;
-  if($('accProf'))$('accProf').onclick=openProfile;
+  if($('accProf'))$('accProf').onclick=openProfile;if($('frTop'))$('frTop').onclick=()=>openFriends('setup');
   if($('walBtn'))$('walBtn').onclick=()=>openMarket('setup');
   if($('accIn'))$('accIn').onclick=()=>openAcc('login');
   const a=S.mode==='async'||S.mode==='random';
@@ -2488,7 +2494,7 @@ async function accSubmit(){
   $('accGo').disabled=true;accMsg('accMsg','Bekle...');
   try{
     const j=accTab==='reg'?await rpc('kd_register',{p_username:u,p_password:p,p_email:$('accEmail').value.trim()||null}):await rpc('kd_login',{p_username:u,p_password:p});
-    ACC.token=j.token;ACC.me=j.user;LS.set('kd-tok',j.token);$('accPass').value='';
+    ACC.token=j.token;ACC.me=j.user;setTimeout(pingStart,300);LS.set('kd-tok',j.token);$('accPass').value='';
     if($('nameA').value==='Benim Takımım')$('nameA').value=ACC.me.username;
     show('setup');selectMode(homeMode());accLoad();
     if(ACC.pendingOpen){const id=ACC.pendingOpen;ACC.pendingOpen='';openMatch(id);}
@@ -2636,17 +2642,30 @@ function przRender(){const F=LG.f,el=$('lnPrize');if(!el)return;const pot=F.entr
   el.querySelectorAll('input').forEach(x=>x.onchange=()=>{F.prize[+x.dataset.i]=Math.max(1,Math.min(100,Math.round(+x.value||0)));F.przEdited=true;lnRender();});}
 const fmtD=s=>{try{return new Date(s).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
 const TEMPO_TXT={gun1:'Günde 1 maç',gunhep:'Her gün herkesle 1 maç',gun2:'2 günde 1 maç',hafta:'Haftada 1 maç'};
+
+// ---- ÇEVRİMİÇİ: uygulama açıkken nabız (kd_ping), arkadaş düğmesinde sayı
+var PING={on:0,req:0,t:0};
+function frTopTxt(){const r=PING.req||(FR.data&&FR.data.incoming.length)||0;return `👥 Arkadaşlar${PING.on?`<span class="onN"><span class="onDot"></span>${PING.on}</span>`:''}${r?`<span class="badge">${r}</span>`:''}`;}
+function frTopSync(){const b=$('frTop');if(b)b.innerHTML=frTopTxt();}
+async function kdPing(){if(!HAS_ACC||!ACC.me||document.visibilityState==='hidden')return;
+  try{const j=await rpc('kd_ping',{p_token:ACC.token});PING.on=+j.online||0;PING.req=+j.requests||0;frTopSync();
+    if($('frd').classList.contains('on'))frLoad();}catch(e){}}
+function pingStart(){clearInterval(PING.t);PING.t=setInterval(kdPing,45000);kdPing();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kdPing();});
+function frSeen(u,D){if(u.online)return '<span class="onDot"></span> Çevrimiçi';if(!u.last_seen)return '<span class="offDot"></span> Çevrimdışı';
+  const m=Math.max(1,Math.round((new Date(D.now||Date.now())-new Date(u.last_seen))/60000));
+  return '<span class="offDot"></span> '+(m<60?m+' dk önce':m<1440?Math.round(m/60)+' saat önce':Math.round(m/1440)+' gün önce')+' görüldü';}
 async function frLoad(){if(!HAS_ACC||!ACC.me)return null;try{FR.data=await rpc('kd_friends',{p_token:ACC.token});}catch(e){}
-  if($('frd').classList.contains('on'))frRender();if($('lgNew').classList.contains('on'))lnRender();badgeLg();
+  if($('frd').classList.contains('on'))frRender();if($('lgNew').classList.contains('on'))lnRender();badgeLg();if(FR.data){PING.on=FR.data.friends.filter(u=>u.online).length;PING.req=FR.data.incoming.length;frTopSync();}
   if($('setup').classList.contains('on')&&S.mode==='async'&&$('abFr'))$('abFr').innerHTML=frBtnTxt();return FR.data;}
 function frBtnTxt(){const n=FR.data&&FR.data.incoming.length;return '👥 Arkadaş listem'+(n?`<span class="badge">${n}</span>`:'');}
 function openFriends(back){if(!ACC.me){openAcc('login');return;}FR.back=back||'setup';$('frUser').value='';$('frSug').innerHTML='';accMsg('frMsg','');frRender();show('frd');frLoad();}
 function frRender(){const D=FR.data,el=$('frList');if(!D){el.innerHTML='<p class="lbl">Yükleniyor...</p>';return;}
-  const row=(u,right,sub)=>`<div class="mrow">${shirtSVG(u,32)}<div><b>${esc(u.username)}</b>${sub?`<small>${sub}</small>`:''}</div><div style="display:flex;gap:6px">${right}</div></div>`;
+  const row=(u,right,sub,on)=>`<div class="mrow${on?' online':''}">${shirtSVG(u,32)}<div><b>${esc(u.username)}</b>${sub?`<small>${sub}</small>`:''}</div><div style="display:flex;gap:6px">${right}</div></div>`;
   let h='';
   if(D.incoming.length)h+=`<div class="lbl" style="margin-top:12px">Arkadaşlık istekleri</div><div class="mlist">`+D.incoming.map(u=>row(u,`<button class="sm" data-acc="${esc(u.username)}">Kabul</button><button class="sm ghost" data-rej="${esc(u.username)}">✕</button>`,'Seni arkadaş olarak eklemek istiyor')).join('')+'</div>';
-  h+=`<div class="lbl" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>Arkadaş listen (${D.friends.length})</span>${D.friends.length?`<button class="frEdit" id="frEditT">${FR.edit?'Bitti':'Düzenle'}</button>`:''}</div>`;
-  h+=D.friends.length?`<div class="mlist">`+D.friends.map(u=>row(u,FR.edit?`<button class="sm dangerBtn" data-del="${esc(u.username)}">Arkadaşlıktan çıkar</button>`:'',u.rating?u.rating+' puan':'')).join('')+'</div>'
+  h+=`<div class="lbl" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>Arkadaş listen (${D.friends.length})${D.friends.some(u=>u.online)?` · <span style="color:#7ee2a8">${D.friends.filter(u=>u.online).length} çevrimiçi</span>`:''}</span>${D.friends.length?`<button class="frEdit" id="frEditT">${FR.edit?'Bitti':'Düzenle'}</button>`:''}</div>`;
+  h+=D.friends.length?`<div class="mlist">`+D.friends.map(u=>row(u,FR.edit?`<button class="sm dangerBtn" data-del="${esc(u.username)}">Arkadaşlıktan çıkar</button>`:'',frSeen(u,D)+(u.rating?' · '+u.rating+' puan':''),u.online)).join('')+'</div>'
     :`<p style="color:var(--mute);text-align:center">Henüz arkadaşın yok. Yukarıya arkadaşının kullanıcı adını yaz. O kabul edince listende görünür.</p>`;
   if(D.outgoing.length)h+=`<div class="lbl" style="margin-top:12px">Cevap bekleyen isteklerin</div><div class="mlist">`+D.outgoing.map(u=>row(u,`<button class="sm ghost" data-del="${esc(u.username)}">Geri al</button>`,'Kabul etmesi bekleniyor')).join('')+'</div>';
   el.innerHTML=h;
@@ -2981,7 +3000,7 @@ function accInit(){
   const q=new URLSearchParams(location.search).get('m');
   if(q&&/^[0-9a-f-]{36}$/i.test(q)){ACC.pendingOpen=q;try{history.replaceState(null,'',location.pathname);}catch(e){}}
   ACC.token=LS.get('kd-tok')||'';
-  if(ACC.token){rpc('kd_me',{p_token:ACC.token}).then(me=>{ACC.me=me;if($('nameA').value==='Benim Takımım')$('nameA').value=me.username;
+  if(ACC.token){rpc('kd_me',{p_token:ACC.token}).then(me=>{ACC.me=me;setTimeout(pingStart,300);if($('nameA').value==='Benim Takımım')$('nameA').value=me.username;
       if(ACC.pendingOpen){const id=ACC.pendingOpen;ACC.pendingOpen='';selectMode(homeMode());openMatch(id);}accRender();accLoad();})
     .catch(()=>{ACC.token='';LS.set('kd-tok','');accRender();if(ACC.pendingOpen)openAcc('login');});}
   else if(ACC.pendingOpen){selectMode(homeMode());openAcc('login');}
