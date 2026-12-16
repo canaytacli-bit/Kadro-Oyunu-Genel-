@@ -35,8 +35,11 @@ function clean(v) {
 }
 const out = {};
 out.stints = await q('stints', `SELECT ?p ?c ?s ?e ?a ?g WHERE { ${SEL} ?p p:P54 ?st . ?st ps:P54 ?c . OPTIONAL { ?st pq:P580 ?s } OPTIONAL { ?st pq:P582 ?e } OPTIONAL { ?st pq:P1350 ?a } OPTIONAL { ?st pq:P1351 ?g } }`);
-out.clubs = await q('clubs', `SELECT ?c (SAMPLE(?l) AS ?lab) (MAX(?cs) AS ?csl) (SAMPLE(?co) AS ?cou) (GROUP_CONCAT(DISTINCT ?lg; separator="|") AS ?lgs) (GROUP_CONCAT(DISTINCT ?t; separator="|") AS ?ts) WHERE { { SELECT DISTINCT ?c WHERE { ${SEL} ?p wdt:P54 ?c } } ?c wikibase:sitelinks ?cs . OPTIONAL { ?c rdfs:label ?l FILTER(LANG(?l)="en") } OPTIONAL { ?c wdt:P17 ?co } OPTIONAL { ?c wdt:P118 ?lg } OPTIONAL { ?c wdt:P31 ?t } } GROUP BY ?c`);
-out.leagues = await q('leagues', `SELECT ?lg (SAMPLE(?l) AS ?lab) (MAX(?s) AS ?lsl) (SAMPLE(?co) AS ?cou) WHERE { { SELECT DISTINCT ?lg WHERE { ${SEL} ?p wdt:P54 ?c . ?c wdt:P118 ?lg } } ?lg wikibase:sitelinks ?s . OPTIONAL { ?lg rdfs:label ?l FILTER(LANG(?l)="en") } OPTIONAL { ?lg wdt:P17 ?co } } GROUP BY ?lg`);
+out.clubs = await q('clubs', `SELECT ?c (SAMPLE(?l) AS ?lab) (MAX(?cs) AS ?csl) (SAMPLE(?co) AS ?cou) WHERE { { SELECT DISTINCT ?c WHERE { ${SEL} ?p wdt:P54 ?c } } ?c wikibase:sitelinks ?cs . OPTIONAL { ?c rdfs:label ?l FILTER(LANG(?l)="en") } OPTIONAL { ?c wdt:P17 ?co } } GROUP BY ?c`);
+out.clubLeague = await q('clubLeague', `SELECT DISTINCT ?c ?lg WHERE { { SELECT DISTINCT ?c WHERE { ${SEL} ?p wdt:P54 ?c } } ?c wdt:P118 ?lg }`);
+out.clubType = await q('clubType', `SELECT DISTINCT ?c ?t WHERE { { SELECT DISTINCT ?c WHERE { ${SEL} ?p wdt:P54 ?c } } ?c wdt:P31 ?t }`);
+out.typeLabels = await q('typeLabels', `SELECT ?t (SAMPLE(?l) AS ?lab) (COUNT(DISTINCT ?c) AS ?n) WHERE { { SELECT DISTINCT ?c WHERE { ${SEL} ?p wdt:P54 ?c } } ?c wdt:P31 ?t . OPTIONAL { ?t rdfs:label ?l FILTER(LANG(?l)="en") } } GROUP BY ?t`);
+out.leagues = await q('leagues', `SELECT ?lg (SAMPLE(?l) AS ?lab) (MAX(?s) AS ?lsl) (SAMPLE(?co) AS ?cou) (SAMPLE(?lv) AS ?lev) WHERE { { SELECT DISTINCT ?lg WHERE { ${SEL} ?p wdt:P54 ?c . ?c wdt:P118 ?lg } } ?lg wikibase:sitelinks ?s . OPTIONAL { ?lg rdfs:label ?l FILTER(LANG(?l)="en") } OPTIONAL { ?lg wdt:P17 ?co } OPTIONAL { ?lg wdt:P3983 ?lv } } GROUP BY ?lg`);
 out.countries = await q('countries', `SELECT DISTINCT ?co ?l WHERE { { SELECT DISTINCT ?co WHERE { ${SEL} ?p wdt:P54 ?c . ?c wdt:P17 ?co } } ?co rdfs:label ?l FILTER(LANG(?l)="en") }`);
 out.awards = await q('awards', `SELECT ?p ?aw (COUNT(*) AS ?n) WHERE { ${SEL} ?p wdt:P166 ?aw } GROUP BY ?p ?aw`);
 out.awardLabels = await q('awardLabels', `SELECT ?aw (SAMPLE(?l) AS ?lab) (COUNT(DISTINCT ?p) AS ?n) WHERE { ${SEL} ?p wdt:P166 ?aw . OPTIONAL { ?aw rdfs:label ?l FILTER(LANG(?l)="en") } } GROUP BY ?aw`);
