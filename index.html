@@ -1257,7 +1257,7 @@ function demoHalf(E,T,nm){const g=E.filter(e=>e.type==='goal'),o=E.filter(e=>e.t
 function demoPoisson(l){let k=0,p=Math.exp(-l),s=p,u=Math.random();while(u>s&&k<9){k++;p*=l/k;s+=p;}return k;}
 async function demoJudge(){
   await new Promise(r=>setTimeout(r,1800));
-  const T=S.teams,AMA=38;
+  const T=S.teams,AMA=15;
   const info=T.map(t=>FORMS[t.form].map((p,i)=>{const nm=t.players[i],C=nm?demoFind(nm):[],P=C.length===1?C[0]:null;
     const ok=!!(P&&P.codes.includes(p[0]));return {code:p[0],typed:nm,P:ok?P:null,r:ok?P.r:AMA,note:!nm?'Amatör oyuncu':!P?'Demo listesinde yok':!ok?'Bu mevkide oynamadı':''};}));
   const R=info.map(L=>Math.round(L.reduce((a,x)=>a+x.r,0)/11)),d=R[0]-R[1];
@@ -1348,7 +1348,7 @@ KURALLAR:
 - Bazı isimlerin yanında parantez içinde ipucu (takım, ülke, yıl) olabilir, ör. "Adriano (Beşiktaş)". Oyuncuyu bu ipucuna göre belirle ama metinlerde parantezi yazma.
 - İSİMLER: Kadrolardaki isimleri olduğu gibi kullan. "name" alanına ve "events", "story", "motm", "ratings" içinde oyuncuları kadroda yazıldığı şekliyle an. Kadroda olmayan hiçbir futbolcunun adını yazma, bir oyuncuyu başka bir futbolcuyla karıştırma.
 - Bir oyuncu kariyerinde o mevkide ya da çok yakın bir rolde oynamadıysa (ör. santrfor orta sahada) "valid": false yap, sebebini "note"a yaz.
-- "(AMATÖR OYUNCU)" yazan mevkiler boş bırakılmıştır. Oraya otomatik olarak isimsiz bir amatör oyuncu konur. Bütün amatör oyuncular birbiriyle tamamen eşit ve düşük seviyededir (alt lig amatör futbolcusu). Takım 11 kişi oynar ama her amatör oyuncu takımı belirgin şekilde zayıflatır. Bu mevkiler için "valid": false, "name": "Amatör oyuncu" yaz.
+- "(AMATÖR OYUNCU)" yazan mevkiler boş bırakılmıştır. Oraya otomatik olarak isimsiz bir amatör oyuncu konur. Bütün amatör oyuncular birbiriyle tamamen eşit ve düşük seviyededir (alt lig amatör futbolcusu): her amatör oyuncunun gücü 100 üzerinden 15'tir. Takım gücünü (rating) hesaplarken her amatörü 15 say. Takım 11 kişi oynar ama her amatör oyuncu takımı belirgin şekilde zayıflatır. Bu mevkiler için "valid": false, "name": "Amatör oyuncu" yaz.
 - Kısıta uymayan, uydurma ya da mevkiye uymayan oyuncular da "valid": false olur ve onların yerine de aynı amatör oyuncu oynar.
 - Amatör oyuncu maçın adamı olamaz. Ne kadar çok amatör oyuncu varsa takım o kadar dezavantajlıdır, ama gol atmak yine de mümkündür.
 - Geçerli oyuncularda kalite, mevkiye uygunluk (ör. forveti kaleye koymak kötü), dizilişin dengesi ve uyum önemlidir.
