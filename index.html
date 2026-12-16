@@ -56,6 +56,9 @@ background:repeating-linear-gradient(180deg,#1f8a48 0 10%,#1b7c41 10% 20%);borde
 .shirt{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 14px "Saira Condensed",sans-serif;background:var(--tc,var(--a));color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .chip.empty .shirt{background:rgba(0,0,0,.25);border-style:dashed}
 .chip.sel .shirt{outline:3px solid var(--warn);outline-offset:2px}
+.chip .shirt{position:relative}
+.chip .ovr{position:absolute;top:-9px;right:-15px;min-width:22px;padding:1px 4px;border-radius:7px;background:#0d1b14;color:#fff;border:1.5px solid #3fcf6b;font:800 12px/1.15 "Saira Condensed",sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.chip .ovr.p20{border-color:#ffe066;color:#ffe066}.chip .ovr.p30{border-color:#e6b400;color:#f0c000}.chip .ovr.p40{border-color:#ff9a2e;color:#ff9a2e}.chip .ovr.p60{border-color:#ff6d1f;color:#ff7a33}
 .chip .nm{font-size:10.5px;font-weight:700;line-height:1.15;text-shadow:0 1px 2px #000;max-width:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:6px}
 .chip.bad .shirt{background:#555;text-decoration:line-through}
 .build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -342,7 +345,6 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .chip.st-ok.pen40 .shirt{box-shadow:0 0 0 3px #ff9a2e,0 2px 6px rgba(0,0,0,.35)}
 .chip.st-ok.pen60 .shirt{box-shadow:0 0 0 3px #ff6d1f,0 2px 6px rgba(0,0,0,.35)}
 
-.srow{grid-template-columns:40px minmax(0,1fr) auto auto!important}
 .srow .i{min-width:20px}
 .srow .g{font:800 13px "Saira Condensed",sans-serif;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:#ffe9a8;white-space:nowrap}
 .srow .g:empty{display:none}
@@ -656,7 +658,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
         <p class="ex"><span>Adriano (Beşiktaş)</span><span>Ronaldo (Brezilya)</span><span>Emre (Fenerbahçe 2010)</span></p>
         <p>Sadece soyadı yazmak da çoğu zaman yeter: <i>Quaresma</i>, <i>Hagi</i>.</p>
       </details>
-      <div class="lbl" style="margin-top:14px">Kadron <span id="fillCount"></span> <span id="teamG" class="tgBox" hidden></span></div>
+      <div class="lbl" style="margin-top:14px">Kadron <span id="fillCount"></span></div>
       <div class="slots" id="slots"></div>
       <div id="buildMsg" class="lbl"></div>
       <button id="doneBtn" style="width:100%;margin-top:8px;font-size:18px;min-height:54px">Kadroyu tamamla</button>
@@ -834,7 +836,8 @@ function pitchHTML(team,color,opts={}){
   h+=f.map((p,i)=>{
     const nm=team.players[i]||'',bad=opts.bad&&opts.bad[i],stc=opts.chk&&opts.chk[i]?' st-'+opts.chk[i].st+(opts.chk[i].pen?' pen'+opts.chk[i].pen:''):'';
     const short=nm?shortNm(nm):POSNAME[p[0]];
-    return `<button class="chip${nm?'':' empty'}${opts.sel===i?' sel':''}${bad?' bad':''}${stc}" data-i="${i}" style="left:${p[1]}%;top:${p[2]}%;--tc:${color}" aria-label="${esc(POSNAME[p[0]]+': '+(nm||'boş'))}"><span class="shirt">${esc(p[0])}</span><span class="nm">${esc(short)}</span></button>`;
+    let ov='';if(opts.chk&&opts.chk[i]&&opts.chk[i].st==='ok'&&typeof rawG==='function'){const g=rawG(nm);if(g!=null){const e=effG({players:team.players,chk:opts.chk},i),q=opts.chk[i].pen;ov=`<b class="ovr${q?' p'+q:''}">${e}</b>`;}}
+    return `<button class="chip${nm?'':' empty'}${opts.sel===i?' sel':''}${bad?' bad':''}${stc}" data-i="${i}" style="left:${p[1]}%;top:${p[2]}%;--tc:${color}" aria-label="${esc(POSNAME[p[0]]+': '+(nm||'boş'))}"><span class="shirt">${esc(p[0])}${ov}</span><span class="nm">${esc(short)}</span></button>`;
   }).join('');
   return h;
 }
@@ -917,7 +920,7 @@ function timeUp(){
 function renderBuildPitch(){const t=curTeam(),open=$('editor').classList.contains('open');$('buildPitch').innerHTML=pitchHTML(t,color(S.turn),{sel:open?sel:-1,chk:t.chk});document.querySelectorAll('#slots .srow').forEach(r=>r.classList.toggle('sel',open&&+r.dataset.i===sel));}
 function renderSlots(){
   const t=curTeam(),f=FORMS[t.form];
-  $('slots').innerHTML=f.map((p,i)=>`<button class="srow" id="row${i}" data-i="${i}"><span class="c">${esc(p[0])}</span><span class="n" id="rn${i}"></span><span class="g" id="rg${i}"></span><span class="i" id="ri${i}"></span></button>`).join('');
+  $('slots').innerHTML=f.map((p,i)=>`<button class="srow" id="row${i}" data-i="${i}"><span class="c">${esc(p[0])}</span><span class="n" id="rn${i}"></span><span class="i" id="ri${i}"></span></button>`).join('');
   f.forEach((_,i)=>drawChk(i));
   selectSlot(sel,false);
 }
@@ -960,7 +963,7 @@ function effG(t,i){const n=t.players[i],c=t.chk&&t.chk[i];if(!n||!String(n).trim
 function gHTML(t,i){const c=t.chk&&t.chk[i];if(!c||c.st!=='ok')return '';const g=rawG(t.players[i]);if(g==null)return GUCTRY[gKey(t.players[i])]&&!GUCQ?'–':'…';const e=effG(t,i);return String(e);}
 function gAll(){return S.teams.every(t=>t.players.every(n=>!String(n||'').trim()||rawG(n)!=null));}
 function teamG(t){let s=0;for(let i=0;i<11;i++){const e=effG(t,i);if(e==null)return null;s+=e;}return Math.round(s/11);}
-function drawTeamG(){const t=curTeam(),el=$('teamG');if(!t||!el)return;const filled=t.players.filter(x=>String(x||'').trim()).length;if(!filled){el.hidden=true;return;}const g=teamG(t);el.hidden=false;el.textContent='Takım gücü: '+(g==null?'…':g);}
+function drawTeamG(){return;const t=curTeam(),el=$('teamG');if(!t||!el)return;const filled=t.players.filter(x=>String(x||'').trim()).length;if(!filled){el.hidden=true;return;}const g=teamG(t);el.hidden=false;el.textContent='Takım gücü: '+(g==null?'…':g);}
 function gucLater(){clearTimeout(GUCT);GUCT=setTimeout(gucFetch,700);}
 async function gucFetch(){if(isDemo()||GUCQ)return;const t=curTeam();if(!t)return;
   const need=[...new Set(t.players.filter((n,i)=>n&&t.chk&&t.chk[i]&&t.chk[i].st==='ok'&&GUC[gKey(n)]==null&&!GUCTRY[gKey(n)]).map(n=>bareNm(n)))].slice(0,11);if(!need.length)return;need.forEach(n=>GUCTRY[gKey(n)]=1);
@@ -972,7 +975,7 @@ Yalnızca JSON döndür: {"g":{"futbolcunun adı (yukarıdaki gibi)":puan}}`,'qu
     need.forEach(n=>{if(GUC[gKey(n)]==null){const k=Object.keys(G).find(x=>sameName(n,x));if(k){const v=Math.round(+G[k]);if(v>=20&&v<=99)GUC[gKey(n)]=v;}}});
     try{const ks=Object.keys(GUC);if(ks.length>800)ks.slice(0,ks.length-800).forEach(k=>delete GUC[k]);localStorage.setItem('kd-guc',JSON.stringify(GUC));}catch(e){}
   }catch(e){}finally{GUCQ=null;}
-  if($('build').classList.contains('on')){const T=curTeam();FORMS[T.form].forEach((_,i)=>{const el=$('rg'+i);if(el)el.innerHTML=gHTML(T,i);});drawTeamG();const c=T.chk&&T.chk[sel];if(c&&c.st==='ok')drawChk(sel);}
+  if($('build').classList.contains('on')){const T=curTeam();renderBuildPitch();const c=T.chk&&T.chk[sel];if(c&&c.st==='ok')drawChk(sel);}
 }
 function drawChk(i){
   const t=curTeam(),c=t.chk[i],row=$('row'+i);if(!row)return;
@@ -988,7 +991,7 @@ function drawChk(i){
   if(!c)return;
   inp.classList.add(c.st);st.classList.add(c.st);
   if(c.st==='wait')st.textContent='Kontrol ediliyor...';
-  else if(c.st==='ok'){const g=rawG(nm),e=effG(t,i);st.textContent=(c.pen?'⚠ ':'✓ ')+(c.msg||'Uygun')+(g==null?' · Gücü hesaplanıyor…':' · Gücü: '+(e!==g?g+' → '+e:g));if(c.pen)st.classList.add('pen'+c.pen);}
+  else if(c.st==='ok'){st.textContent=(c.pen?'⚠ ':'✓ ')+(c.msg||'Uygun');if(c.pen)st.classList.add('pen'+c.pen);}
   else if(c.st==='err')st.innerHTML='Kontrol edilemedi'+(c.msg?' ('+esc(c.msg)+')':'')+'. Tekrar Kaydet\'e bas ya da <button data-force="'+i+'">Yine de yaz</button><br><small>Yine de yazarsan hakem maç sonunda bakar.</small>';
   else if(c.st==='typo'){st.innerHTML=`Bunu mu demek istedin? <button data-fix="${i}">${esc(c.fix)}</button><br><small>Değilse yanına takımını yaz, ör. <b>${esc(bareNm(c.v))} (Beşiktaş)</b></small>`;}
   else if(c.st==='bad'){
