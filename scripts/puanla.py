@@ -155,6 +155,41 @@ def role_of(pos):
     if r in rs: return r, side, generic
   return rs[0], side, generic
 
+
+# ---------------- Vikipedi bilgi kutusundaki ayrıntılı mevki (varsa Wikidata'dan önce gelir)
+pp = os.path.join(ROOT, 'data/positions.json')
+WPOS = json.load(open(pp)) if os.path.exists(pp) else {}
+WMAP = [('goalkeeper', 'KL'), ('keeper', 'KL'),
+  ('centre-back', 'STP'), ('center-back', 'STP'), ('centre back', 'STP'), ('center back', 'STP'), ('central defender', 'STP'), ('sweeper', 'STP'), ('libero', 'STP'), ('stopper', 'STP'), ('wing-back', 'OBK'), ('wingback', 'OBK'), ('wing back', 'OBK'),
+  ('full-back', 'BK'), ('fullback', 'BK'), ('full back', 'BK'), ('-back', 'BK'), (' back', 'BK'), ('right defender', 'BK'), ('left defender', 'BK'),
+  ('defensive midfield', 'ÖL'), ('holding midfield', 'ÖL'), ('anchor', 'ÖL'), ('pivot', 'ÖL'),
+  ('deep-lying playmaker', 'OK'), ('regista', 'OK'), ('playmaker', 'OK'), ('attacking midfield', '10'), ('number 10', '10'), ('trequartista', '10'),
+  ('box-to-box', 'BB'), ('central midfield', 'BB'), ('centre midfield', 'BB'), ('center midfield', 'BB'),
+  ('left midfield', 'YOS'), ('right midfield', 'YOS'), ('wide midfield', 'YOS'), ('winger', 'KNT'), ('wing', 'KNT'),
+  ('second striker', 'FVK'), ('inside forward', 'FVK'), ('false 9', 'FVK'), ('centre-forward', 'FV'), ('centre forward', 'FV'), ('center forward', 'FV'), ('striker', 'FV'), ('target man', 'FV'),
+  ('forward', 'FVK'), ('attacker', 'FVK'), ('midfield', 'BB'), ('defender', 'STP'), ('defence', 'STP')]
+GEN = {'midfield', 'defender', 'forward', 'attacker', 'defence'}
+def role_wp(txt):
+  toks = [t.strip().lower() for t in re.split(r'[,/;]| and | or |\(|\)', txt) if t.strip()]
+  got = []
+  for t in toks:
+    if t.startswith('|'): continue
+    for k, r in WMAP:
+      if k in t: got.append((r, k in GEN, 'L' if t.startswith('left') else 'R' if t.startswith('right') else None)); break
+  if not got: return None, None
+  spec = [g for g in got if not g[1]]
+  first = (spec or got)[0][0]
+  rs = [g[0] for g in got]
+  if first == 'KNT' and any(r in ('FV', 'FVK') for r in rs): first = 'FVK'
+  elif first == 'FV' and 'KNT' in rs: first = 'FVK'
+  elif first == 'BK' and any(r in ('KNT', 'YOS', 'OBK') for r in rs): first = 'OBK'
+  elif first == 'BK' and 'STP' in rs: first = 'DBK'
+  elif first == 'BB' and not spec and 'FVK' in rs: first = '10'
+  elif first == 'BB' and not spec and 'STP' in rs: first = 'ÖL'
+  sides = {g[2] for g in got if g[2]}
+  side = sides.pop() if len(sides) == 1 and first in ('BK', 'OBK', 'DBK', 'KNT', 'YOS') else None
+  return first, side
+
 ROL = {'KL': (None, None), 'STP': (-35, 0), 'BK': (-12, -6), 'DBK': (-18, -2), 'OBK': (-6, -10), 'ÖL': (-20, 3), 'BB': (-6, -6),
        'OK': (1, -18), '10': (4, -40), 'KNT': (2, -35), 'FV': (4, -45), 'YOS': (-3, -15), 'FVK': (3, -40)}
 
@@ -201,26 +236,46 @@ def rate(row):
   # kariyer uzunluğu: üst seviyede çok maç = istikrar
   hi = sum(w for eff, w, *_ in clubs if eff >= peak - 4)
   peak += min(3, hi / 150)
-  nt = (nt_g if nt_caps >= 5 else .7) * min(nt_caps, 90) / 90 * 9
-  fame = max(-2, min(5, 2.6 * math.log2(max(sl, 2) / 18)))
+  nt = (nt_g if nt_caps >= 5 else .7) * min(nt_caps, 90) / 90 * 7
+  fame = max(-2, min(4, 2.2 * math.log2(max(sl, 2) / 18)))
   aw = min(6, sum(BIG_AW[x] for x in AW.get(q, ())))
   return dict(peak=peak, nt=nt, caps=nt_caps, fame=fame, aw=aw, ga=(goals / apps_att) if apps_att >= 40 else None, apps=totw)
+
+FIX = {}
+for l in open(os.path.join(ROOT, 'scripts/rol-duzeltme.txt'), encoding='utf8'):
+  if '|' in l and not l.startswith('#'): n, r = l.strip().rsplit('|', 1); FIX[n] = r
+def HS(g, role):
+  if g is None or role is None: return None, None
+  if role == 'KL': return 20, g
+  a, d = ROL[role]; c = lambda v: max(20, min(99, v)); return c(g + a), c(g + d)
 
 def main():
   out = []; P = D['pos']
   for row in D['p']:
     f = rate(row)
     role, side, generic = role_of([P[i] for i in row[4]])
-    if not f: out.append([row[0], None, role, side]); continue
+    w = WPOS.get('Q%d' % row[0])
+    if w:
+      r2, s2 = role_wp(w)
+      if r2: role, side = r2, s2
+    if row[1] in FIX: role = FIX[row[1]]
+    if not f:   # kulüp kaydı yok: sadece bilinirlikten temkinli tahmin (en çok 58)
+      g = max(42, min(58, round(48 + 2.2 * math.log2(max(row[7], 2) / 18) * 2)))
+      h, sv = HS(g, role or 'BB')
+      out.append([row[0], g, role, side, h, sv, None, 0, 0, 0, 0, 0]); continue
     g = f['peak'] + f['nt'] + f['fame'] + f['aw']
     if f['ga'] is not None and role in ('FV', 'FVK', 'KNT', '10'):
       g += max(-2, min(3, (f['ga'] - .3) * 10))
-    if g > 76: g = 76 + (g - 76) * .62           # zirvede sıkıştır: 99 sadece efsanelere
+    if g > 74: g = 74 + (g - 74) * .6           # zirvede sıkıştır: 99 sadece efsanelere
     g = max(40, min(99, round(g)))
-    out.append([row[0], g, role, side, round(f['peak'], 1), round(f['nt'], 1), round(f['fame'], 1), f['aw'], int(f['caps']), int(f['apps'])])
+    h, sv = HS(g, role)
+    out.append([row[0], g, role, side, h, sv, round(f['peak'], 1), round(f['nt'], 1), round(f['fame'], 1), f['aw'], int(f['caps']), int(f['apps'])])
   return out
 
 if __name__ == '__main__':
   res = main()
-  json.dump(res, open(sys.argv[1] if len(sys.argv) > 1 else '/tmp/w/ratings.json', 'w'), ensure_ascii=False)
-  print(len(res), sum(1 for r in res if r[1]))
+  json.dump(res, open('/tmp/w/ratings.json', 'w'), ensure_ascii=False)
+  # oyunun kullanacağı sade dosya: [id, genel, rol, taraf, hücum, savunma, tahmini mi]
+  slim = [[r[0], r[1], r[2] or '', r[3] or '', r[4], r[5], 1 if r[6] is None else 0] for r in res]
+  json.dump({'v': 1, 'built': D.get('built'), 'r': slim}, open(os.path.join(ROOT, 'data/ratings.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+  print(len(res), 'oyuncu;', sum(1 for r in res if r[6] is not None), 'tanesi kulüp verisiyle puanlandı')
