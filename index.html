@@ -878,6 +878,7 @@ function openBuild(){
 }
 function drawClock(){$('clock').textContent=fmt(Math.max(0,left));$('clock').classList.toggle('low',left<=30);}
 function timeUp(){
+  if(typeof extOffer==='function'&&extOffer())return;
   locked=true;
   $('ed').disabled=true;$('editor').classList.remove('open');document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=true);
   $('buildMsg').textContent='Süre bitti! Kadro kilitlendi.';
@@ -2447,7 +2448,7 @@ function renderAsyncBox(){
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>m.status==='pending'&&m.my_done),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
-  let h=RM?`<p class="modeDesc">Tanımadığın, gerçek bir rakiple oyna. Puanı sana yakın biriyle eşleşirsin.</p><div class="lbl" style="margin-top:10px">Kadro kurma süresi</div><div class="seg rtSeg" id="rtSeg">${RT_TIMES.map(t=>`<button data-v="${t[0]}" class="${t[0]===rtPref()?'on':''}">${t[1]}</button>`).join('')}</div><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div><div id="rkBox" style="margin-top:14px"></div>`
+  let h=RM?`<p class="modeDesc">Tanımadığın, gerçek bir rakiple oyna. Puanı sana yakın biriyle eşleşirsin.</p><p class="tokNote" style="margin:6px 0 12px">⏱️ Kadro kurma süresi herkes için <b>5 dakika</b>. Süren biterse bir reklam izleyip <b>+2 dakika</b> alabilirsin (maç başına 1 kez).</p><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div><div id="rkBox" style="margin-top:14px"></div>`
     :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button><button id="abFr" class="ghost" style="width:100%;margin-top:8px">${frBtnTxt()}</button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
   if(ACC.err)h+=`<p class="lbl" style="color:#ff8a80">${esc(ACC.err)}</p>`;
@@ -2565,6 +2566,7 @@ function startInviteeBuild(m){
   try{const d=JSON.parse(LS.get(DRAFT(m.id))||'null');if(d&&FORMS[d.form]){S.teams[1].form=d.form;S.teams[1].players=d.players.slice(0,11);S.teams[1].chk=d.players.slice(0,11).map(v=>v?{v,st:'ok'}:null);}}catch(e){}
   S.time=m.time_limit||0;
   S.timeLeft=m.time_limit?Math.floor(m.time_limit-(new Date(m.now)-new Date(m.my_opened_at||m.opened_at))/1000):null;
+  {const x=+LS.get('kd-ext-'+m.id)||0;if(x&&S.timeLeft!=null&&S.timeLeft<=0)S.timeLeft=Math.max(0,Math.round((x-Date.now())/1000));}
   setTeamLook(m.opponent,ACC.me);
   openBuild();
   clearInterval(draftT);draftT=setInterval(()=>{if(S.mode!=='async'||!S.asy||S.asy.role!=='invitee'||!$('build').classList.contains('on')){clearInterval(draftT);return;}
@@ -2601,7 +2603,7 @@ function runJudge(m){S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S
 
 // ---- TEK KİŞİLİK PUANI VE LİG
 var RT_TIMES=[[300,'5 dk'],[1200,'20 dk'],[3600,'1 saat'],[0,'Fark Etmez']],LIG=null;
-function rtPref(){const raw=LS.get('kd-rt-time'),v=+raw;return raw&&RT_TIMES.some(t=>t[0]===v)?v:0;}
+function rtPref(){return 300;const raw=LS.get('kd-rt-time'),v=+raw;return raw&&RT_TIMES.some(t=>t[0]===v)?v:0;}
 function eloNote(){if(S.mode==='async'&&isRnd()&&S.asy.view&&S.asy.view.elo!=null){const v=S.asy.view;$('resNote').innerHTML=`Tek Kişilik puanın: ${eloTag(v.elo)} → <b>${v.me&&v.me.rating}</b>`;ligLoad();}}
 function eloTag(d){if(d==null)return '';d=+d;return `<span class="elo ${d>=0?'up':'dn'}">${d>=0?'+':''}${d} puan</span>`;}
 async function ligLoad(){if(!HAS_ACC||!ACC.me)return null;try{LIG=await rpc('kd_leaderboard',{p_token:ACC.token});}catch(e){}if($('setup').classList.contains('on')&&S.mode==='random'&&$('rkBox'))rkRender();if($('lig').classList.contains('on'))ligRender();return LIG;}
@@ -2890,6 +2892,35 @@ function noTokenBox(id,after,back,cost){cost=cost||INVITE_COST;const e=$(id);if(
   e.querySelector('[data-nt=ad]').onclick=()=>watchAd(()=>{if(after)after();else e.innerHTML=`<span style="color:#3fcf6b">+2 token eklendi ✓ Toplam: ${WAL?WAL.total:''}</span>`;});
   e.querySelector('[data-nt=mkt]').onclick=()=>openMarket(back);}
 // ödüllü video (DENEME: gerçek reklam yerine 15 saniyelik bekleme)
+
+// ---- TEK KİŞİLİK EK SÜRE: süre bitince reklam izle, +2 dk (maç başına 1 kez)
+// Sunucu, süresi bitenin kadrosunu 3 dk sonra boş sayar; teklif 20 sn + reklam 15 sn + 2 dk bu payın içinde kalır.
+const EXT_SEC=120,EXT_WAIT=20,EXT_AD=15;
+function extOffer(){
+  const v=S.mode==='async'&&S.asy&&S.asy.view;if(!v||!isRnd()||!$('build').classList.contains('on'))return false;
+  if(LS.get('kd-ext-'+v.id)||left<-10)return false;
+  locked=true;$('ed').disabled=true;$('editor').classList.remove('open');document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=true);
+  $('buildMsg').textContent='Süre bitti!';
+  let w=EXT_WAIT,gone=false;
+  const end=()=>{if(gone)return;gone=true;clearInterval(iv);ovlClose();$('buildMsg').textContent='Süre bitti! Kadro kilitlendi.';setTimeout(()=>finish(true),600);};
+  ovl(`<div style="font-size:50px">⏱️</div><h2>Süren bitti!</h2><p style="color:var(--mute)">Kısa bir reklam izle, kadronu tamamlamak için <b>2 dakika</b> daha kazan. Bu hakkı bu maçta yalnızca 1 kez kullanabilirsin.</p>
+   <button id="extGo" style="width:100%">📺 Reklam izle, +2 dk</button><button class="ghost" id="extNo" style="width:100%;margin-top:8px">Kadromu böyle gönder (<span id="extW">${w}</span>)</button>`);
+  const iv=setInterval(()=>{w--;const e=$('extW');if(e)e.textContent=Math.max(0,w);if(w<=0)end();},1000);
+  $('extNo').onclick=end;
+  $('extGo').onclick=()=>{if(gone)return;gone=true;clearInterval(iv);LS.set('kd-ext-'+v.id,String(Date.now()+(EXT_AD+EXT_SEC)*1000));extAd(v.id);};
+  return true;
+}
+function extAd(id){let a=EXT_AD;
+  ovl(`<div class="demoTag">DENEME VİDEOSU</div><div class="adScreen"><span>Reklam burada oynayacak</span><b id="adLeft">${a}</b><span style="font-size:13px;opacity:.7">Gerçek reklamlar mobil uygulamada gelecek</span><div class="adBar" id="adBar"></div></div><p style="color:var(--mute);font-size:14px">Video bitince <b>+2 dakika</b> ek süren başlayacak.</p>`);
+  requestAnimationFrame(()=>{const b=$('adBar');if(b){b.style.transition=`width ${a}s linear`;b.style.width='100%';}});
+  const iv=setInterval(()=>{a--;const l=$('adLeft');if(l)l.textContent=Math.max(0,a);if(a>0)return;clearInterval(iv);ovlClose();
+    LS.set('kd-ext-'+id,String(Date.now()+EXT_SEC*1000));
+    if(!$('build').classList.contains('on')||!S.asy||!S.asy.view||S.asy.view.id!==id)return;
+    locked=false;$('ed').disabled=false;document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=false);
+    $('buildMsg').textContent='+2 dakika ek süre! Kadronu tamamla.';left=EXT_SEC;drawClock();clearInterval(timer);
+    timer=setInterval(()=>{left--;drawClock();if(left<=0){clearInterval(timer);timeUp();}},1000);
+    if(typeof toastMsg==='function')toastMsg('+2 dakika ek süre başladı');},1000);
+}
 async function watchAd(done){
   if(MKT.busy)return;MKT.busy=true;
   try{WAL=await rpc('kd_ad_start',{p_token:ACC.token});}catch(e){MKT.busy=false;ovl(`<h3>Video açılamadı</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;return;}
