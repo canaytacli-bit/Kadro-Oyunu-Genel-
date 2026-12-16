@@ -245,6 +245,9 @@ def rate(row):
 FIX = {}
 for l in open(os.path.join(ROOT, 'scripts/rol-duzeltme.txt'), encoding='utf8'):
   if '|' in l and not l.startswith('#'): n, r = l.strip().rsplit('|', 1); FIX[n] = r
+SFIX = {}
+for l in open(os.path.join(ROOT, 'scripts/taraf-duzeltme.txt'), encoding='utf8'):
+  if '|' in l and not l.startswith('#'): n, v = l.strip().rsplit('|', 1); SFIX[n] = v
 GFIX = {}
 for l in open(os.path.join(ROOT, 'scripts/puan-duzeltme.txt'), encoding='utf8'):
   if '|' in l and not l.startswith('#'): n, v = l.strip().rsplit('|', 1); GFIX[n] = int(v)
@@ -276,6 +279,7 @@ def main():
       r2, s2 = role_wp(w)
       if r2: role, side = r2, s2
     if row[1] in FIX: role = FIX[row[1]]
+    if row[1] in SFIX: side = SFIX[row[1]]
     if not f:   # kulüp kaydı yok: sadece bilinirlikten temkinli tahmin (en çok 58)
       g = max(42, min(58, round(48 + 2.2 * math.log2(max(row[7], 2) / 18) * 2)))
       h, sv = HS(g, role or 'BB')
