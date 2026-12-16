@@ -29,6 +29,24 @@ function dbPlayer(r, rank) {
   const rt = x && x[0] ? { g: x[0], r: x[1], sd: x[2], h: x[3], s: x[4], est: x[5] } : null;
   return { id: 'Q' + r[0], rank, name: r[1], aliases: r[2], born: r[3], pos: r[4].map(i => d.pos[i]), nat: r[5].map(i => d.nat[i]), clubs, rt };
 }
+// harf hatalarına toleranslı arama: her kelime için 1-2 harf farkıyla eşleşen kelimeler
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
+let TOKL = null;
+function fuzzy(ws) {
+  if (!TOKL) { TOKL = new Map(); for (const k of DB.tok.keys()) { const l = k.length; if (!TOKL.has(l)) TOKL.set(l, []); TOKL.get(l).push(k); } }
+  const lim = w => w.length <= 3 ? 0 : w.length <= 4 ? 1 : 2;
+  const per = ws.map(w => { const m = new Map(), L = lim(w);
+    if (DB.tok.has(w)) m.set(w, 0);
+    if (L) for (let l = w.length - L; l <= w.length + L; l++) for (const k of TOKL.get(l) || []) { const d = lev(w, k); if (d <= L) m.set(k, Math.min(m.get(k) ?? 9, d)); }
+    return m; });
+  if (per.some(m => !m.size)) return [];
+  const score = new Map();
+  per.forEach((m, wi) => { const got = new Map();
+    for (const [k, d] of m) for (const i of DB.tok.get(k)) if (!got.has(i) || got.get(i) > d) got.set(i, d);
+    for (const [i, d] of got) { const s0 = score.get(i); if (wi === 0) score.set(i, [1, d]); else if (s0 && s0[0] === wi) score.set(i, [wi + 1, s0[1] + d]); } });
+  return [...score].filter(([, v]) => v[0] === ws.length).sort((a, b) => a[1][1] - b[1][1] || a[0] - b[0]).slice(0, 5).map(x => x[0]);
+}
 function dbSearch(q) {
   if (!loadDB()) return null;
   const k = norm(q.replace(/[\(\[].*?[\)\]]/g, ' ')); if (!k) return null;
@@ -40,12 +58,14 @@ function dbSearch(q) {
     const rest = lists.slice(1).map(l => new Set(l)); let n = 0;
     for (const i of lists[0]) { if (rest.every(s2 => s2.has(i))) { set.add(i); if (++n >= 15) break; } }
   }
-  let ids = [...set].sort((a, b) => a - b);
+  let fz = null;
+  if (!set.size && ws.length) fz = fuzzy(ws); // yazım hatası: benzer isimler, en yakını önce ("Bunu mu demek istedin?")
+  let ids = fz || [...set].sort((a, b) => a - b);
   // yazılan ad, çok daha ünlü bir oyuncunun asıl adında geçiyorsa, bu adı sadece lakap olarak taşıyan az bilinenleri çıkar
   // (ör. "Messi" -> Lionel Messi; "Messi" lakaplı başka bir oyuncuya kayılmasın)
   const inLabel = i => { const l = norm(DB.d.p[i][1]).split(' '); return ws.every(w => l.includes(w)); };
   const topLab = ids.filter(inLabel).reduce((m, i) => Math.max(m, DB.d.p[i][7] || 0), 0);
-  if (topLab) ids = ids.filter(i => inLabel(i) || (DB.d.p[i][7] || 0) * 3 > topLab);
+  if (topLab && !fz) ids = ids.filter(i => inLabel(i) || (DB.d.p[i][7] || 0) * 3 > topLab);
   const had = ids.length;
   ids = ids.filter(i => { const x = DB.rt.get(DB.d.p[i][0]); return !(x && x[0] === 0); }).slice(0, 20); // futbolcu olmayan / kadın futbolu kayıtları çıkar
   if (had && !ids.length) return 'x';
