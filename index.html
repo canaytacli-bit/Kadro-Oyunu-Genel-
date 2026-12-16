@@ -1798,10 +1798,17 @@ function addFillers(ev,R){
     out.push({min:m,team:R()<.5?0:1,type:'lost',v:['kesildi','kesildi','kesildi','ofsayt','faul'][R()*5|0],how:'',player:'',assist:'',text:''});}
   return ev.concat(out).sort((x,y)=>x.min-y.min||(x.type==='lost'?-1:1));
 }
+// golcüsü boş kalan goller kadrodaki gerçek bir oyuncuya verilir (forvet ağırlıklı, her izlemede aynı)
+function fillScorers(ev,r,T){if(!T||!T[0]||!T[1])return ev;
+  const W={FV:10,SLK:6,'SĞK':6,SLO:4,'SĞO':4,MO:3,STP:1,SLB:1,'SĞB':1};
+  ev.forEach((e,j)=>{if(e.type!=='goal'||e.player)return;const t=T[e.team],F=FORMS[t.form]||[],rp=(r.teams&&r.teams[e.team]&&r.teams[e.team].players)||[];
+    const c=[];F.forEach((p,i)=>{const nm=bareNm(t.players[i]);if(!nm||/^amat/i.test(nm)||(rp[i]&&rp[i].valid===false))return;for(let w=W[p[0]]||0;w>0;w--)c.push(nm);});
+    if(c.length){const h=hashStr(t.name+'|'+e.min+'|'+j+'|'+e.team);e.player=c[Math.abs(h)%c.length];e.text='';}});
+  return ev;}
 function initHL(r,T){
   if(HL){HL.playing=false;if(HL.raf)cancelAnimationFrame(HL.raf);if(HL.ro)HL.ro.disconnect();}
   const cv=$('hl');if(!cv)return;
-  const ev0=fixEvents(r);
+  const ev0=fillScorers(fixEvents(r),r,T);
   const seed=hashStr(JSON.stringify(ev0)+T[0].name+T[1].name);const ev=addFillers(ev0,rng(seed^0x5bd1));
   HL={cv,T,ev,r,R:rng(seed),i:-1,playing:false,speed:1,score:[0,0],raf:0,minute:0,feed:[],trail:[],nums:T.map(t=>shirtNums(t.form))};
   HL.home=T.map((t,k)=>FORMS[t.form].map(p=>W2(k,p[1]/100,.5-p[2]/200+.02)));
