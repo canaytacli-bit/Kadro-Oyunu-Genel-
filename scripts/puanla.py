@@ -244,6 +244,9 @@ def rate(row):
 FIX = {}
 for l in open(os.path.join(ROOT, 'scripts/rol-duzeltme.txt'), encoding='utf8'):
   if '|' in l and not l.startswith('#'): n, r = l.strip().rsplit('|', 1); FIX[n] = r
+GFIX = {}
+for l in open(os.path.join(ROOT, 'scripts/puan-duzeltme.txt'), encoding='utf8'):
+  if '|' in l and not l.startswith('#'): n, v = l.strip().rsplit('|', 1); GFIX[n] = int(v)
 def HS(g, role):
   if g is None or role is None: return None, None
   if role == 'KL': return 20, g
@@ -268,6 +271,7 @@ def main():
       g += max(-2, min(3, (f['ga'] - .3) * 10))
     if g > 74: g = 74 + (g - 74) * .6           # zirvede sıkıştır: 99 sadece efsanelere
     g = max(40, min(99, round(g)))
+    if row[1] in GFIX: g = GFIX[row[1]]
     h, sv = HS(g, role)
     out.append([row[0], g, role, side, h, sv, round(f['peak'], 1), round(f['nt'], 1), round(f['fame'], 1), f['aw'], int(f['caps']), int(f['apps'])])
   return out
