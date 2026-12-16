@@ -1030,7 +1030,7 @@ $('edClear').onclick=()=>{if(locked)return;const t=curTeam();t.players[sel]='';t
 $('slots').addEventListener('click',e=>{const r=e.target.closest('.srow');if(!r||locked)return;if(edOpen())dropPending(sel);selectSlot(+r.dataset.i,true);});
 $('editor').addEventListener('click',e=>{
   const b=e.target.closest('button[data-fix],button[data-move],button[data-force]');if(!b||locked)return;const t=curTeam();
-  if(b.dataset.fix){const i=+b.dataset.fix,fx=t.chk[i].fix;if(dupOf(i,fx)){t.chk[i]={v:fx,st:'bad',msg:'bu oyuncu kadronda zaten var.'};drawChk(i);return;}t.players[i]=fx;t.chk[i]={v:fx,st:'ok',msg:'Uygun'};setSlotText(i,fx);drawChk(i);closeEditor();}
+  if(b.dataset.fix){const i=+b.dataset.fix,fx=t.chk[i].fix;if(dupOf(i,fx)){t.chk[i]={v:fx,st:'bad',msg:'bu oyuncu kadronda zaten var.'};drawChk(i);return;}t.players[i]=fx;setSlotText(i,fx);closeEditor();queueCheck(i,fx);} // önerilen isim de kısıt ve mevki için kontrol edilir
   if(b.dataset.force){const i=+b.dataset.force,c=t.chk[i];t.players[i]=c.v;t.chk[i]={v:c.v,st:'err',msg:c.msg,forced:1};drawChk(i);$('editor').classList.remove('open');$('pickHint').style.display='';$('ed').blur();renderBuildPitch();}
   if(b.dataset.move){const i=+b.dataset.move,j=+b.dataset.to;const c=t.chk[i];
     t.chk[i]=t.players[i].trim()?{v:t.players[i],st:'ok'}:null;drawChk(i);selectSlot(j,true);$('ed').value=c.ok;queueCheck(j,c.ok);}
@@ -1163,7 +1163,7 @@ async function dbDecide(it){
   const hint=(String(it.typed).match(/[\(\[](.*?)[\)\]]/)||[])[1];
   let C=P0.filter(P=>sameName(it.typed,P.name)||P.aliases.some(a=>sameName(it.typed,a)));
   if(hint){const h=normN(hint);const H=(C.length?C:P0).filter(P=>[...P.clubs.map(c=>c.c),...P.nat,String(P.born)].some(x=>normN(x).includes(h)));if(H.length)C=H;}
-  if(!C.length){const P=P0[0];return {slot:it.slot,status:'typo',name:P.name,kisa:wdKnown(P,P.name),msg:'Bunu mu demek istedin?'};}
+  if(!C.length){const P=P0[0];rtSave(P,[P.name,wdKnown(P,P.name)]);return {slot:it.slot,status:'typo',name:P.name,kisa:wdKnown(P,P.name),msg:'Bunu mu demek istedin?'};}
   // kısıta uyanlar: önce kesin uyan, sonra veriden karar verilemeyen (iyi niyetle kabul); en bilinen önce
   const R=C.map(P=>({P,r:wdRule(P,it.typed)}));
   const tn0=normN(bareNm(it.typed)),exa=x=>[x.P.name,...x.P.aliases].some(n=>normN(n)===tn0)?0:1;
@@ -1173,6 +1173,9 @@ async function dbDecide(it){
   const P=ok[0].P,tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
   const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);
   const kisa=wdKnown(P,it.typed);rtSave(P,[nm,kisa,P.name]);
+  // harf hatası varsa (aksan farkı sayılmaz) kendiliğinden düzeltme: önce sor
+  const tw=normN(bareNm(it.typed)).split(/\s+/).filter(Boolean),exact=[P.name,...P.aliases].some(n=>{const nw=normN(n).split(/\s+/);return tw.every(w=>nw.includes(w));});
+  if(!exact)return {slot:it.slot,status:'typo',name:P.name,kisa,msg:'Bunu mu demek istedin?'};
   let codes=rtCodes(P.rt);
   if(!codes){const W=Object.keys(POSNAME).filter(c=>wdPos(P,c)===true);codes=W.length&&W.length<Object.keys(POSNAME).length?W:null;}
   if(!codes||codes.includes(it.code))return {slot:it.slot,status:'ok',name:nm,kisa,msg:'Uygun',src:'db'};
