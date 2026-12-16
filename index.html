@@ -341,6 +341,13 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .chip.st-ok.pen30 .shirt{box-shadow:0 0 0 3px #e6b400,0 2px 6px rgba(0,0,0,.35)}
 .chip.st-ok.pen40 .shirt{box-shadow:0 0 0 3px #ff9a2e,0 2px 6px rgba(0,0,0,.35)}
 .chip.st-ok.pen60 .shirt{box-shadow:0 0 0 3px #ff6d1f,0 2px 6px rgba(0,0,0,.35)}
+
+.srow{grid-template-columns:40px minmax(0,1fr) auto auto!important}
+.srow .i{min-width:20px}
+.srow .g{font:800 13px "Saira Condensed",sans-serif;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:#ffe9a8;white-space:nowrap}
+.srow .g:empty{display:none}
+.srow .g s{opacity:.55;margin-right:3px;font-weight:600}
+.tgBox{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:rgba(242,201,76,.14);color:#f2c94c;font-weight:800}
 </style>
 </head>
 <body>
@@ -649,7 +656,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
         <p class="ex"><span>Adriano (Beşiktaş)</span><span>Ronaldo (Brezilya)</span><span>Emre (Fenerbahçe 2010)</span></p>
         <p>Sadece soyadı yazmak da çoğu zaman yeter: <i>Quaresma</i>, <i>Hagi</i>.</p>
       </details>
-      <div class="lbl" style="margin-top:14px">Kadron <span id="fillCount"></span></div>
+      <div class="lbl" style="margin-top:14px">Kadron <span id="fillCount"></span> <span id="teamG" class="tgBox" hidden></span></div>
       <div class="slots" id="slots"></div>
       <div id="buildMsg" class="lbl"></div>
       <button id="doneBtn" style="width:100%;margin-top:8px;font-size:18px;min-height:54px">Kadroyu tamamla</button>
@@ -910,7 +917,7 @@ function timeUp(){
 function renderBuildPitch(){const t=curTeam(),open=$('editor').classList.contains('open');$('buildPitch').innerHTML=pitchHTML(t,color(S.turn),{sel:open?sel:-1,chk:t.chk});document.querySelectorAll('#slots .srow').forEach(r=>r.classList.toggle('sel',open&&+r.dataset.i===sel));}
 function renderSlots(){
   const t=curTeam(),f=FORMS[t.form];
-  $('slots').innerHTML=f.map((p,i)=>`<button class="srow" id="row${i}" data-i="${i}"><span class="c">${esc(p[0])}</span><span class="n" id="rn${i}"></span><span class="i" id="ri${i}"></span></button>`).join('');
+  $('slots').innerHTML=f.map((p,i)=>`<button class="srow" id="row${i}" data-i="${i}"><span class="c">${esc(p[0])}</span><span class="n" id="rn${i}"></span><span class="g" id="rg${i}"></span><span class="i" id="ri${i}"></span></button>`).join('');
   f.forEach((_,i)=>drawChk(i));
   selectSlot(sel,false);
 }
@@ -945,12 +952,35 @@ if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visual
 function nextSlot(){const t=curTeam();for(let k=1;k<=11;k++){const j=(sel+k)%11;if(!t.players[j].trim())return j;}return (sel+1)%11;}
 function setSlotText(i,v){if(i===sel)$('ed').value=v;}
 // Kontrol durumu: {v:kontrol edilen yazı, st:'wait'|'ok'|'typo'|'bad'|'err', msg, fix, alt}
+// ---- OYUNCU GÜCÜ: kariyer zirvesi (100 üzerinden), mevki dışıysa düşmüş hali; takım gücü = 11 mevkinin ortalaması (boş/geçersiz = amatör 15)
+var GUC=(()=>{try{return JSON.parse(localStorage.getItem('kd-guc')||'{}')}catch(e){return {}}})(),GUCQ=null,GUCT=0,GUCTRY={};
+const gKey=n=>normN(bareNm(n||''));
+function rawG(n){if(!n)return null;if(isDemo()){const C=demoFind(n);return C.length===1?C[0].r:null;}const v=GUC[gKey(n)];return v==null?null:v;}
+function effG(t,i){const n=t.players[i],c=t.chk&&t.chk[i];if(!n||!String(n).trim()||(c&&c.st==='bad'))return 15;if(c&&c.st!=='ok')return null;const g=rawG(n);if(g==null)return null;const q=penOf(t,i);return q?Math.max(20,Math.round(g*(1-q.p/100))):g;}
+function gHTML(t,i){const c=t.chk&&t.chk[i];if(!c||c.st!=='ok')return '';const g=rawG(t.players[i]);if(g==null)return GUCTRY[gKey(t.players[i])]&&!GUCQ?'–':'…';const e=effG(t,i);return String(e);}
+function gAll(){return S.teams.every(t=>t.players.every(n=>!String(n||'').trim()||rawG(n)!=null));}
+function teamG(t){let s=0;for(let i=0;i<11;i++){const e=effG(t,i);if(e==null)return null;s+=e;}return Math.round(s/11);}
+function drawTeamG(){const t=curTeam(),el=$('teamG');if(!t||!el)return;const filled=t.players.filter(x=>String(x||'').trim()).length;if(!filled){el.hidden=true;return;}const g=teamG(t);el.hidden=false;el.textContent='Takım gücü: '+(g==null?'…':g);}
+function gucLater(){clearTimeout(GUCT);GUCT=setTimeout(gucFetch,700);}
+async function gucFetch(){if(isDemo()||GUCQ)return;const t=curTeam();if(!t)return;
+  const need=[...new Set(t.players.filter((n,i)=>n&&t.chk&&t.chk[i]&&t.chk[i].st==='ok'&&GUC[gKey(n)]==null&&!GUCTRY[gKey(n)]).map(n=>bareNm(n)))].slice(0,11);if(!need.length)return;need.forEach(n=>GUCTRY[gKey(n)]=1);
+  GUCQ=need;try{const j=await ask(`Aşağıdaki futbolcuların her biri için kariyerinin zirvesindeki genel gücünü 100 üzerinden bir tam sayı olarak ver (FIFA / Football Manager "overall" gibi).
+Ölçek: dünyanın en iyileri 90-95; Avrupa'nın büyük kulüplerinde ilk 11 oyuncusu 82-89; Süper Lig'in yıldızları 76-84; iyi Süper Lig oyuncusu 70-77; sıradan Süper Lig oyuncusu 60-69; alt lig oyuncusu 40-59.
+Futbolcular: ${JSON.stringify(need)}
+Yalnızca JSON döndür: {"g":{"futbolcunun adı (yukarıdaki gibi)":puan}}`,'quick');
+    const G=j&&j.g||{};Object.keys(G).forEach(k=>{const v=Math.round(+G[k]);if(v>=20&&v<=99)GUC[gKey(k)]=v;});
+    need.forEach(n=>{if(GUC[gKey(n)]==null){const k=Object.keys(G).find(x=>sameName(n,x));if(k){const v=Math.round(+G[k]);if(v>=20&&v<=99)GUC[gKey(n)]=v;}}});
+    try{const ks=Object.keys(GUC);if(ks.length>800)ks.slice(0,ks.length-800).forEach(k=>delete GUC[k]);localStorage.setItem('kd-guc',JSON.stringify(GUC));}catch(e){}
+  }catch(e){}finally{GUCQ=null;}
+  if($('build').classList.contains('on')){const T=curTeam();FORMS[T.form].forEach((_,i)=>{const el=$('rg'+i);if(el)el.innerHTML=gHTML(T,i);});drawTeamG();const c=T.chk&&T.chk[sel];if(c&&c.st==='ok')drawChk(sel);}
+}
 function drawChk(i){
   const t=curTeam(),c=t.chk[i],row=$('row'+i);if(!row)return;
   const filled=t.players.filter(x=>x.trim()).length;$('fillCount').textContent=`(${filled}/11)`;$('edCount').textContent=`${filled} / 11 mevki dolu`;
   row.className='srow'+(i===sel?' sel':'')+(c?' '+c.st:'')+(c&&c.pen?' pen'+c.pen:'');
   const nm=t.players[i]||'';
   $('rn'+i).textContent=nm||POSNAME[FORMS[t.form][i][0]];$('rn'+i).className='n'+(nm?'':' empty');
+  {const el=$('rg'+i);if(el)el.innerHTML=gHTML(t,i);}drawTeamG();if(c&&c.st==='ok'&&rawG(nm)==null)gucLater();
   $('ri'+i).textContent=!c?'':c.st==='ok'&&c.pen?'↓'+c.pen+'%':{wait:'…',ok:'✓',typo:'?',bad:'✗',err:'!'}[c.st]||'';
   if(i!==sel)return;
   const inp=$('ed'),st=$('edSt');
@@ -958,7 +988,7 @@ function drawChk(i){
   if(!c)return;
   inp.classList.add(c.st);st.classList.add(c.st);
   if(c.st==='wait')st.textContent='Kontrol ediliyor...';
-  else if(c.st==='ok'){st.textContent=(c.pen?'⚠ ':'✓ ')+(c.msg||'Uygun');if(c.pen)st.classList.add('pen'+c.pen);}
+  else if(c.st==='ok'){const g=rawG(nm),e=effG(t,i);st.textContent=(c.pen?'⚠ ':'✓ ')+(c.msg||'Uygun')+(g==null?' · Gücü hesaplanıyor…':' · Gücü: '+(e!==g?g+' → '+e:g));if(c.pen)st.classList.add('pen'+c.pen);}
   else if(c.st==='err')st.innerHTML='Kontrol edilemedi'+(c.msg?' ('+esc(c.msg)+')':'')+'. Tekrar Kaydet\'e bas ya da <button data-force="'+i+'">Yine de yaz</button><br><small>Yine de yazarsan hakem maç sonunda bakar.</small>';
   else if(c.st==='typo'){st.innerHTML=`Bunu mu demek istedin? <button data-fix="${i}">${esc(c.fix)}</button><br><small>Değilse yanına takımını yaz, ör. <b>${esc(bareNm(c.v))} (Beşiktaş)</b></small>`;}
   else if(c.st==='bad'){
@@ -1355,7 +1385,7 @@ async function judge(){
   try{
     if(S.mode==='bot'){$('judgeTitle').textContent='Bilgisayar kadrosunu kuruyor';await botPromise;}
     $('judgeTitle').textContent='Hakem kadroları inceliyor';
-    const desc=S.teams.map((t,k)=>`TAKIM ${k+1} "${t.name}" (${t.form}):\n`+FORMS[t.form].map((p,i)=>{const q=t.players[i]&&penOf(t,i);return `${i+1}. ${POSNAME[p[0]]}: ${t.players[i]||'(AMATÖR OYUNCU)'}${q?` [MEVKİ DIŞI${q.nat?', asıl mevkisi '+POSNAME[q.nat]:''}: gücü %${q.p} düşürülecek]`:''}`;}).join('\n')).join('\n\n');
+    const desc=S.teams.map((t,k)=>`TAKIM ${k+1} "${t.name}" (${t.form}):\n`+FORMS[t.form].map((p,i)=>{const q=t.players[i]&&penOf(t,i);return `${i+1}. ${POSNAME[p[0]]}: ${t.players[i]||'(AMATÖR OYUNCU)'}${gAll()&&t.players[i]&&rawG(t.players[i])!=null?` (güç ${rawG(t.players[i])})`:''}${q?` [MEVKİ DIŞI${q.nat?', asıl mevkisi '+POSNAME[q.nat]:''}: gücü %${q.p} düşürülecek]`:''}`;}).join('\n')).join('\n\n');
     const prompt=`Sen tarafsız ve futbol bilgisi çok yüksek bir yapay zeka hakemsin. Bir kadro kurma oyununda iki oyuncu, verilen kısıta uyan futbolcularla birer kadro kurdu. Bu iki kadro kariyerlerinin zirvesindeki halleriyle gerçek bir maç yapsa kim kazanır, karar ver.
 
 KISIT: "${S.kisit}"
@@ -1366,6 +1396,7 @@ KURALLAR:
 - Her oyuncu için önce kontrol et: gerçek bir futbolcu mu ve kısıta uyuyor mu? Küçük yazım hatalarını hoş gör (ör. "David Backham" = David Beckham). Tek kelime yazılmışsa o adı taşıyan, kısıta uyan en bilinen oyuncuyu varsay.
 - Bazı isimlerin yanında parantez içinde ipucu (takım, ülke, yıl) olabilir, ör. "Adriano (Beşiktaş)". Oyuncuyu bu ipucuna göre belirle ama metinlerde parantezi yazma.
 - İSİMLER: Kadrolardaki isimleri olduğu gibi kullan. "name" alanına ve "events", "story", "motm", "ratings" içinde oyuncuları kadroda yazıldığı şekliyle an. Kadroda olmayan hiçbir futbolcunun adını yazma, bir oyuncuyu başka bir futbolcuyla karıştırma.
+- GÜÇ: Oyuncunun yanında (güç X) yazıyorsa bu, kariyer zirvesindeki gücüdür (100 üzerinden); oyuncu kalitesini buna göre değerlendir.
 - MEVKİ: Oyuncular mevkileri yüzünden ASLA geçersiz sayılmaz. Yanında [MEVKİ DIŞI ...] yazan oyuncu geçerlidir ("valid": true) ama gücü orada yazan oranda düşer (aynı hatta başka mevki %20, bir hat uzak %30, iki hat uzak %40, kaleye saha oyuncusu ya da sahaya kaleci %60); düşen güç hiçbir zaman 20'nin altına inmez (amatör 15'tir, mevki dışı oyuncu her zaman amatörden güçlüdür). Bu oyuncuların "note" alanına "Mevki dışı, gücü %X düşük" yaz.
 - "(AMATÖR OYUNCU)" yazan mevkiler boş bırakılmıştır. Oraya otomatik olarak isimsiz bir amatör oyuncu konur. Bütün amatör oyuncular birbiriyle tamamen eşit ve düşük seviyededir (alt lig amatör futbolcusu): her amatör oyuncunun gücü 100 üzerinden 15'tir. Takım gücünü (rating) hesaplarken her amatörü 15 say. Takım 11 kişi oynar ama her amatör oyuncu takımı belirgin şekilde zayıflatır. Bu mevkiler için "valid": false, "name": "Amatör oyuncu" yaz.
 - Kısıta uymayan ya da uydurma oyuncular "valid": false olur ve onların yerine de aynı amatör oyuncu oynar.
