@@ -1,0 +1,5 @@
+# Elle verilmiş genel güç (hesaplanan puanın yerine geçer). Biçim: Oyuncu adı|Puan
+# 2026-12-16 kullanıcı: Hagi, Alex, Sergen 86
+Gheorghe Hagi|86
+Alexsandro de Souza|86
+Sergen Yalçın|86
