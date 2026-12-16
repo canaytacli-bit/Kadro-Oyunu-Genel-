@@ -1,8 +1,6 @@
 name: Puanlama ham verisi
 on:
-  push:
-    branches: [claude/project-thread-mo6119]
-    paths: [scripts/build-extra.mjs, .github/workflows/extra.yml]
+  workflow_dispatch:   # Actions sekmesinden elle çalıştırılır
 permissions:
   contents: write
 jobs:

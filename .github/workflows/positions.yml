@@ -1,8 +1,6 @@
 name: Ayrıntılı mevkiler
 on:
-  push:
-    branches: [claude/project-thread-mo6119]
-    paths: [scripts/build-positions.mjs]
+  workflow_dispatch:   # Actions sekmesinden elle çalıştırılır
 permissions:
   contents: write
 jobs:
