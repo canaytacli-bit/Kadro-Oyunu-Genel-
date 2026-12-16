@@ -689,9 +689,9 @@ const DEF=[['KL',50,92],['SLB',14,72],['STP',37,77],['STP',63,77],['SĞB',86,72]
 const FORMS={
  '4-4-2':[...DEF,['SLO',14,47],['MO',37,52],['MO',63,52],['SĞO',86,47],['FV',35,20],['FV',65,20]],
  '4-3-3':[...DEF,['MO',24,52],['MO',50,56],['MO',76,52],['SLK',17,24],['FV',50,17],['SĞK',83,24]],
- '4-5-1':[...DEF,['SLO',11,44],['MO',30,52],['MO',50,57],['MO',70,52],['SĞO',89,44],['FV',50,18]]
+ '4-5-1':[...DEF,['SLO',11,44],['MO',32,49],['DOS',50,61],['OOS',66,38],['SĞO',89,44],['FV',50,18]]
 };
-const POSNAME={KL:'Kaleci',SLB:'Sol bek',STP:'Stoper',SĞB:'Sağ bek',SLO:'Sol orta',MO:'Orta saha',SĞO:'Sağ orta',SLK:'Sol kanat',SĞK:'Sağ kanat',FV:'Forvet'};
+const POSNAME={KL:'Kaleci',SLB:'Sol bek',STP:'Stoper',SĞB:'Sağ bek',SLO:'Sol orta',MO:'Orta saha',DOS:'Defansif orta saha',OOS:'Ofansif orta saha',SĞO:'Sağ orta',SLK:'Sol kanat',SĞK:'Sağ kanat',FV:'Forvet'};
 
 const ERAS=['2000 sonrası aktif oynamış','2005 sonrası aktif oynamış','2010 sonrası aktif oynamış','2015 sonrası aktif oynamış'];
 const LETTERS='ABCDEFGHKLMPRST'.split('');
@@ -1049,8 +1049,8 @@ function wdRule(P,typed){
 }
 // mevki: Wikidata'daki mevkiler bu kodla uyumluysa true, bilinmiyorsa/uyumsuzsa null (yapay zeka karar versin)
 const WDPOS=[[/goalkeeper/,['KL']],[/centre back|center back|central defender|sweeper/,['STP']],[/left back/,['SLB']],[/right back/,['SĞB']],[/full back|wing back/,['SLB','SĞB']],[/^defender/,['STP','SLB','SĞB']],
-  [/defensive midfield/,['MO','STP']],[/attacking midfield/,['MO','SLO','SĞO','SLK','SĞK']],[/left midfield/,['SLO','SLK']],[/right midfield/,['SĞO','SĞK']],[/wing half/,[]],[/midfielder|playmaker|half back/,['MO','SLO','SĞO']],
-  [/left wing/,['SLK','SLO','SĞK']],[/right wing/,['SĞK','SĞO','SLK']],[/winger|wide/,['SLK','SĞK','SLO','SĞO']],[/forward|striker|centre forward|second striker/,['FV','SLK','SĞK']]];
+  [/defensive midfield/,['DOS','MO','STP']],[/attacking midfield/,['OOS','MO','SLO','SĞO','SLK','SĞK']],[/left midfield/,['SLO','SLK']],[/right midfield/,['SĞO','SĞK']],[/wing half/,[]],[/midfielder|playmaker|half back/,['MO','DOS','OOS','SLO','SĞO']],
+  [/left wing/,['SLK','SLO','SĞK']],[/right wing/,['SĞK','SĞO','SLK']],[/winger|wide/,['SLK','SĞK','SLO','SĞO']],[/second striker/,['FV','OOS','SLK','SĞK']],[/forward|striker|centre forward/,['FV','SLK','SĞK']]];
 function wdPos(P,code){if(!P.pos.length)return code==='KL'?null:true;const ok=new Set();P.pos.forEach(p=>{const n=normN(p).replace(/-/g,' ');for(const [re,cs] of WDPOS)if(re.test(n)){cs.forEach(c=>ok.add(c));break;}});
   if(!ok.size)return code==='KL'?null:true;/* mevki bilgisi yok ya da belirsiz: kısıta uyuyorsa kabul */if(code==='KL'||ok.has('KL'))return ok.has(code)?true:false;return ok.has(code)?true:null;}
 // Wikidata'dan bilinen ad: etiket en fazla 2 isimse o, değilse 2 isimlik bir takma ad
@@ -1099,8 +1099,8 @@ Her kayıt için karar ver:
 Yazılan ismin yanında parantez içinde ipucu olabilir, ör. "Adriano (Beşiktaş)" ya da "Ronaldo (Brezilya)". Bu ipucu takım, ülke ya da yıl olabilir; aynı adı taşıyan futbolcular arasından ipucuna uyanı seç ve "name" alanına parantezsiz tam adını yaz (ör. "Adriano Correia").
 ÇOK ÖNEMLİ: Yazılan isimden başka bir futbolcuya ASLA geçme. "name" yazılan kişinin tam adı olmalı; yazılan kelimeler bu adın içinde geçmeli (yazım hatası hariç). Yazılan isimde bir oyuncu bulamıyorsan ya da emin değilsen başka birini önermek yerine "unknown" döndür. Bir futbolcu kısıta uymuyorsa kısıta uyan başka birini seçme, "constraint" döndür.
 2) Bu futbolcu kısıta uyuyor mu?
-3) Bu futbolcu kariyerinde o mevkide ya da ona çok yakın bir rolde düzenli oynamış mı? Kabul edilen yakın roller: stoper ↔ defansif orta saha; bek ↔ kanat bek; yan orta (sol/sağ orta) ↔ kanat ↔ orta saha; kanat ↔ kanat forvet ↔ forvet. Net uyumsuzlukları reddet: santrfor orta sahaya, orta saha kaleye, kanat stopere, kaleci herhangi bir yere gibi. Örnek: Romelu Lukaku orta saha olamaz.
-Mevki kodları: KL kaleci, SLB sol bek, STP stoper, SĞB sağ bek, SLO sol orta, MO orta saha, SĞO sağ orta, SLK sol kanat, SĞK sağ kanat, FV forvet.
+3) Bu futbolcu kariyerinde o mevkide ya da ona çok yakın bir rolde düzenli oynamış mı? Kabul edilen yakın roller: stoper ↔ defansif orta saha (6); defansif orta saha (6) ↔ merkez orta saha (8) ↔ ofansif orta saha (10); ofansif orta saha (10) ↔ kanat ↔ ikinci forvet; bek ↔ kanat bek; yan orta (sol/sağ orta) ↔ kanat ↔ orta saha; kanat ↔ kanat forvet ↔ forvet. Net uyumsuzlukları reddet: santrfor orta sahaya, orta saha kaleye, kanat stopere, kaleci herhangi bir yere gibi. Örnek: Romelu Lukaku orta saha olamaz.
+Mevki kodları: KL kaleci, SLB sol bek, STP stoper, SĞB sağ bek, SLO sol orta, MO orta saha (4-5-1'de 8 numara, merkez orta saha), DOS defansif orta saha (6 numara), OOS ofansif orta saha (10 numara), SĞO sağ orta, SLK sol kanat, SĞK sağ kanat, FV forvet.
 
 Kayıtlar: ${JSON.stringify(items)}
 
@@ -1196,7 +1196,7 @@ $('handBtn').onclick=openBuild;
 // ve maç sonucu aşağıdaki sınırlı oyuncu listesiyle tarayıcıda hesaplanır.
 // =====================================================================
 // mevki grupları: G kaleci, C stoper, L sol bek, R sağ bek, D defansif orta (orta saha + stoper), M orta saha (orta + yan orta), A ofansif orta (orta + yan + kanat), W kanat, F forvet (forvet + kanat)
-const DEMO_POS={G:['KL'],C:['STP'],L:['SLB'],R:['SĞB'],D:['MO','STP'],M:['MO','SLO','SĞO'],A:['MO','SLO','SĞO','SLK','SĞK'],W:['SLK','SĞK','SLO','SĞO'],F:['FV','SLK','SĞK']};
+const DEMO_POS={G:['KL'],C:['STP'],L:['SLB'],R:['SĞB'],D:['MO','DOS','STP'],M:['MO','DOS','OOS','SLO','SĞO'],A:['MO','OOS','SLO','SĞO','SLK','SĞK'],W:['SLK','SĞK','SLO','SĞO'],F:['FV','SLK','SĞK']};
 // ad|mevki grupları|güç (kariyer zirvesi, 1-100)
 const DEMO_RAWS={Galatasaray:`Fernando Muslera|G|84;Faryd Mondragón|G|80;Cláudio Taffarel|G|85;Leo Franco|G|74;Aykut Erçetin|G|70;Ufuk Ceylan|G|66;Eray İşcan|G|65;Cenk Gönen|G|64;Okan Kocuk|G|66;Günay Güvenç|G|70;
 Davinson Sánchez|C|80;Abdülkerim Bardakcı|C|77;Victor Nelsson|C|77;Marcão|C|78;Christian Luyindama|C|74;Ozan Kabak|C|74;Semih Kaya|C|75;Aurélien Chedjou|C|76;Dany Nounkeu|C|70;Servet Çetin|C|76;Gökhan Zan|C|74;Bülent Korkmaz|C|82;Gheorghe Popescu|CD|85;Rigobert Song|C|80;Tomáš Ujfaluši|CR|80;Lucas Neill|CR|76;Kaan Ayhan|CD|74;Jason Denayer|C|75;Koray Günter|C|68;Serdar Aziz|C|74;Maicon|C|76;Ryan Donk|CD|72;
@@ -1266,7 +1266,7 @@ async function demoJudge(){
   let w=sc[0]>sc[1]?0:sc[1]>sc[0]?1:null,pen='';
   if(w===null){w=Math.random()<.5+d/80?0:1;const a=3+(Math.random()*3|0),b=Math.max(1,a-1-(Math.random()*2|0));pen=w===0?a+'-'+b:b+'-'+a;}
   const valid=k=>info[k].filter(x=>x.P);
-  const att=k=>{const L=valid(k),A=L.filter(x=>['FV','SLK','SĞK','MO','SLO','SĞO'].includes(x.code));const pool=A.length?A:L;if(!pool.length)return '';
+  const att=k=>{const L=valid(k),A=L.filter(x=>['FV','SLK','SĞK','MO','DOS','OOS','SLO','SĞO'].includes(x.code));const pool=A.length?A:L;if(!pool.length)return '';
     const wt=pool.map(x=>(x.code==='FV'?3:['SLK','SĞK'].includes(x.code)?2:1)*x.r);let u=Math.random()*wt.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){u-=wt[i];if(u<=0)return pool[i].P.n;}return pool[0].P.n;};
   const HOW=['orta','kanat','kontra','uzak','duran','penalti'],ev=[],mins=new Set(),minute=()=>{let m;do{m=2+Math.floor(Math.random()*88);}while(mins.has(m));mins.add(m);return m;};
   const goals={0:{},1:{}};
@@ -1280,7 +1280,7 @@ async function demoJudge(){
   const rat=[];[0,1].forEach(k=>valid(k).forEach(x=>{const g=goals[k][x.P.n]||0;rat.push({team:k,name:x.P.n,score:Math.round(Math.min(9.8,5.6+(x.r-65)/12+g*.9+(k===w?.3:-.2)+Math.random()*.6)*10)/10,note:g?(g>1?g+' gol attı':'Gol attı'):(x.r>=82?'Kalitesini gösterdi':'Görevini yaptı')});}));
   rat.sort((a,b)=>b.score-a.score);
   const motm=(rat.find(x=>x.team===w)||rat[0]||{}).name||'';
-  const line=k=>{const g={Defans:['KL','SLB','STP','SĞB'],'Orta saha':['MO','SLO','SĞO'],Hücum:['FV','SLK','SĞK']},v=Object.entries(g).map(([n,cs])=>{const L=info[k].filter(x=>cs.includes(x.code));return [n,L.reduce((a,x)=>a+x.r,0)/Math.max(1,L.length)];}).sort((a,b)=>b[1]-a[1]);return v[0][0];};
+  const line=k=>{const g={Defans:['KL','SLB','STP','SĞB'],'Orta saha':['MO','DOS','OOS','SLO','SĞO'],Hücum:['FV','SLK','SĞK']},v=Object.entries(g).map(([n,cs])=>{const L=info[k].filter(x=>cs.includes(x.code));return [n,L.reduce((a,x)=>a+x.r,0)/Math.max(1,L.length)];}).sort((a,b)=>b[1]-a[1]);return v[0][0];};
   const ama=k=>info[k].filter(x=>!x.P).length;
   const pos=Math.max(35,Math.min(65,Math.round(50+d*.8+(Math.random()*6-3))));
   const shots=lam.map((l,k)=>Math.max(sc[k]+2,Math.round(l*6+Math.random()*4)));
@@ -1465,7 +1465,7 @@ function renderResult(){
 var HL=null;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0;}
-function shirtNums(form){const used={},pref={KL:[1],SLB:[3],SĞB:[2],STP:[4,5],MO:[8,6,10],SLO:[11],SĞO:[7],SLK:[11],SĞK:[7],FV:[9,10,19]};
+function shirtNums(form){const used={},pref={KL:[1],SLB:[3],SĞB:[2],STP:[4,5],MO:[8,6,10],DOS:[6,8],OOS:[10,8],SLO:[11],SĞO:[7],SLK:[11],SĞK:[7],FV:[9,10,19]};
   return FORMS[form].map(p=>{const n=(pref[p[0]]||[]).find(x=>!used[x])||[14,15,16,17,18,20,21,22].find(x=>!used[x]);used[n]=1;return n;});}
 // parantez içindeki ipucunu (takım/ülke) isimden ayır: "Adriano (Beşiktaş)" -> "Adriano"
 function bareNm(n){return String(n||'').replace(/\s*[\(\[].*?[\)\]]\s*/g,' ').replace(/\s+/g,' ').trim();}
@@ -1723,8 +1723,8 @@ function idxOf(team,name,codes,R,avoid){
 function buildScript(e,T,R){
   const k=e.team,o=1-k,tm=T[k],F=FORMS[tm.form],has=c=>F.some(p=>p[0]===c);
   const sh=idxOf(tm,e.player,['FV','SLK','SĞK'],R);
-  let as=idxOf(tm,e.assist,['MO','SLO','SĞO','SLK','SĞK'],R,[sh]);
-  const cb=idxOf(tm,'',['STP'],R),mid=idxOf(tm,'',['MO'],R,[sh,as]);
+  let as=idxOf(tm,e.assist,['MO','DOS','OOS','SLO','SĞO','SLK','SĞK'],R,[sh]);
+  const cb=idxOf(tm,'',['STP'],R),mid=idxOf(tm,'',['MO','DOS','OOS'],R,[sh,as]);
   const side=R()<.5?0:1,fb=idxOf(tm,'',[side?'SĞB':'SLB'],R),wg=idxOf(tm,'',side?['SĞK','SĞO']:['SLK','SLO'],R,[sh]);
   let how=e.how||['orta','kanat','kontra','uzak','duran'][R()*5|0];
   const N=i=>sur(tm.players[i]||'Amatör oyuncu');
@@ -1734,7 +1734,7 @@ function buildScript(e,T,R){
   // ikili mücadele: en yakın rakip üstüne gelir; win=false ise topu kaptırır
   const DU=(p,win,say,sayEnd)=>A.push({t:'duel',p,win,say,sayEnd});
   if(e.type==='lost'){ // ara an: paslaşma, sonra top kaybı
-    const od=sur(T[o].players[idxOf(T[o],'',['STP','SLB','SĞB','MO'],R)]||'Amatör oyuncu');
+    const od=sur(T[o].players[idxOf(T[o],'',['STP','SLB','SĞB','MO','DOS','OOS'],R)]||'Amatör oyuncu');
     const f0=.3+R()*.1;
     P(cb,mid,.4+R()*.2,f0,'ground',`${e.min}' ${tm.name} topu ayağında tutuyor, ${N(cb)} pasını ${dat(N(mid))} verdi.`);
     if(R()<.6)P(mid,fb,wx,f0+.12,'ground',`${N(mid)} oyunu kanada, ${dat(N(fb))} yaydı.`);
@@ -1806,7 +1806,7 @@ function addFillers(ev,R){
 }
 // golcüsü boş kalan goller kadrodaki gerçek bir oyuncuya verilir (forvet ağırlıklı, her izlemede aynı)
 function fillScorers(ev,r,T){if(!T||!T[0]||!T[1])return ev;
-  const W={FV:10,SLK:6,'SĞK':6,SLO:4,'SĞO':4,MO:3,STP:1,SLB:1,'SĞB':1};
+  const W={FV:10,SLK:6,'SĞK':6,OOS:6,SLO:4,'SĞO':4,MO:3,DOS:1,STP:1,SLB:1,'SĞB':1};
   ev.forEach((e,j)=>{if(e.type!=='goal'||e.player)return;const t=T[e.team],F=FORMS[t.form]||[],rp=(r.teams&&r.teams[e.team]&&r.teams[e.team].players)||[];
     const c=[];F.forEach((p,i)=>{const nm=bareNm(t.players[i]);if(!nm||/^amat/i.test(nm)||(rp[i]&&rp[i].valid===false))return;for(let w=W[p[0]]||0;w>0;w--)c.push(nm);});
     if(c.length){const h=hashStr(t.name+'|'+e.min+'|'+j+'|'+e.team);e.player=c[Math.abs(h)%c.length];e.text='';}});
@@ -1946,10 +1946,10 @@ function beginRestart(rs){
   HL.rs=rs;HL.pt=0;HL.carrier=null;HL.over={};HL.cele=null;if(!HL.banner||HL.banner.t!=='DEVRE ARASI')HL.banner=null;HL.net=null;HL.dive=0;HL.from={...HL.ball};const t=rs.t,N=i=>sur(HL.T[t].players[i]||'Amatör oyuncu');
   if(rs.kind==='kick'){HL.phase='regroup';}
   else if(rs.kind==='keeper'){HL.phase='keeper';HL.carrier=null;HL.rsTo=idxCode(t,Math.random()<.5?['SLB','STP']:['SĞB','STP']);}
-  else if(rs.kind==='goalkick'){HL.phase='goalkick';HL.kicker=0;const w=W2(t,.5+(Math.random()-.5)*.2,.07);HL.ball={x:w.x,y:w.y,h:0};HL.rsTo=idxCode(t,['MO','FV']);feed(N(0)+' kale vuruşunu kullanacak.');}
-  else if(rs.kind==='freekick'){HL.phase='goalkick';HL.kicker=idxCode(t,['STP']);HL.ball.h=0;HL.rsTo=idxCode(t,['MO','SLO','SĞO','FV']);feed(N(HL.kicker)+' serbest vuruşu hızlı kullanıyor.');}
-  else if(rs.kind==='win'){HL.phase='clear';HL.rsTo=idxCode(t,['MO','SLO','SĞO']);}
-  else {HL.phase='clear';HL.rsTo=idxCode(t,['MO','SLO','SĞO']);feed(HL.T[t].name+' savunması topu uzaklaştırdı.');}
+  else if(rs.kind==='goalkick'){HL.phase='goalkick';HL.kicker=0;const w=W2(t,.5+(Math.random()-.5)*.2,.07);HL.ball={x:w.x,y:w.y,h:0};HL.rsTo=idxCode(t,['MO','DOS','OOS','FV']);feed(N(0)+' kale vuruşunu kullanacak.');}
+  else if(rs.kind==='freekick'){HL.phase='goalkick';HL.kicker=idxCode(t,['STP']);HL.ball.h=0;HL.rsTo=idxCode(t,['MO','DOS','OOS','SLO','SĞO','FV']);feed(N(HL.kicker)+' serbest vuruşu hızlı kullanıyor.');}
+  else if(rs.kind==='win'){HL.phase='clear';HL.rsTo=idxCode(t,['MO','DOS','OOS','SLO','SĞO']);}
+  else {HL.phase='clear';HL.rsTo=idxCode(t,['MO','DOS','OOS','SLO','SĞO']);feed(HL.T[t].name+' savunması topu uzaklaştırdı.');}
 }
 function tickRestart(dt){
   const rs=HL.rs,t=rs.t,pos=HL.pos[t];
@@ -1962,7 +1962,7 @@ function tickRestart(dt){
       if(HL.i>0)try{SND.whistle(1,false);}catch(e){}}
     return;}
   if(HL.phase==='kickoff'){ // santra: top orta noktadan geriye, orta sahaya
-    moveHome(dt,t);const to=idxCode(t,['MO']),q=pos[to];
+    moveHome(dt,t);const to=idxCode(t,['MO','DOS','OOS']),q=pos[to];
     if(HL.pt<.6)return;const p=Math.min(1,(HL.pt-.6)/.7);HL.carrier=null;
     HL.ball.x=.5+(q.x-.5)*p;HL.ball.y=.5+(q.y-.5)*p;HL.ball.h=0;
     if(p>=1){HL.carrier=[t,to];toReset();}return;}
@@ -2067,7 +2067,7 @@ function moveTeams(dt,k){
       // topa yakın oyuncular topa daha çok kayar (takım blok halinde değil, top tarafına sıkışır)
       const nb=Math.exp(-Math.hypot(h.x-bF.x,h.f-bF.f)/.28);
       if(att){tf=h.f+.14+(bF.f-.5)*.5+nb*(bF.f-h.f)*.25;tx=h.x+(bF.x-.5)*.3+nb*(bF.x-h.x)*.3;const code=FORMS[HL.T[tk].form][i][0];
-        if(bF.f>.74&&['FV','SLK','SĞK','MO','SLO','SĞO'].includes(code)){const deep=code==='FV'?.9:code==='MO'?.74:.83;tf=Math.max(tf,deep);tx=.5+(tx-.5)*.55;}
+        if(bF.f>.74&&['FV','SLK','SĞK','MO','DOS','OOS','SLO','SĞO'].includes(code)){const deep=code==='FV'?.9:code==='DOS'?.6:code==='OOS'?.8:code==='MO'?.74:.83;tf=Math.max(tf,deep);tx=.5+(tx-.5)*.55;}
         // top sahibine pas seçeneği: yakın iki takım arkadaşı açıya koşar
         const cr=HL.carrier&&HL.carrier[0]===tk?HL.carrier[1]:-1;
         if(cr>0&&cr!==i&&HL.sup&&HL.sup[tk]&&HL.sup[tk].includes(i)){const side=(i%2?1:-1)*(bF.x<.5?-1:1);tx=bF.x+side*.17;tf=bF.f+(HL.sup[tk][0]===i?.12:-.02);}
@@ -2094,7 +2094,7 @@ function moveTeams(dt,k){
   });
 }
 // oyuncuya özgü yavaş dalgalanma: yerinde sayma, sağa sola kayma
-function jit(tk,i){const t=HL.tt||0,a=i*1.7+tk*5.3,amp=i===0?.006:['FV','MO','SLK','SĞK','SLO','SĞO'].includes(FORMS[HL.T[tk].form][i][0])?.045:.03;
+function jit(tk,i){const t=HL.tt||0,a=i*1.7+tk*5.3,amp=i===0?.006:['FV','MO','DOS','OOS','SLK','SĞK','SLO','SĞO'].includes(FORMS[HL.T[tk].form][i][0])?.045:.03;
   return {x:amp*(Math.sin(t*(.5+.13*(i%4))+a)+.5*Math.sin(t*1.3+a*2.1)),f:amp*(Math.sin(t*(.4+.11*(i%3))+a*1.3)+.5*Math.sin(t*1.1+a*.7)),s:.85+.3*((i*37+tk*11)%10)/10};}
 function step(q,t,dt,sp){const dx=t.x-q.x,dy=t.y-q.y,d=Math.hypot(dx,dy);if(d<1e-4)return;const m=Math.min(d,sp*dt);q.x+=dx/d*m;q.y+=dy/d*m;}
 function draw(){
