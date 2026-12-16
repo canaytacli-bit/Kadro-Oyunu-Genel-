@@ -1465,6 +1465,46 @@ end $$;
 revoke all on function public.kd_random_cleanup() from public, anon, authenticated;
 grant execute on function public.kd_random_seek(text, int, text), public.kd_random_begin(text, uuid), public.kd_random_cancel(text, uuid), public.kd_mark_seen(text, uuid) to anon, authenticated;
 
+-- =====================================================================
+-- ÇEVRİMİÇİ ARKADAŞLAR: uygulama açıkken her 45 sn'de bir kd_ping çağrılır;
+-- son 90 sn içinde görülen arkadaş "çevrimiçi" sayılır.
+-- =====================================================================
+alter table public.kd_users add column if not exists last_seen timestamptz;
+
+create or replace function public.kd_ping(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  update kd_users set last_seen = now() where id = me;
+  return json_build_object(
+    'online', (select count(*) from kd_friends f join kd_users u on u.id = case when f.user_id = me then f.friend_id else f.user_id end
+               where f.status = 'ok' and (f.user_id = me or f.friend_id = me) and u.last_seen > now() - interval '90 seconds'),
+    'requests', (select count(*) from kd_friends f where f.status = 'pending' and f.friend_id = me));
+end $$;
+
+create or replace function public.kd_friends(p_token text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  update kd_users set last_seen = now() where id = me;
+  return json_build_object(
+    'friends', coalesce((select json_agg(x order by x.online desc, lower(x.username)) from (
+       select u.username, u.color, u.kit, u.rating, u.last_seen, coalesce(u.last_seen > now() - interval '90 seconds', false) as online
+       from kd_friends f join kd_users u on u.id = case when f.user_id = me then f.friend_id else f.user_id end
+       where f.status = 'ok' and (f.user_id = me or f.friend_id = me)) x), '[]'::json),
+    'incoming', coalesce((select json_agg(x) from (
+       select u.username, u.color, u.kit from kd_friends f join kd_users u on u.id = f.user_id
+       where f.status = 'pending' and f.friend_id = me order by f.created_at desc) x), '[]'::json),
+    'outgoing', coalesce((select json_agg(x) from (
+       select u.username, u.color, u.kit from kd_friends f join kd_users u on u.id = f.friend_id
+       where f.status = 'pending' and f.user_id = me order by f.created_at desc) x), '[]'::json),
+    'now', now());
+end $$;
+
+grant execute on function public.kd_ping(text) to anon, authenticated;
+
 -- yalnızca fonksiyonlar herkese açık
 revoke all on function public.kd_uid(text), public.kd_new_session(uuid), public.kd_profile(kd_users), public.kd_match_view(kd_matches, uuid) from public, anon, authenticated;
 revoke all on function public.kd_refresh_tokens(uuid), public.kd_wallet_of(uuid), public.kd_spend(uuid, int, text, text) from public, anon, authenticated;
