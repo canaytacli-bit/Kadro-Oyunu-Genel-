@@ -93,13 +93,14 @@ def lig_value(lg):
 
 YOUTH = re.compile(r'under-\d|U-?\d\d|\bU\d\d\b|youth|juvenil|primavera|reserve|\bB\b|\bII\b|Castilla|Atlètic|Next Gen|Jong |academy|Olympic|amateur', re.I)
 CLUB = {}  # q -> dict(kind, lvl, lbl)
+WOMEN_C = set()
 elitq = {}
 for c, lab, csl, co in R['clubs']:
   if lab in ELIT and (lab not in elitq or int(csl or 0) > elitq[lab][1]): elitq[lab] = (c, int(csl or 0))
 elitq = {v[0]: ELIT[k] for k, v in elitq.items()}
 for c, lab, csl, co in R['clubs']:
   ty = clubTy.get(c, set()); csl = int(csl or 0)
-  if ty & WOMEN_T or 'women' in lab.lower(): continue
+  if ty & WOMEN_T or 'women' in lab.lower(): WOMEN_C.add(c); continue
   if ty and not (ty & FOOT_T): continue           # şehir, basketbol takımı gibi hatalı kayıtlar
   if ty & NT_T or ' national ' in ' ' + lab + ' ':
     if YOUTH.search(lab) or 'national' not in lab: CLUB[c] = dict(kind='y', lvl=0, lbl=lab); continue
@@ -252,9 +253,22 @@ def HS(g, role):
   if role == 'KL': return 20, g
   a, d = ROL[role]; c = lambda v: max(20, min(99, v)); return c(g + a), c(g + d)
 
+# futbolcu olmayanlar (Wikidata'da yanlışlıkla futbolcu diye işaretli) ve kadın futbolu (ayrı oyun)
+BLOCK = {'Usain Bolt'}
+NONFOOT = re.compile(r'guard|receiver|quarterback|running back|cornerback|punter|placekicker|lock|fly-half|flanker|ice hockey|shooting|point guard|power forward|outside hitter|lumberjack|stage race', re.I)
+def excluded(row):
+  if row[1] in BLOCK: return True
+  st = ST.get('Q%d' % row[0], [])
+  wc = sum(1 for x in st if x[0] in WOMEN_C)
+  if wc and not any(CLUB.get(x[0], {}).get('kind') == 'c' and CLUB[x[0]]['lvl'] >= 55 for x in st): return True
+  ps = [D['pos'][i] for i in row[4]]
+  if ps and all(NONFOOT.search(x) for x in ps): return True
+  return False
+
 def main():
   out = []; P = D['pos']
   for row in D['p']:
+    if excluded(row): out.append([row[0], 0, None, None, None, None, None, 0, 0, 0, 0, 0]); continue
     f = rate(row)
     role, side, generic = role_of([P[i] for i in row[4]])
     w = WPOS.get('Q%d' % row[0])
@@ -282,4 +296,4 @@ if __name__ == '__main__':
   # oyunun kullanacağı sade dosya: [id, genel, rol, taraf, hücum, savunma, tahmini mi]
   slim = [[r[0], r[1], r[2] or '', r[3] or '', r[4], r[5], 1 if r[6] is None else 0] for r in res]
   json.dump({'v': 1, 'built': D.get('built'), 'r': slim}, open(os.path.join(ROOT, 'data/ratings.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-  print(len(res), 'oyuncu;', sum(1 for r in res if r[6] is not None), 'tanesi kulüp verisiyle puanlandı')
+  print(sum(1 for r in res if r[1] == 0), 'çıkarıldı;', len(res), 'oyuncu;', sum(1 for r in res if r[6] is not None), 'tanesi kulüp verisiyle puanlandı')

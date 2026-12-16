@@ -15,14 +15,19 @@ function loadDB() {
     d.p.forEach((r, i) => {
       for (const n of [r[1], ...r[2]]) { const k = norm(n); if (!k) continue; add(full, k, i); for (const w of k.split(' ')) if (w.length >= 2) add(tok, w, i); }
     });
-    DB = { d, full, tok };
+    // oyunun kendi puanları (scripts/puanla.py): id -> [genel, rol, taraf, hücum, savunma, tahmini]
+    const rt = new Map();
+    try { const R = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'ratings.json'), 'utf8')); for (const x of R.r) rt.set(x[0], x.slice(1)); } catch (e) {}
+    DB = { d, full, tok, rt };
   } catch (e) { DBERR = String(e && e.message || e); }
   return DB;
 }
 function dbPlayer(r, rank) {
   const d = DB.d, clubs = [];
   for (let i = 0; i < r[6].length; i += 3) clubs.push({ c: d.clubs[r[6][i]], s: r[6][i + 1] || null, e: r[6][i + 2] || null });
-  return { id: 'Q' + r[0], rank, name: r[1], aliases: r[2], born: r[3], pos: r[4].map(i => d.pos[i]), nat: r[5].map(i => d.nat[i]), clubs };
+  const x = DB.rt.get(r[0]);
+  const rt = x && x[0] ? { g: x[0], r: x[1], sd: x[2], h: x[3], s: x[4], est: x[5] } : null;
+  return { id: 'Q' + r[0], rank, name: r[1], aliases: r[2], born: r[3], pos: r[4].map(i => d.pos[i]), nat: r[5].map(i => d.nat[i]), clubs, rt };
 }
 function dbSearch(q) {
   if (!loadDB()) return null;
@@ -41,7 +46,9 @@ function dbSearch(q) {
   const inLabel = i => { const l = norm(DB.d.p[i][1]).split(' '); return ws.every(w => l.includes(w)); };
   const topLab = ids.filter(inLabel).reduce((m, i) => Math.max(m, DB.d.p[i][7] || 0), 0);
   if (topLab) ids = ids.filter(i => inLabel(i) || (DB.d.p[i][7] || 0) * 3 > topLab);
-  ids = ids.slice(0, 20);
+  const had = ids.length;
+  ids = ids.filter(i => { const x = DB.rt.get(DB.d.p[i][0]); return !(x && x[0] === 0); }).slice(0, 20); // futbolcu olmayan / kadın futbolu kayıtları çıkar
+  if (had && !ids.length) return 'x';
   return ids.map((i, n) => dbPlayer(DB.d.p[i], n));
 }
 const UA = 'KadroDuellosu/1.0 (football quiz game; https://kadroduellosu.vercel.app)';
@@ -104,6 +111,7 @@ export default async function handler(req, res) {
   if (hit && Date.now() - hit.at < TTL) return res.status(200).json({ players: hit.players, cached: true });
   const t0 = Date.now();
   const local = dbSearch(q);
+  if (local === 'x') return res.status(200).json({ players: [], src: 'db' });
   if (local && local.length) return res.status(200).json({ players: local, ms: Date.now() - t0, src: 'db' });
   if (q === '__db') return res.status(200).json({ db: DB ? { built: DB.d.built, players: DB.d.p.length } : null, err: DBERR });
   try {

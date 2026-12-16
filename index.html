@@ -966,6 +966,10 @@ function setSlotText(i,v){if(i===sel)$('ed').value=v;}
 // ---- OYUNCU GÜCÜ: kariyer zirvesi (100 üzerinden), mevki dışıysa düşmüş hali; takım gücü = 11 mevkinin ortalaması (boş/geçersiz = amatör 15)
 var GUC=(()=>{try{return JSON.parse(localStorage.getItem('kd-guc2')||'{}')}catch(e){return {}}})(),GUCQ=null,GUCT=0,GUCTRY={};
 const gKey=n=>normN(bareNm(n||''));
+var GDB=(()=>{try{return JSON.parse(localStorage.getItem('kd-gdb')||'{}')}catch(e){return {}}})();
+// veritabanından gelen oyuncu puanı: {g genel, r rol, sd taraf, h hücum, s savunma}
+function rtSave(P,names){const x=P&&P.rt;if(!x||!x.g)return;names.filter(Boolean).forEach(n=>{const k=gKey(n);if(!k)return;GDB[k]={g:x.g,r:x.r||'',sd:x.sd||'',h:x.h,s:x.s};GUC[k]=x.g;PVAI[normN(bareNm(n))]=x.r==='FV'?1:0;});
+  try{for(const [K,L] of [['kd-gdb',GDB],['kd-guc2',GUC]]){const ks=Object.keys(L);if(ks.length>1500)ks.slice(0,ks.length-1500).forEach(k=>delete L[k]);localStorage.setItem(K,JSON.stringify(L));}}catch(e){}}
 function rawG(n){if(!n)return null;if(isDemo()){const C=demoFind(n);return C.length===1?C[0].r:null;}const v=GUC[gKey(n)];return v==null?null:v;}
 function effG(t,i){const n=t.players[i],c=t.chk&&t.chk[i];if(!n||!String(n).trim()||(c&&c.st==='bad'))return 15;if(c&&c.st!=='ok')return null;const g=rawG(n);if(g==null)return null;const q=penOf(t,i);return q?Math.max(20,Math.round(g*(1-q.p/100))):g;}
 function gHTML(t,i){const c=t.chk&&t.chk[i];if(!c||c.st!=='ok')return '';const g=rawG(t.players[i]);if(g==null)return GUCTRY[gKey(t.players[i])]&&!GUCQ?'–':'…';const e=effG(t,i);return String(e);}
@@ -973,7 +977,7 @@ function gAll(){return S.teams.every(t=>t.players.every(n=>!String(n||'').trim()
 function teamG(t){let s=0;for(let i=0;i<11;i++){const e=effG(t,i);if(e==null)return null;s+=e;}return Math.round(s/11);}
 function drawTeamG(){return;const t=curTeam(),el=$('teamG');if(!t||!el)return;const filled=t.players.filter(x=>String(x||'').trim()).length;if(!filled){el.hidden=true;return;}const g=teamG(t);el.hidden=false;el.textContent='Takım gücü: '+(g==null?'…':g);}
 function gucLater(){clearTimeout(GUCT);GUCT=setTimeout(gucFetch,700);}
-async function gucFetch(){if(isDemo()||GUCQ)return;const t=curTeam();if(!t)return;
+async function gucFetch(){return;if(isDemo()||GUCQ)return;const t=curTeam();if(!t)return;
   const need=[...new Set(t.players.filter((n,i)=>n&&t.chk&&t.chk[i]&&t.chk[i].st==='ok'&&GUC[gKey(n)]==null&&!GUCTRY[gKey(n)]).map(n=>bareNm(n)))].slice(0,11);if(!need.length)return;need.forEach(n=>GUCTRY[gKey(n)]=1);
   GUCQ=need;try{const j=await ask(`Aşağıdaki futbolcuların her biri için kariyerinin zirvesindeki genel gücünü 100 üzerinden bir tam sayı olarak ver (FIFA / Football Manager "overall" gibi).
 Ölçek: dünyanın en iyileri 90-95; Avrupa'nın büyük kulüplerinde ilk 11 oyuncusu 82-89; Süper Lig'in yıldızları 76-84; iyi Süper Lig oyuncusu 70-77; sıradan Süper Lig oyuncusu 60-69; alt lig oyuncusu 40-59.
@@ -1142,8 +1146,42 @@ async function wdDecide(it){
 // İsim kontrolü (yapay zeka). Sonuçlar kısıt+mevki+isim için saklanır; aynı şey tekrar sorulmaz.
 const PRE={};
 const preKey=it=>S.kisit+'|'+it.code+'|'+normN(it.typed);
+// oyuncunun rolüne göre doğal mevkileri; taraf kesinse ters taraf sadece %5 düşüş
+const SIDE=(sd,L,R)=>sd==='L'?L:sd==='R'?R:L.concat(R);
+function rtCodes(x){const r=x&&x.r,sd=x&&x.sd||'';switch(r){
+  case 'KL':return ['KL'];case 'STP':return ['STP'];
+  case 'BK':case 'DBK':return SIDE(sd,['SLB'],['SĞB']);case 'OBK':return SIDE(sd,['SLB','SLO'],['SĞB','SĞO']);
+  case 'ÖL':return ['DOS','MO'];case 'BB':return ['MO','DOS','OOS','SLO','SĞO'];case 'OK':return ['MO','DOS','OOS'];case '10':return ['OOS','MO'];
+  case 'YOS':return SIDE(sd,['SLO','SLK'],['SĞO','SĞK']).concat(['OOS']);case 'KNT':return SIDE(sd,['SLK','SLO'],['SĞK','SĞO']);
+  case 'FVK':return ['FV','SLK','SĞK'];case 'FV':return ['FV'];}return null;}
+const MIRROR={SLB:'SĞB','SĞB':'SLB',SLO:'SĞO','SĞO':'SLO',SLK:'SĞK','SĞK':'SLK'};
+// tek kayıt için karar (yapay zekâsız)
+async function dbDecide(it){
+  const P0=await wdGet(bareNm(it.typed));
+  if(P0===null)return {slot:it.slot,status:'err',msg:'Bağlantı sorunu, tekrar dene.'};
+  if(!P0.length)return {slot:it.slot,status:'unknown',msg:'Bu isimde bir futbolcu bulamadık. Tam adını yaz.'};
+  const hint=(String(it.typed).match(/[\(\[](.*?)[\)\]]/)||[])[1];
+  let C=P0.filter(P=>sameName(it.typed,P.name)||P.aliases.some(a=>sameName(it.typed,a)));
+  if(hint){const h=normN(hint);const H=(C.length?C:P0).filter(P=>[...P.clubs.map(c=>c.c),...P.nat,String(P.born)].some(x=>normN(x).includes(h)));if(H.length)C=H;}
+  if(!C.length){const P=P0[0];return {slot:it.slot,status:'typo',name:P.name,kisa:wdKnown(P,P.name),msg:'Bunu mu demek istedin?'};}
+  // kısıta uyanlar: önce kesin uyan, sonra veriden karar verilemeyen (iyi niyetle kabul); en bilinen önce
+  const R=C.map(P=>({P,r:wdRule(P,it.typed)}));
+  const tn0=normN(bareNm(it.typed)),exa=x=>[x.P.name,...x.P.aliases].some(n=>normN(n)===tn0)?0:1;
+  const fit=x=>{const c=rtCodes(x.P.rt);return !c?1:c[0]===it.code?0:c.includes(it.code)?1:2;};
+  const ok=R.filter(x=>x.r===true).concat(R.filter(x=>x.r===null)).map((x,i)=>({...x,i})).sort((a,b)=>fit(a)-fit(b)||exa(a)-exa(b)||a.i-b.i); // aynı adı taşıyanlardan bu mevkide oynayan önce
+  if(!ok.length)return {slot:it.slot,status:'constraint',name:C[0].name,msg:'Kariyer kaydına göre bu kısıta uymuyor.'};
+  const P=ok[0].P,tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
+  const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);
+  const kisa=wdKnown(P,it.typed);rtSave(P,[nm,kisa,P.name]);
+  let codes=rtCodes(P.rt);
+  if(!codes){const W=Object.keys(POSNAME).filter(c=>wdPos(P,c)===true);codes=W.length&&W.length<Object.keys(POSNAME).length?W:null;}
+  if(!codes||codes.includes(it.code))return {slot:it.slot,status:'ok',name:nm,kisa,msg:'Uygun',src:'db'};
+  if(MIRROR[it.code]&&codes.includes(MIRROR[it.code]))return {slot:it.slot,status:'ok',name:nm,kisa,pen:5,nat:MIRROR[it.code],msg:'Ters tarafta oynuyor. Gücü %5 düşük.',src:'db'};
+  return {slot:it.slot,status:'position',name:nm,kisa,alt:codes,msg:'',src:'db'};
+}
 async function checkItems(items){
   if(isDemo())return demoCheck(items);
+  if(HAS_WD)return Promise.all(items.map(it=>dbDecide(it).catch(()=>({slot:it.slot,status:'err',msg:'Kontrol edilemedi, tekrar dene.'}))));
   let fast=[],facts={};
   if(HAS_WD){const d=await Promise.all(items.map(it=>wdDecide(it).catch(()=>({res:null,facts:null}))));
     items.forEach((it,i)=>{if(d[i].res)fast.push(d[i].res);else if(d[i].facts&&d[i].facts.length)facts[it.slot]=d[i].facts;});
@@ -1215,7 +1253,7 @@ async function runQueue(t){
         else if(r.status==='ok'){
           const nm=knownNm(r,it.typed);
           if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};}
-          else{t.players[i]=nm;t.chk[i]={v:nm,st:'ok',msg:String(r.msg||'Uygun')};}
+          else{t.players[i]=nm;t.chk[i]=r.pen?{v:nm,st:'ok',pen:r.pen,nat:r.nat||'',msg:String(r.msg)}:{v:nm,st:'ok',msg:String(r.msg||'Uygun')};}
         }
         else if(r.status==='typo')t.chk[i]={v:it.typed,st:'typo',fix:r.name?knownNm(r,''):'',fixMsg:String(r.msg||'')};
         else if(r.status==='position'&&r.name){const nm=knownNm(r,it.typed),q=posPen(it.code,Array.isArray(r.alt)?r.alt.map(String):[]);
@@ -1318,21 +1356,50 @@ function demoHalf(E,T,nm){const g=E.filter(e=>e.type==='goal'),o=E.filter(e=>e.t
   const L=[...g,...o].sort((a,b)=>a.min-b.min).map(e=>e.min+"' "+e.text);
   return (g.length?`${nm}da ${g.length} gol var: `:`${nm} golsüz geçti. `)+L.join(' ')+(g.length?` Bu yarının skoru ${c[0]}-${c[1]}.`:'');}
 function demoPoisson(l){let k=0,p=Math.exp(-l),s=p,u=Math.random();while(u>s&&k<9){k++;p*=l/k;s+=p;}return k;}
+// ---- yapay zekâsız maç: her oyuncunun hücum/savunma puanı, mevki ağırlıkları, orta saha dengesi
+const SLOTW={KL:[0,0,0],STP:[.15,.95,0],SLB:[.45,.65,.2],'SĞB':[.45,.65,.2],DOS:[.55,.55,1],MO:[.55,.55,1],SLO:[.55,.55,.6],'SĞO':[.55,.55,.6],OOS:[.75,.35,.45],SLK:[.8,.3,.3],'SĞK':[.8,.3,.3],FV:[.95,.15,.15]};
+async function dbRt(n){const k=gKey(n);if(GDB[k])return GDB[k];const L=await wdGet(bareNm(n));const P=L&&(L.find(P=>sameName(n,P.name)||P.aliases.some(a=>sameName(n,a)))||null);if(P&&P.rt){rtSave(P,[n]);return GDB[k];}
+  const g=GUC[k];return g?{g,r:'BB',h:g-6,s:g-6}:{g:55,r:'BB',h:49,s:49};}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+async function dbInfo(){
+  const T=S.teams;
+  return Promise.all(T.map(async t=>Promise.all(FORMS[t.form].map(async(p,i)=>{const nm=t.players[i],c=t.chk&&t.chk[i];const bad=!nm||!String(nm).trim()||(c&&c.st!=='ok');
+    if(bad)return {code:p[0],typed:nm,P:null,pen:0,r:15,h:15,s:15,note:!nm||!String(nm).trim()?'Amatör oyuncu':'Geçersiz, yerine amatör oynadı'};
+    const x=await dbRt(nm),q=penOf(t,i),f=q?1-q.p/100:1,fl=v=>q?Math.max(20,Math.round(v*f)):v;
+    const h=x.r==='KL'?20:x.h,s=x.s;
+    return {code:p[0],typed:nm,P:{n:nm,g:x.r},pen:q?q.p:0,r:fl(x.g),h:p[0]==='KL'?h:fl(h),s:fl(s),note:q?penTxt(q):''};}))));
+}
+function dbTeam(L){let wa=0,wd=0,wm=0,H=0,D=0,O=0,K=15;const notes=[];
+  L.forEach(x=>{if(x.code==='KL'){K=x.s;return;}const [a,w,m]=SLOTW[x.code]||[.5,.5,.5];wa+=a;wd+=w;wm+=m;H+=x.h*a;D+=x.s*w;O+=(x.h+x.s)/2*m;});
+  H/=wa;D=.7*D/wd+.3*K;O/=wm;
+  const C=L.filter(x=>x.code==='MO'||x.code==='DOS'),avg=C.length?C.reduce((a,x)=>a+x.s,0)/C.length:99,gap=Math.max(0,56-avg);
+  if(gap>0){D-=Math.min(7,.6*gap);O-=Math.min(4.7,.4*gap);notes.push('nodef');}
+  const M=L.filter(x=>['MO','DOS','OOS'].includes(x.code));if(M.length&&Math.max(...M.map(x=>x.h))<70){O-=4;H-=2;}
+  L.filter(x=>['SLB','STP','SĞB'].includes(x.code)&&x.s<60).forEach(()=>{D-=3;});
+  return {H,D,O,noDef:gap>0,avgDef:Math.round(avg)};}
 async function demoJudge(){
-  await new Promise(r=>setTimeout(r,1800));
-  const T=S.teams,AMA=15;
-  const info=T.map(t=>FORMS[t.form].map((p,i)=>{const nm=t.players[i],C=nm?demoFind(nm):[],P=C.length===1?C[0]:null;
+  await new Promise(r=>setTimeout(r,isDemo()?1800:900));
+  const T=S.teams,AMA=15,DB=!isDemo();
+  const info=DB?await dbInfo():T.map(t=>FORMS[t.form].map((p,i)=>{const nm=t.players[i],C=nm?demoFind(nm):[],P=C.length===1?C[0]:null;
     const ok=!!(P&&P.codes.includes(p[0])),q=P&&!ok?posPen(p[0],P.codes):null;return {code:p[0],typed:nm,P,pen:q?q.p:0,r:!P?AMA:ok?P.r:Math.max(20,Math.round(P.r*(1-q.p/100))),note:!nm?'Amatör oyuncu':!P?'Demo listesinde yok':q&&q.p?penTxt(q):''};}));
   const R=info.map(L=>Math.round(L.reduce((a,x)=>a+x.r,0)/11)),d=R[0]-R[1];
-  const lam=[Math.min(4.2,Math.max(.25,1.35*Math.exp(d/12))),Math.min(4.2,Math.max(.25,1.35*Math.exp(-d/12)))];
+  let lam,noDef,full=false;
+  if(DB){const M=info.map(dbTeam),poss=1/(1+Math.exp(-(M[0].O-M[1].O)/18));
+    // günün formu: zayıf takım da ara sıra kazanabilsin diye iki takıma da küçük rastgele dalgalanma
+    const form=[0,1].map(()=>Math.exp(.22*gauss()));
+    lam=[0,1].map(k=>{const A=M[k],B=M[1-k],pk=k?1-poss:poss;return Math.min(4.5,Math.max(.2,1.3*Math.exp((A.H-B.D)/24)*Math.pow(pk/.5,.5)*form[k]));});
+    noDef=M.map(m=>m.noDef);
+  }else{
+  lam=[Math.min(4.2,Math.max(.25,1.35*Math.exp(d/12))),Math.min(4.2,Math.max(.25,1.35*Math.exp(-d/12)))];
   // oyuncunun savunma puanı = gücü x rol katsayısı (D defansif orta saha 1, C stoper .95, M orta saha .75, L/R bek .7, A 10 numara .45, W kanat .4, F forvet .3); amatör 15
   const DEF_LIM=56,DEF_K=1,DEFF={D:1,C:.95,M:.75,L:.7,R:.7,G:.3,A:.45,W:.4,F:.3},defOf=x=>!x.P?15:Math.round(x.r*Math.max(...String(x.P.g||'M').split('').map(c=>DEFF[c]||.5)));
   const defAvg=info.map(L=>{const C=L.filter(x=>x.code==='MO'||x.code==='DOS');return C.length?Math.round(C.reduce((a,x)=>a+defOf(x),0)/C.length):null;});
-  const noDef=defAvg.map(a=>a!=null&&a<DEF_LIM);
+  noDef=defAvg.map(a=>a!=null&&a<DEF_LIM);
   // ceza: 56'nın altındaki her puan için savunmadan 0,6 ve orta sahadan 0,4 puan; savunma cezası en fazla 7, orta saha cezası en fazla 4,7; tek güç puanlı demoda takım gücünden düşülür
   const DEF_MAX=7,defPen=defAvg.map(a=>a!=null&&a<DEF_LIM?Math.min(DEF_MAX,.6*(DEF_LIM-a))+Math.min(4.7,.4*(DEF_LIM-a)):0),d2=d-defPen[0]+defPen[1];
   if(defPen[0]||defPen[1]){lam[0]=Math.min(4.2,Math.max(.25,1.35*Math.exp(d2/12)));lam[1]=Math.min(4.2,Math.max(.25,1.35*Math.exp(-d2/12)));}
-  const sc=lam.map(demoPoisson),full=info[0].every(x=>x.P&&!x.pen)&&!noDef[0];
+  }
+  const sc=lam.map(demoPoisson);if(!DB)full=info[0].every(x=>x.P&&!x.pen)&&!noDef[0];
   if(full&&sc[0]<=sc[1])sc[0]=Math.min(9,sc[1]+1+(Math.random()<.3?1:0));
   let w=sc[0]>sc[1]?0:sc[1]>sc[0]?1:null,pen='';
   if(w===null){w=Math.random()<.5+d/80?0:1;const a=3+(Math.random()*3|0),b=Math.max(1,a-1-(Math.random()*2|0));pen=w===0?a+'-'+b:b+'-'+a;}
@@ -1365,7 +1432,7 @@ async function demoJudge(){
       second:demoHalf(ev.filter(e=>e.min>45),T,'İkinci yarı'),
       turn:pen?`Maç ${sc[0]}-${sc[1]} bitti, penaltılarda ${T[w].name} ${pen} kazandı.`:`${T[w].name} üstünlüğünü skora yansıttı.`},
     stats:{possession:[pos,100-pos],shots,on_target:shots.map((x,k)=>Math.min(x,sc[k]+Math.round(x*.25))),corners:lam.map(l=>Math.round(l*2+Math.random()*4)),fouls:[0,1].map(()=>8+(Math.random()*8|0)),xg:lam.map(l=>Math.round(l*10)/10)},
-    ratings:rat.slice(0,10),demo:true};
+    ratings:rat.slice(0,10),demo:!DB,db:DB};
   return r;
 }
 // ---------- yapay zeka
@@ -1435,7 +1502,7 @@ Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
 "stats":{"possession":[55,45],"shots":[12,8],"on_target":[5,3],"corners":[6,2],"fouls":[10,13],"xg":[1.8,0.9]},
 "ratings":[{"team":0,"name":"oyuncu","score":8.4,"note":"kısa yorum"}]}
 "events" maçın 10-14 önemli anıdır (iki yarıya da yayılsın), dakika sırasıyla. Her takımın "goal" sayısı skordaki golüyle birebir aynı olmalı (penaltı atışları hariç). Kalan anlar kurtarış (save), az farkla kaçan şut (miss) ya da direk (post) olsun. "how" atağın nasıl geliştiğidir: orta (merkezden paslarla), kanat (kanattan orta), kontra (hızlı hücum), uzak (ceza sahası dışından şut), duran (korner), penalti. Atak tipini oyuncuların özelliklerine göre seç (ör. kafası iyi santrfor için kanat ortası, hızlı forvet için kontra). "story", "events" ile ve skorla tutarlı olsun, oyuncu adlarını kullan. "ratings" her takımdan en iyi 3 oyuncu (toplam 6), 10 üzerinden. "stats" skorla ve maçın gidişatıyla mantıklı olsun. Oyuncular o takımın kadrosundan olsun.`;
-    const r=isDemo()?await demoJudge():await ask(prompt);
+    const r=await demoJudge(); // demo ve gerçek maç: yapay zekâsız formül
     keepNames(r);
     S.result=r;
     const w=r.winner===1?1:r.winner===0?0:(r.score&&r.score[1]>r.score[0]?1:0);
