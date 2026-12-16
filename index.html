@@ -320,10 +320,17 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 #setup .card .lgWrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .resTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px}
 .resTop button{min-height:38px}
+
+.navBar{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;margin:-10px 0 8px;background:rgba(12,24,19,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.navBar[hidden]{display:none}
+.navBar button{min-height:40px;padding:6px 14px;font-size:15px;border-radius:999px}
+.bNav{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bNav button{min-height:34px;padding:4px 12px;font-size:14px;border-radius:999px}
 </style>
 </head>
 <body>
 <main>
+<div id="navBar" class="navBar" hidden></div>
 
 <!-- 1. KURULUM -->
 <section id="setup" class="screen on">
@@ -581,7 +588,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 </section>
 <section id="bitti" class="screen">
   <div class="card">
-    <div class="resTop"><button class="ghost sm" id="dnBack">← Ana menü</button></div>
+    <button id="dnBack" hidden></button>
     <h2 style="text-align:center;margin-bottom:4px">📋 Biten maçlar</h2>
     <p class="lgInfo">Yeşil olanları henüz izlemedin; sonuçları izleyene kadar gizli.</p>
     <div class="seg" id="dnSeg"><button data-v="all" class="on">Tümü</button><button data-v="random">Tek Kişilik</button><button data-v="async">Arkadaş</button></div>
@@ -602,6 +609,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 <!-- 2. KADRO KURMA -->
 <section id="build" class="screen">
   <div class="top">
+    <div class="bNav"><button class="ghost sm" id="bHome">← Ana menü</button><span id="bHomeMsg" class="lbl" style="margin:0"></span></div>
     <div class="topRow"><div class="kisit"><small id="buildWho"></small><b id="buildKisit"></b></div><div class="clock" id="clock" style="display:none;align-self:center"></div></div>
   </div>
   <div class="build">
@@ -654,7 +662,6 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 
 <!-- 5. SONUÇ -->
 <section id="result" class="screen">
-  <div class="resTop" id="resTop"><button class="ghost sm" id="resHome">← Ana menü</button><button class="ghost sm" id="resDone" style="display:none">📋 Biten maçlar</button></div>
   <div id="resErr"></div>
   <p id="resNote" class="lbl"></p>
   <div id="resBody"></div>
@@ -805,7 +812,7 @@ function pitchHTML(team,color,opts={}){
 $('heroPitch').innerHTML=pitchHTML({form:'4-3-3',players:['Dida','Dani Alves','Diego Godín','David Luiz','Dimarco','De Jong','De Bruyne','Deco','Di María','Drogba','Dembélé']},'var(--a)');
 $('heroPitch').querySelectorAll('.chip').forEach(c=>c.tabIndex=-1);
 
-function show(id){setTimeout(()=>{if(typeof menuMusicSync==='function')menuMusicSync();},0);if(id!=='result'&&typeof HL!=='undefined'&&HL){HL.playing=false;try{SND.setCrowd(false);}catch(e){}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
+function show(id){if(typeof navSync==='function')navSync(id);setTimeout(()=>{if(typeof menuMusicSync==='function')menuMusicSync();},0);if(id!=='result'&&typeof HL!=='undefined'&&HL){HL.playing=false;try{SND.setCrowd(false);}catch(e){}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);}
 function seg(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);});}
 
 // ---------- kurulum
@@ -1443,7 +1450,7 @@ function renderResult(){
   if(!HL||HL.reduced)revealResult();else{HL.playing=true;syncBtns();loop();}
   const guest=S.mode==='online'&&NET&&!NET.host;
   $('nextBtn').style.display=$('againBtn').style.display=guest?'none':'';
-  $('nextBtn').textContent=S.mode==='async'?(S.asy&&S.asy.view&&S.asy.view.league?'Lige dön':isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';if($('resDone'))$('resDone').style.display=S.mode==='async'&&typeof openDone==='function'?'':'none';
+  $('nextBtn').textContent=S.mode==='async'?(S.asy&&S.asy.view&&S.asy.view.league?'Lige dön':isRnd()?'Yeni rakip bul':'Rövanş daveti gönder'):'Yeni tur, yeni kısıt';if(S.mode==='async')$('againBtn').style.display='none';
   $('resNote').textContent=guest?'Yeni turu odayı kuran başlatacak, bekle.':'';if(!$('resRest').hidden)eloNote();
   show('result');
 }
@@ -2163,7 +2170,29 @@ function draw(){
 
 $('nextBtn').onclick=()=>{if(S.mode==='async'&&S.asy&&S.asy.view&&S.asy.view.league){openLeague(S.asy.view.league);return;}if(S.mode==='async'){if(isRnd()){show('setup');selectMode('random');randomGo();}else asyncRematch();return;}S.custom='';freshKisit();renderSetup();S.mode==='online'?hostRound():startRound();};
 $('againBtn').onclick=()=>S.mode==='online'?hostRound():startRound();
-$('resHome').onclick=()=>$('homeBtn').click();$('resDone').onclick=()=>{$('homeBtn').click();if(typeof openDone==='function')openDone();};
+
+// ---- ÜST ÇUBUK: her ekranda görünür Geri / Ana menü
+const NAVMAP={acc:['accBack'],prof:['profBack'],inv:['invBack'],invOpen:['ioBack'],lig:['ligBack'],lgs:['lgsBack'],bitti:['dnBack'],sent:['sentHome'],
+  mkt:['mktBack','← Geri'],frd:['frBack','← Geri'],lgNew:['lnBack','← Liglerim'],lgV:['lgVBack','← Liglerim'],lobby:['lobLeave','← Odadan çık',1],result:['homeBtn'],handoff:[null]};
+function navHome(){const cur=(document.querySelector('.screen.on')||{}).id;
+  if(cur==='result'){$('homeBtn').click();return;}if(cur==='lobby'){$('lobLeave').click();return;}
+  show('setup');renderSetup();try{if(typeof accLoad==='function'&&ACC&&ACC.me)accLoad();}catch(e){}}
+function navSync(id){const nb=$('navBar');if(!nb)return;const m=NAVMAP[id];if(!m){nb.hidden=true;nb.innerHTML='';return;}
+  const [bid,lbl,only]=m;let h='';
+  if(lbl)h+=`<button class="ghost" id="navBack">${lbl}</button>`;
+  if(!only)h+=`<button class="ghost" id="navHome">🏠 Ana menü</button>`;
+  if(id==='result'&&S.mode==='async'&&typeof openDone==='function')h+=`<button class="ghost" id="navDone">📋 Biten maçlar</button>`;
+  nb.innerHTML=h;nb.hidden=false;
+  if($('navBack'))$('navBack').onclick=()=>{const b=$(bid);if(b)b.click();};
+  if($('navHome'))$('navHome').onclick=()=>{if(!lbl&&bid&&id!=='result'){const b=$(bid);if(b){b.click();return;}}navHome();};
+  if($('navDone'))$('navDone').onclick=()=>{$('homeBtn').click();openDone();};
+}
+$('bHome').onclick=()=>{const b=$('bHome'),msg=$('bHomeMsg');
+  if(S.mode==='async'&&S.asy&&S.asy.view){try{const t=S.teams[S.turn];LS.set('kd-draft-'+S.asy.view.id,JSON.stringify({form:t.form,players:t.players}));}catch(e){}
+    clearInterval(timer);b.dataset.sure='';msg.textContent='';show('setup');renderSetup();if(typeof accLoad==='function')accLoad();
+    if(typeof toastMsg==='function')toastMsg('Kadron kaydedildi. Süre işlemeye devam ediyor; ana sayfadaki "Devam et" ile dönebilirsin.');return;}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misin? Kadro silinir';msg.textContent='';setTimeout(()=>{b.dataset.sure='';b.textContent='← Ana menü';},4000);return;}
+  b.dataset.sure='';b.textContent='← Ana menü';clearInterval(timer);if(S.mode==='online'&&typeof netLeave==='function')netLeave();S.teams=[];show('setup');renderSetup();};
 $('homeBtn').onclick=()=>{if(S.mode==='async'){show('setup');renderSetup();accLoad();return;}netLeave();S.tally=[0,0,0];S.teams=[];renderSetup();show('setup');};
 
 // ---------- ONLINE (Supabase canlı oda)
