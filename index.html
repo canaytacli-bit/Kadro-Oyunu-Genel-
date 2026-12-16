@@ -1286,7 +1286,7 @@ Filip Novák|L|72;Ferhat Öztorun|L|68;Serkan Balcı|L|70;Eren Elmalı|L|72;Zeki
 Selçuk İnan|M|79;Gustavo Colman|M|75;Alanzinho|A|74;José Sosa|A|79;Ogenyi Onazi|D|75;Okay Yokuşlu|D|76;Abdülkadir Ömür|A|76;Yusuf Yazıcı|A|78;Anastasios Bakasetas|A|77;Manolis Siopis|D|74;Marek Hamšík|M|85;Dorukhan Toköz|M|73;Enis Bardhi|A|76;
 Gökdeniz Karadeniz|W|79;Ibrahima Yattara|W|76;Florent Malouda|W|82;Anthony Nwakaeme|W|78;Trézéguet|W|78;Edin Višća|W|79;Olcay Şahan|W|74;
 Fatih Tekke|F|76;Umut Bulut|F|74;Burak Yılmaz|F|80;Halil Altıntop|F|74;Óscar Cardozo|F|80;Alexander Sørloth|F|80;Andreas Cornelius|F|76;Djaniny|F|74;Paul Onuachu|F|79;Jajá Coelho|F|72`};
-const DEMO_SETS={};Object.entries(DEMO_RAWS).forEach(([c,raw])=>{DEMO_SETS[c]=raw.split(';').map(x=>{const [n,g,r]=x.trim().split('|');let codes=[...new Set(g.split('').flatMap(c=>DEMO_POS[c]))];if(pivList(n,PIVOT_L)&&!pivList(n,WIDEFW_L))codes=codes.filter(c=>c!=='SLK'&&c!=='SĞK');return {n,r:+r,codes};});});
+const DEMO_SETS={};Object.entries(DEMO_RAWS).forEach(([c,raw])=>{DEMO_SETS[c]=raw.split(';').map(x=>{const [n,g,r]=x.trim().split('|');let codes=[...new Set(g.split('').flatMap(c=>DEMO_POS[c]))];if(pivList(n,PIVOT_L)&&!pivList(n,WIDEFW_L))codes=codes.filter(c=>c!=='SLK'&&c!=='SĞK');return {n,r:+r,codes,g};});});
 // sorudaki kulübün listesi
 function demoList(){const c=Object.keys(DEMO_SETS).find(x=>String(S.kisit).includes(x));return DEMO_SETS[c||'Galatasaray'];}
 // yazılan isme uyan demo oyuncuları (tam ad, soyad, lakap, küçük yazım hataları)
@@ -1307,7 +1307,8 @@ async function demoBot(team){
   const band={kolay:[0,.55],orta:[.2,.8],zor:[.6,1]}[S.diff]||[.2,.8];
   // önce seçeneği az olan mevkiler (kaleci, bekler)
   f.map((p,i)=>i).sort((a,b)=>demoList().filter(p=>p.codes.includes(f[a][0])).length-demoList().filter(p=>p.codes.includes(f[b][0])).length).forEach(i=>{
-    const L=demoList().filter(p=>p.codes.includes(f[i][0])&&!used.has(p.n)).sort((a,b)=>a.r-b.r);if(!L.length)return;
+    let L=demoList().filter(p=>p.codes.includes(f[i][0])&&!used.has(p.n)).sort((a,b)=>a.r-b.r);if(!L.length)return;
+    if(S.diff!=='kolay'&&i===f.findIndex(q=>q[0]==='MO'||q[0]==='DOS')){const Dl=L.filter(p=>/D/.test(p.g||''));if(Dl.length)L=Dl;}
     const lo=Math.floor(band[0]*(L.length-1)),hi=Math.ceil(band[1]*(L.length-1)),P=L[lo+Math.floor(Math.random()*(hi-lo+1))];
     used.add(P.n);out[i]=P.n;});
   team.players=out;return team;
@@ -1324,7 +1325,9 @@ async function demoJudge(){
     const ok=!!(P&&P.codes.includes(p[0])),q=P&&!ok?posPen(p[0],P.codes):null;return {code:p[0],typed:nm,P,pen:q?q.p:0,r:!P?AMA:ok?P.r:Math.max(20,Math.round(P.r*(1-q.p/100))),note:!nm?'Amatör oyuncu':!P?'Demo listesinde yok':q&&q.p?penTxt(q):''};}));
   const R=info.map(L=>Math.round(L.reduce((a,x)=>a+x.r,0)/11)),d=R[0]-R[1];
   const lam=[Math.min(4.2,Math.max(.25,1.35*Math.exp(d/12))),Math.min(4.2,Math.max(.25,1.35*Math.exp(-d/12)))];
-  const sc=lam.map(demoPoisson),full=info[0].every(x=>x.P&&!x.pen);
+  const DEF_PEN=1.25,noDef=info.map(L=>{const C=L.filter(x=>x.code==='MO'||x.code==='DOS');return C.length>0&&!C.some(x=>x.P&&/[DC]/.test(x.P.g||''));});
+  noDef.forEach((b,k)=>{if(b)lam[1-k]=Math.min(4.2,lam[1-k]*DEF_PEN);});
+  const sc=lam.map(demoPoisson),full=info[0].every(x=>x.P&&!x.pen)&&!noDef[0];
   if(full&&sc[0]<=sc[1])sc[0]=Math.min(9,sc[1]+1+(Math.random()<.3?1:0));
   let w=sc[0]>sc[1]?0:sc[1]>sc[0]?1:null,pen='';
   if(w===null){w=Math.random()<.5+d/80?0:1;const a=3+(Math.random()*3|0),b=Math.max(1,a-1-(Math.random()*2|0));pen=w===0?a+'-'+b:b+'-'+a;}
@@ -1352,8 +1355,8 @@ async function demoJudge(){
     summary:`${T[w].name} ${pen?'penaltılarla':sc[w]+'-'+sc[1-w]+' kazandı'}.`,
     factors:[`Takım gücü: ${T[0].name} ${R[0]}, ${T[1].name} ${R[1]}`,ama(0)+ama(1)?`Amatör oyuncular: ${ama(0)} – ${ama(1)}`:'İki takım da tam kadro',motm?`Maçın adamı ${motm}`:'Kolektif oyun',full?'11 mevkinin hepsi doğru oyuncuyla dolduruldu (demo kuralı: bu durumda sen kazanırsın)':''].filter(Boolean),
     events:ev,
-    story:{pre:`${T[0].name} ${R[0]}, ${T[1].name} ${R[1]} takım gücüyle sahaya çıktı. ${R[0]===R[1]?'Kâğıt üstünde denk bir maç.':(R[0]>R[1]?T[0].name:T[1].name)+' kâğıt üstünde favori.'}`,
-      first:demoHalf(ev.filter(e=>e.min<=45),T,'İlk yarı'),
+    story:{pre:`${T[0].name} ${R[0]}, ${T[1].name} ${R[1]} takım gücüyle sahaya çıktı. ${R[0]===R[1]?'Kâğıt üstünde denk bir maç.':(R[0]>R[1]?T[0].name:T[1].name)+' kâğıt üstünde favori.'}${[0,1].filter(k=>noDef[k]).map(k=>` Ancak ${T[k].name} orta sahanın göbeğinde top kazanan bir oyuncuya yer vermedi; bu kurgu savunma direncini düşürüyor.`).join('')}`,
+      first:demoHalf(ev.filter(e=>e.min<=45),T,'İlk yarı')+[0,1].filter(k=>noDef[k]).map(k=>` ${T[k].name} orta sahada savunma desteği bulamadı, rakip ceza sahasına kolay ulaştı.`).join(''),
       second:demoHalf(ev.filter(e=>e.min>45),T,'İkinci yarı'),
       turn:pen?`Maç ${sc[0]}-${sc[1]} bitti, penaltılarda ${T[w].name} ${pen} kazandı.`:`${T[w].name} üstünlüğünü skora yansıttı.`},
     stats:{possession:[pos,100-pos],shots,on_target:shots.map((x,k)=>Math.min(x,sc[k]+Math.round(x*.25))),corners:lam.map(l=>Math.round(l*2+Math.random()*4)),fouls:[0,1].map(()=>8+(Math.random()*8|0)),xg:lam.map(l=>Math.round(l*10)/10)},
@@ -1410,6 +1413,7 @@ KURALLAR:
 - Bazı isimlerin yanında parantez içinde ipucu (takım, ülke, yıl) olabilir, ör. "Adriano (Beşiktaş)". Oyuncuyu bu ipucuna göre belirle ama metinlerde parantezi yazma.
 - İSİMLER: Kadrolardaki isimleri olduğu gibi kullan. "name" alanına ve "events", "story", "motm", "ratings" içinde oyuncuları kadroda yazıldığı şekliyle an. Kadroda olmayan hiçbir futbolcunun adını yazma, bir oyuncuyu başka bir futbolcuyla karıştırma.
 - GÜÇ: Oyuncunun yanında (güç X) yazıyorsa bu, kariyer zirvesindeki gücüdür (100 üzerinden); oyuncu kalitesini buna göre değerlendir.
+- ORTA SAHA DENGESİ: Bir takımın orta saha merkezinde (MO ve DOS mevkileri) savunma özelliği yüksek, top kazanan en az bir oyuncu (ör. defansif orta saha, savaşçı merkez orta saha) yoksa, ör. merkez üçlüsü yalnızca Sergen Yalçın, Alex de Souza, Rafa Silva gibi 10 numaralardan oluşuyorsa, o takımın savunma direnci belirgin düşer: rakibinin gol şansını yaklaşık %25 artır. Bu gizli bir cezadır, oyuncu puanlarını ya da "note" alanlarını değiştirme. Ama "story" içinde (pre ve first) bu dengesizliği ve savunmaya etkisini mutlaka anlat.
 - MEVKİ: Oyuncular mevkileri yüzünden ASLA geçersiz sayılmaz. Yanında [MEVKİ DIŞI ...] yazan oyuncu geçerlidir ("valid": true) ama gücü orada yazan oranda düşer (aynı hatta başka mevki %20, bir hat uzak %30, iki hat uzak %40, kaleye saha oyuncusu ya da sahaya kaleci %60); düşen güç hiçbir zaman 20'nin altına inmez (amatör 15'tir, mevki dışı oyuncu her zaman amatörden güçlüdür). Bu oyuncuların "note" alanına "Mevki dışı, gücü %X düşük" yaz.
 - "(AMATÖR OYUNCU)" yazan mevkiler boş bırakılmıştır. Oraya otomatik olarak isimsiz bir amatör oyuncu konur. Bütün amatör oyuncular birbiriyle tamamen eşit ve düşük seviyededir (alt lig amatör futbolcusu): her amatör oyuncunun gücü 100 üzerinden 15'tir. Takım gücünü (rating) hesaplarken her amatörü 15 say. Takım 11 kişi oynar ama her amatör oyuncu takımı belirgin şekilde zayıflatır. Bu mevkiler için "valid": false, "name": "Amatör oyuncu" yaz.
 - Kısıta uymayan ya da uydurma oyuncular "valid": false olur ve onların yerine de aynı amatör oyuncu oynar.
