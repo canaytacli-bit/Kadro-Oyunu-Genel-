@@ -1108,7 +1108,8 @@ function wdTurk(P){return P.nat.some(n=>/^turkey$|turkiye/.test(normN(n)));}
 function wdNatTeam(P,cn,y){return P.clubs.some(c=>{const n=clubN(c.c);if(!n.includes(cn)||!/national/.test(n)||BAD_TEAM.test(n))return false;const e=c.e!=null?c.e:YEAR_NOW;return e>=y;});}
 const BIGN=['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor'];
 function wdBigCount(P,y){return BIGN.filter(b=>wdPlayed(P,b,y)).length;}
-function wdLetter(P,typed,L){const l=normN(L);const ws=[P.name,typed,...P.aliases.slice(0,4)].map(x=>normN(bareNm(x)).split(/\s+/).filter(Boolean));
+// baş harf yalnızca oyuncunun kendi adına/takma adlarına bakılarak kontrol edilir (yazılan metne değil)
+function wdLetter(P,typed,L){const l=normN(L);const ws=[P.name,...P.aliases.slice(0,4)].map(x=>normN(bareNm(x)).split(/\s+/).filter(Boolean));
   return ws.some(w=>w.length&&(w[0].startsWith(l)||w[w.length-1].startsWith(l)));}
 // kısıtı oyuncunun verisiyle değerlendir: true = uyuyor, false = uymuyor, null = karar verilemiyor (yapay zekaya sor)
 function wdRule(P,typed){
@@ -1181,6 +1182,15 @@ function rtCodes(x){const r=x&&x.r,sd=x&&x.sd||'';switch(r){
   case 'YOS':return SIDE(sd,['SLO','SLK'],['SĞO','SĞK']).concat(['OOS']);case 'KNT':return SIDE(sd,['SLK','SLO'],['SĞK','SĞO']);
   case 'FVK':return ['FV','SLK','SĞK'];case 'FV':return ['FV'];}return null;}
 const MIRROR={SLB:'SĞB','SĞB':'SLB',SLO:'SĞO','SĞO':'SLO',SLK:'SĞK','SĞK':'SLK'};
+// sorudaki baş harf kısıtı (hazır sorular ve elle yazılan sorular: "S harfiyle", "s harfi ile", "S ile başlayan")
+function kisitLetter(k){const m=String(k||'').match(/(?:^|[\s,("'“])([a-zçğıöşü])['’]?(?:\s+harf|\s*(?:ile|'?y?le)\s+başla)/i);return m?m[1]:'';}
+// öneri yalnızca bilinen oyuncular için (güç puanı ya da Wikipedia bilinirliği yeterli olmalı)
+function famousP(P){const g=P.rt&&P.rt.g||0,f=P.f||0;return g>=70||f>=30;}
+// yazılan isim bu oyuncunun adına gerçekten yakın mı (kelime başına 1-2 harf hatası, ya da baş kısmı)
+function closeNm(typed,P){const tw=normN(bareNm(typed)).split(/\s+/).filter(w=>w.length>1);if(!tw.length)return false;
+  const lim=w=>w.length<=3?0:w.length<=6?1:2;
+  return [P.name,...P.aliases].some(n=>{const nw=normN(n).split(/\s+/).filter(Boolean);
+    return tw.every(w=>nw.some(v=>v===w||(w.length>=4&&v.startsWith(w))||(Math.abs(v.length-w.length)<=2&&lev(w,v)<=lim(w))));});}
 // tek kayıt için karar (yapay zekâsız)
 async function dbDecide(it){
   const P0=await wdGet(bareNm(it.typed));
@@ -1189,19 +1199,27 @@ async function dbDecide(it){
   const hint=(String(it.typed).match(/[\(\[](.*?)[\)\]]/)||[])[1];
   let C=P0.filter(P=>sameName(it.typed,P.name)||P.aliases.some(a=>sameName(it.typed,a)));
   if(hint){const h=normN(hint);const H=(C.length?C:P0).filter(P=>[...P.clubs.map(c=>c.c),...P.nat,String(P.born)].some(x=>normN(x).includes(h)));if(H.length)C=H;}
-  if(!C.length){const P=P0[0];rtSave(P,[P.name,wdKnown(P,P.name)]);return {slot:it.slot,status:'typo',name:P.name,kisa:wdKnown(P,P.name),msg:'Bunu mu demek istedin?'};}
+  const L=kisitLetter(S.kisit),letOk=P=>!L||wdLetter(P,'',L);
+  const NF={slot:it.slot,status:'unknown',msg:'Bu isimde bir futbolcu bulamadık. Tam adını yaz.'};
+  // yazım hatası önerisi: yalnızca isim gerçekten yakınsa, oyuncu bilinen biriyse ve soruya uyuyorsa
+  if(!C.length){const P=P0.find(P=>closeNm(it.typed,P)&&famousP(P)&&letOk(P)&&wdRule(P,it.typed)!==false);if(!P)return NF;
+    rtSave(P,[P.name,wdKnown(P,P.name)]);return {slot:it.slot,status:'typo',name:P.name,kisa:wdKnown(P,P.name),msg:'Bunu mu demek istedin?'};}
   // kısıta uyanlar: önce kesin uyan, sonra veriden karar verilemeyen (iyi niyetle kabul); en bilinen önce
-  const R=C.map(P=>({P,r:wdRule(P,it.typed)}));
+  // baş harf kısıtı her zaman kesin uygulanır (soru elle yazılmış olsa ya da kariyer verisi olmasa da)
+  const R=C.map(P=>({P,r:letOk(P)?wdRule(P,it.typed):false}));
   const tn0=normN(bareNm(it.typed)),exa=x=>[x.P.name,...x.P.aliases].some(n=>normN(n)===tn0)?0:1;
   const fit=x=>{const c=rtCodes(x.P.rt);return !c?1:c[0]===it.code?0:c.includes(it.code)?1:2;};
   const ok=R.filter(x=>x.r===true).concat(R.filter(x=>x.r===null)).map((x,i)=>({...x,i})).sort((a,b)=>fit(a)-fit(b)||exa(a)-exa(b)||a.i-b.i); // aynı adı taşıyanlardan bu mevkide oynayan önce
-  if(!ok.length)return {slot:it.slot,status:'constraint',name:C[0].name,msg:'Kariyer kaydına göre bu kısıta uymuyor.'};
-  const P=ok[0].P,tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
+  if(!ok.length)return {slot:it.slot,status:'constraint',name:C[0].name,msg:L&&!C.some(letOk)?'Adı ya da soyadı '+L.toLocaleUpperCase('tr')+' harfiyle başlamıyor.':'Kariyer kaydına göre bu kısıta uymuyor.'};
+  const tw=normN(bareNm(it.typed)).split(/\s+/).filter(Boolean),isEx=P=>[P.name,...P.aliases].some(n=>{const nw=normN(n).split(/\s+/);return tw.every(w=>nw.includes(w));});
+  // tam yazılmış isim önce; yoksa yalnızca yakın ve bilinen bir oyuncu önerilir
+  const pk=ok.find(x=>isEx(x.P))||ok.find(x=>famousP(x.P)&&closeNm(it.typed,x.P));
+  if(!pk)return NF;
+  const P=pk.P,tn=normN(bareNm(it.typed)),ex=P.aliases.find(x=>normN(x)===tn);
   const nm=ex&&dispNm(P.name)!==P.name?ex:sameName(it.typed,P.name)?P.name:(P.aliases.find(x=>sameName(it.typed,x))||P.name);
   const kisa=wdKnown(P,it.typed);rtSave(P,[nm,kisa,P.name]);
   // harf hatası varsa (aksan farkı sayılmaz) kendiliğinden düzeltme: önce sor
-  const tw=normN(bareNm(it.typed)).split(/\s+/).filter(Boolean),exact=[P.name,...P.aliases].some(n=>{const nw=normN(n).split(/\s+/);return tw.every(w=>nw.includes(w));});
-  if(!exact)return {slot:it.slot,status:'typo',name:P.name,kisa,msg:'Bunu mu demek istedin?'};
+  if(!isEx(P))return {slot:it.slot,status:'typo',name:P.name,kisa,msg:'Bunu mu demek istedin?'};
   let codes=rtCodes(P.rt);
   if(!codes){const W=Object.keys(POSNAME).filter(c=>wdPos(P,c)===true);codes=W.length&&W.length<Object.keys(POSNAME).length?W:null;}
   if(!codes||codes.includes(it.code))return {slot:it.slot,status:'ok',name:nm,kisa,msg:'Uygun',src:'db'};
