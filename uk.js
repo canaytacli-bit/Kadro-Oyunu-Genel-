@@ -155,12 +155,12 @@ if(window.KD_LANG==='en'){[['nameA','Benim Takımım','My Team'],['nameB','Arkad
   b.onclick=()=>kdSetLang(window.KD_LANG==='en'?'tr':'en');
   w.appendChild(b);
 })();
-// ---- bölgeyi sunucuya bildir: Tek Kişilik'te herkes kendi bölgesindeki rakiple eşleşir
+// ---- bölgeyi sunucuya bildir (oturumdaki ilk istekte): Türkiye ve İngiltere sürümleri birbiriyle eşleşmez
 (function(){
   if(typeof rpc!=='function')return;
   const _rpc=rpc;let sent='';
   rpc=async function(fn,args){
-    if(fn==='kd_random_seek'&&ACC&&ACC.token&&sent!==ACC.token){sent=ACC.token;try{await _rpc('kd_set_region',{p_token:ACC.token,p_region:window.KD_REGION||'tr'});}catch(e){}}
+    if(fn!=='kd_set_region'&&args&&args.p_token&&sent!==args.p_token){sent=args.p_token;try{await _rpc('kd_set_region',{p_token:args.p_token,p_region:window.KD_REGION||'tr'});}catch(e){}}
     return _rpc(fn,args);};
 })();
 };

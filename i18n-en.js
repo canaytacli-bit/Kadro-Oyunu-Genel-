@@ -1094,5 +1094,6 @@ window.KD_EN_PAIRS=[
 ["İnternet bağlantısı yok gibi görünüyor.", "You seem to have no internet connection."],
 ["{0} Pas {1}'den.", "{0} Pass from {1}."],
 ["{0} Asist {1}.", "{0} Assist: {1}."],
-["Pas {0}'den.", "Pass from {0}."]
+["Pas {0}'den.", "Pass from {0}."],
+["Bu oyuncu oyunun başka bir ülke sürümünde (Türkiye / İngiltere). Farklı sürümdeki oyuncularla oynayamazsın.", "This player uses another country version of the game (Turkey / England). You can't play players from a different version."]
 ];

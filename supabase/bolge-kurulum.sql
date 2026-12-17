@@ -1,8 +1,7 @@
 -- =====================================================================
--- BÖLGE (Türkiye / İngiltere) — Tek Kişilik eşleşmesi kendi bölgende olur
--- Türk sürümündekiler Türklerle, İngilizce (Premier Lig) sürümündekiler kendi aralarında eşleşir,
--- çünkü iki sürümün soru havuzları farklı. Arkadaş daveti ve ligler bölgeden bağımsızdır.
--- Uygulama, Tek Kişilik araması başlamadan önce kd_set_region ile bölgeyi bildirir.
+-- BÖLGE (Türkiye / İngiltere) — iki sürüm birbiriyle eşleşmez
+-- Türk sürümündekiler Türklerle, İngilizce (Premier Lig) sürümündekiler kendi aralarında oynar
+-- (Tek Kişilik, arkadaş daveti, ligler). Uygulama açılınca kd_set_region ile bölgesini bildirir.
 -- =====================================================================
 alter table public.kd_users add column if not exists region text not null default 'tr';
 
@@ -62,3 +61,31 @@ begin
   end if;
   return json_build_object('state', 'waiting', 'match', kd_match_view(mine, me), 'wallet', kd_wallet_of(me));
 end $$;
+
+-- Türkiye ve İngiltere sürümündeki oyuncular hiçbir şekilde eşleşmez:
+-- Tek Kişilik, arkadaş daveti ve lig davetleri yalnızca aynı bölgedeki oyuncular arasında olur.
+create or replace function public.kd_region_guard_match() returns trigger
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if new.invitee is not null and new.inviter is not null and
+     (select coalesce(region, 'tr') from kd_users where id = new.inviter) <> (select coalesce(region, 'tr') from kd_users where id = new.invitee) then
+    raise exception 'Bu oyuncu oyunun başka bir ülke sürümünde (Türkiye / İngiltere). Farklı sürümdeki oyuncularla oynayamazsın.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists kd_region_guard on public.kd_matches;
+create trigger kd_region_guard before insert or update of invitee on public.kd_matches
+  for each row execute function public.kd_region_guard_match();
+
+create or replace function public.kd_region_guard_league() returns trigger
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if (select coalesce(u.region, 'tr') from kd_leagues l join kd_users u on u.id = l.owner where l.id = new.league_id)
+     <> (select coalesce(region, 'tr') from kd_users where id = new.user_id) then
+    raise exception 'Bu oyuncu oyunun başka bir ülke sürümünde (Türkiye / İngiltere). Farklı sürümdeki oyuncularla oynayamazsın.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists kd_region_guard on public.kd_league_members;
+create trigger kd_region_guard before insert on public.kd_league_members
+  for each row execute function public.kd_region_guard_league();
