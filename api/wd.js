@@ -71,6 +71,48 @@ function dbSearch(q) {
   if (had && !ids.length) return 'x';
   return ids.map((i, n) => dbPlayer(DB.d.p[i], n));
 }
+
+// ---- DORUK (bot) için aday havuzu: kısıttaki kulüp/milli takım/harf/yıla göre kaba süzme, en güçlüler önce.
+// Kesin karar istemcide, oyuncunun isim kontrolüyle aynı kurallarla verilir.
+const BIG4 = ['galatasaray', 'fenerbahce', 'besiktas', 'trabzonspor'];
+const TRK = [...BIG4, 'bursaspor', 'kayserispor', 'sivasspor', 'konyaspor', 'antalyaspor', 'alanyaspor', 'kasimpasa', 'basaksehir', 'goztepe', 'rizespor', 'eskisehirspor', 'genclerbirligi', 'ankaragucu', 'denizlispor', 'samsunspor', 'kocaelispor', 'malatyaspor', 'gaziantep', 'hatayspor', 'adana demirspor', 'istanbulspor', 'karagumruk', 'pendikspor', 'giresunspor', 'erzurumspor', 'manisaspor', 'orduspor', 'mersin idman', 'akhisar', 'elazigspor', 'karabukspor', 'adanaspor', 'altay', 'sakaryaspor', 'diyarbakirspor', 'umraniyespor', 'bodrumspor', 'eyupspor', 'istanbul buyuksehir', 'kardemir'];
+const KEYS = [...TRK, 'real madrid', 'barcelona', 'ajax'];
+const BADT = /castilla|atletic|under|\bu ?\d\d|youth|women|kadin|reserve|\bb\b|\bii\b|a2|olympic|basket|volley/;
+const POOLC = new Map();
+function pool(k) {
+  if (!loadDB()) return null;
+  const nk = norm(k);
+  if (POOLC.has(nk)) return POOLC.get(nk);
+  const d = DB.d, NOW = new Date().getFullYear();
+  const y = +((k.match(/(\d{4})/) || [])[1] || 2000);
+  const letter = norm((k.match(/(\S) harfiyle/) || [])[1] || '');
+  const none = /hiçbirinde oynamamış/.test(k);
+  let keys = KEYS.filter(c => nk.includes(c)), nat = null, noBig = false;
+  if (/Süper Lig/.test(k) && none) { keys = TRK.filter(c => !BIG4.includes(c)); noBig = true; }
+  else if (/Süper Lig/.test(k) && !keys.length) keys = TRK;
+  if (/Türkiye A Milli/.test(k)) { nat = ['turkey']; keys = []; noBig = none; }
+  if (/Fransa, İspanya veya Portekiz milli/.test(k)) { nat = ['france', 'spain', 'portugal']; keys = []; }
+  if (none && !noBig && !nat) keys = keys.slice(0, 1); // "X'te oynamış, X dışında 4 büyüklerden hiçbirinde"
+  const out = [];
+  for (const r of d.p) {
+    const x = DB.rt.get(r[0]); if (!x || !x[0]) continue;
+    const cl = []; for (let i = 0; i < r[6].length; i += 3) cl.push([norm(d.clubs[r[6][i]]), r[6][i + 1] || null, r[6][i + 2] || null]);
+    const end = c => c[2] != null ? c[2] : (c[1] != null ? NOW : null);
+    if (!cl.some(c => { const e = end(c); return e != null && e >= y; })) continue;
+    const clubAfter = key => cl.some(c => c[0].includes(key) && !BADT.test(c[0]) && !/national/.test(c[0]) && (end(c) || 0) >= 2000);
+    if (keys.length && !keys.some(clubAfter)) continue;
+    if (noBig && BIG4.some(clubAfter)) continue;
+    if (nat && !cl.some(c => /national/.test(c[0]) && !BADT.test(c[0]) && nat.some(n => c[0].includes(n)) && (c[2] != null ? c[2] : NOW) >= 2000)) continue;
+    if (letter && ![r[1], ...r[2].slice(0, 4)].some(n => { const w = norm(n).split(' ').filter(Boolean); return w.length && (w[0].startsWith(letter) || w[w.length - 1].startsWith(letter)); })) continue;
+    out.push([x[0], r]);
+  }
+  out.sort((a, b) => b[0] - a[0]);
+  const pick = out.slice(0, 260), seen = new Set(pick.map(z => z[1][0])), per = {};
+  for (const z of out) { const role = (DB.rt.get(z[1][0]) || [])[1] || ''; per[role] = (per[role] || 0) + 1; if (per[role] <= 14 && !seen.has(z[1][0])) { pick.push(z); seen.add(z[1][0]); } }
+  const res = pick.map((z, n) => dbPlayer(z[1], n));
+  POOLC.set(nk, res); if (POOLC.size > 200) POOLC.delete(POOLC.keys().next().value);
+  return res;
+}
 const UA = 'KadroDuellosu/1.0 (football quiz game; https://kadroduellosu.vercel.app)';
 const API = 'https://www.wikidata.org/w/api.php';
 const mem = new Map(); // sıcak sunucuda kısa süreli önbellek
@@ -124,6 +166,8 @@ async function details(ids) {
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'public, max-age=3600, s-maxage=86400');
+  const pk = String((req.query && req.query.pool) || '').trim().slice(0, 400);
+  if (pk) { const L = pool(pk); return L ? res.status(200).json({ players: L }) : res.status(500).json({ error: DBERR || 'db' }); }
   const q = String((req.query && req.query.q) || '').trim().slice(0, 60);
   if (q.length < 2) return res.status(400).json({ error: 'q' });
   const key = q.toLowerCase();

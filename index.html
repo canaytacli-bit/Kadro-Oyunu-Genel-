@@ -3166,36 +3166,81 @@ function dnRender(){const el=$('dnList');if(!el)return;const L=doneList().filter
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));}
 function markSeen(id){if(!HAS_ACC||!ACC.me||!id)return;const m=(ACC.list||[]).find(x=>x.id===id);if(m)m.seen=true;rpc('kd_mark_seen',{p_token:ACC.token,p_id:id}).catch(()=>{});dnBadge();}
 function dnBadge(){const b=$('dnMenuBtn');if(!b)return;const n=unseenN();b.innerHTML='📋 Biten maçlar'+(n?`<span class="badge">${n}</span>`:'');}
-// ---- TEK KİŞİLİK: 30 sn ara; bilet hemen görünür, sonra kadro kurarken de katılınabilir
+// ---- TEK KİŞİLİK: 15 sn ara (geri sayım yok); bilet hemen görünür, sonra kadro kurarken de katılınabilir
+// 10. saniyede hâlâ rakip yoksa, oyuncu bugün Doruk'la oynamadıysa maçı Doruk (zor seviye bot) alır.
 var SEEK=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SEARCH_SEC=15,DORUK_SEC=10;
+// ---- DORUK: kısıta uyan en güçlü oyuncularla kadro kurar (oyunun veri tabanı, yapay zekâ yok)
+function dorukExtra(P,k){
+  if(/Süper Lig'de en az bir sezon oynamış yabancı/.test(k))return wdTR(P,2000)&&P.nat.length>0&&!wdTurk(P);
+  if(/Süper Lig'de oynamış ama 4 büyüklerin/.test(k))return wdTR(P,2000)&&wdBigCount(P,2000)===0;
+  if(/Türkiye A Milli Takımı'nda/.test(k))return wdNatTeam(P,'turkey',2000)&&(!/hiçbirinde/.test(k)||wdBigCount(P,2000)===0);
+  return false;}
+async function dorukPool(k){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch('/api/wd?pool='+encodeURIComponent(k),{signal:ac.signal});if(!r.ok)return null;const j=await r.json();return Array.isArray(j.players)?j.players:null;}catch(e){return null;}finally{clearTimeout(tm);}}
+function dorukTeam(L,k){
+  if(!L||S.kisit!==k)return null;
+  const C=L.filter(P=>P.rt&&P.rt.g>0&&P.clubs&&P.clubs.length).filter(P=>{const r=wdRule(P,P.name);return r===true||(r===null&&dorukExtra(P,k));})
+    .map(P=>({P,nm:wdKnown(P,P.name),codes:rtCodes(P.rt)||Object.keys(POSNAME).filter(c=>wdPos(P,c)===true)}));
+  if(C.length<14)return null;
+  const val=(x,code)=>{const cs=x.codes;if(code==='KL'?!cs.includes('KL'):(cs.length===1&&cs[0]==='KL'))return null;
+    let p=0,nat='';if(!cs.includes(code)){if(MIRROR[code]&&cs.includes(MIRROR[code])){p=5;nat=MIRROR[code];}else{const q=posPen(code,cs);p=q.p;nat=q.nat;}}
+    const f=1-p/100,R=x.P.rt,w=SLOTW[code]||[0,0,0],h=R.h!=null?R.h:R.g,d=R.s!=null?R.s:R.g;
+    const v=code==='KL'?R.g:f*(.5*R.g+.5*(w[0]*h+w[1]*d+w[2]*(h+d)/2)/(w[0]+w[1]+w[2]));return {v,p,nat};};
+  let best=null;
+  ['4-4-2','4-3-3','4-2-3-1'].forEach(form=>{const f=FORMS[form],used=new Set(),out=Array(11).fill(''),pen=Array(11).fill(0),sv=Array(11).fill(0);
+    const nOk=code=>C.filter(x=>x.codes.includes(code)).length;
+    f.map((_,i)=>i).sort((a,b)=>nOk(f[a][0])-nOk(f[b][0])).forEach(i=>{const code=f[i][0];
+      const L2=C.filter(x=>!used.has(normN(x.nm))).map(x=>({x,s:val(x,code)})).filter(z=>z.s).sort((a,b)=>b.s.v-a.s.v);if(!L2.length)return;
+      const z=L2.length>1&&L2[1].s.v>L2[0].s.v-4&&Math.random()<.3?L2[1]:L2[0];
+      used.add(normN(z.x.nm));out[i]=z.x.nm;pen[i]=z.s.p?{p:z.s.p,nat:z.s.nat}:0;sv[i]=z.s.v;rtSave(z.x.P,[z.x.nm]);});
+    if(out.filter(x=>!x).length>1)return; // en fazla 1 boş mevki (amatör)
+    const mid=f.map((q,i)=>i).filter(i=>f[i][0]==='MO'||f[i][0]==='DOS'),C2=C.reduce((m,x)=>(m[normN(x.nm)]=x,m),{});
+    const dAvg=mid.reduce((a,i)=>a+(out[i]?(C2[normN(out[i])].P.rt.s||50):15),0)/Math.max(1,mid.length);
+    const tot=sv.reduce((a,b)=>a+b,0)-Math.max(0,56-dAvg)*2;
+    if(!best||tot>best.tot)best={tot,t:{name:'Doruk',form,players:out,pen}};});
+  return best&&best.t;
+}
 async function randomGo(){
   if(!ACC.me){openAcc('reg');return;}
   await walLoad();
   if(WAL&&WAL.total<RANDOM_COST){noTokenBox('rbMsg',()=>accMsg('rbMsg','Token yüklendi ✓ Şimdi oyun bulabilirsin.'),'setup',RANDOM_COST);return;}
   const RT=rtPref();S.mode='async';S.custom='';S.level=null;freshKisit();const kis=S.kisit;
-  const me={stop:false,id:null,t0:Date.now()};SEEK=me;
-  ovl(`<div class="seek">⚽</div><h2>Rakip aranıyor...</h2><p style="color:var(--mute)" id="skTxt">Bekleyen bir maç varsa hemen katılacaksın. Senin maçın da şu an diğer arayanlara görünüyor.</p><div class="lbl" id="skSec" style="font-size:22px;font-weight:800">30</div><button class="ghost" id="ovN" style="width:100%">Aramayı bırak</button>`);
+  const me={stop:false,id:null,t0:Date.now(),bot:false};SEEK=me;
+  const today=new Date().toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'}),dkKey='kd-doruk-'+ACC.me.username;
+  const poolP=LS.get(dkKey)===today?null:dorukPool(kis);if(poolP)poolP.catch(()=>{});
+  ovl(`<div class="seek">⚽</div><h2>Eşleşme aranıyor...</h2><button class="ghost" id="ovN" style="width:100%">Aramayı bırak</button>`);
   $('ovN').onclick=()=>{me.stop=true;};
   const err=e=>{ovlClose();accMsg('rbMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('rbMsg',null,'setup',RANDOM_COST);};
+  const found=(m,txt)=>{ovlClose();startInviteeBuild(m);S.asy.random=true;
+    ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)">${txt} Süren: <b>${m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz'}</b>, şimdi başladı.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;accLoad();};
+  const el=()=>(Date.now()-me.t0)/1000;
   try{
     while(!me.stop){
       const j=await rpc('kd_random_seek',{p_token:ACC.token,p_time:RT,p_kisit:kis});if(j.wallet){WAL=j.wallet;walRender();}
       if(SEEK!==me)return;
-      if(j.state==='joined'){const m=j.match;ovlClose();startInviteeBuild(m);S.asy.random=true;
-        ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)"><b>${esc(m.opponent.username)}</b>${m.opponent.rating?` (${m.opponent.rating} puan)`:''} ${m.opp_done?'kadrosunu kurmuş, seni bekliyordu':'aynı soruyla kadrosunu kuruyor'}. Süren: <b>${m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz'}</b>, şimdi başladı.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;accLoad();return;}
+      if(j.state==='joined'){const m=j.match;found(m,`<b>${esc(m.opponent.username)}</b>${m.opponent.rating?` (${m.opponent.rating} puan)`:''} ${m.opp_done?'kadrosunu kurmuş, seni bekliyordu':'aynı soruyla kadrosunu kuruyor'}.`);return;}
       me.id=j.match.id;
-      if(j.state==='matched'){const m=await rpc('kd_random_begin',{p_token:ACC.token,p_id:me.id});ovlClose();startInviteeBuild(m);S.asy.random=true;
-        ovl(`<div>${shirtSVG(m.opponent,80)}</div><h2>Rakip bulundu!</h2><p style="color:var(--mute)"><b>${esc(m.opponent.username)}</b> maçına katıldı. İkiniz de aynı soruyla kuruyorsunuz. Süren şimdi başladı.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Kadromu kur</button>`);$('ovX').onclick=ovlClose;accLoad();return;}
-      const left=30-Math.floor((Date.now()-me.t0)/1000);if($('skSec'))$('skSec').textContent=Math.max(0,left);
-      if(left<=0)break;
-      for(let i=0;i<6&&!me.stop;i++){await sleep(500);const l=30-Math.floor((Date.now()-me.t0)/1000);if($('skSec'))$('skSec').textContent=Math.max(0,l);}
+      if(j.state==='matched'){const m=await rpc('kd_random_begin',{p_token:ACC.token,p_id:me.id});found(m,`<b>${esc(m.opponent.username)}</b> maçına katıldı. İkiniz de aynı soruyla kuruyorsunuz.`);return;}
+      // 10 sn: Doruk (günde 1 kez)
+      if(poolP&&!me.bot&&el()>=DORUK_SEC){me.bot=true;
+        const t=dorukTeam(await poolP,kis);
+        if(t&&!me.stop&&SEEK===me){const b=await rpc('kd_random_bot',{p_token:ACC.token,p_id:me.id,p_team:t}).catch(()=>null);
+          if(b&&b.used)LS.set(dkKey,today);
+          if(b&&b.ok){LS.set(dkKey,today);if(b.wallet){WAL=b.wallet;walRender();}const m=b.match;
+            found(m,`<b>${esc(m.opponent.username)}</b>${m.opponent.rating?` (${m.opponent.rating} puan)`:''} aynı soruyla kadrosunu kuruyor.`);return;}}
+        continue;}
+      if(el()>=SEARCH_SEC)break;
+      const w0=Date.now();while(!me.stop&&Date.now()-w0<3000&&el()<SEARCH_SEC&&!(poolP&&!me.bot&&el()>=DORUK_SEC))await sleep(250);
     }
     if(me.stop){if(me.id){const c=await rpc('kd_random_cancel',{p_token:ACC.token,p_id:me.id});if(c.wallet){WAL=c.wallet;walRender();}
         if(!c.cancelled){const m=await rpc('kd_random_begin',{p_token:ACC.token,p_id:me.id});ovlClose();startInviteeBuild(m);S.asy.random=true;toastMsg('Tam o anda rakip bulundu, maç başladı!');return;}}
       ovlClose();accMsg('rbMsg','Arama bırakıldı. Token iade edildi.');return;}
-    // 30 sn doldu: kadroya başla, maç açık kalır
-    const m=await rpc('kd_random_begin',{p_token:ACC.token,p_id:me.id});ovlClose();startInviteeBuild(m);S.asy.random=true;accLoad();
+    // 15 sn doldu: kadroya başla, maç açık kalır
+    const m=await rpc('kd_random_begin',{p_token:ACC.token,p_id:me.id});
+    if(m.opponent){found(m,`<b>${esc(m.opponent.username)}</b> maçına katıldı. İkiniz de aynı soruyla kuruyorsunuz.`);return;}
+    ovlClose();startInviteeBuild(m);S.asy.random=true;accLoad();
     ovl(`<div style="font-size:54px">⏳</div><h2>Şimdilik rakip yok</h2><p style="color:var(--mute)">Kadronu kurmaya başla. Maçın açık: "Oyun bul" diyen ilk oyuncu <b>aynı soruyla</b> hemen katılır, sen kurarken bile. Bitirince sonucu Tek Kişilik bölümünde göreceksin.<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı.</p><button id="ovX" style="width:100%">Tamam, kuruyorum</button>`);$('ovX').onclick=ovlClose;
   }catch(e){err(e);}
 }
