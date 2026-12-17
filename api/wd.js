@@ -116,6 +116,64 @@ function pool(k) {
   POOLC.set(nk, res); if (POOLC.size > 200) POOLC.delete(POOLC.keys().next().value);
   return res;
 }
+// ---- JOKER: boş mevkiye konacak oyuncu için aday havuzu (o mevkide oynayan, soruya kaba olarak uyan en güçlüler).
+// Kesin karar istemcide, isim kontrolüyle aynı kurallarla (wdRule) verilir.
+const UKC = ['manchester united', 'manchester city', 'chelsea', 'arsenal', 'liverpool', 'tottenham hotspur', 'everton', 'newcastle united', 'aston villa', 'west ham united', 'leicester city'];
+const JKEYS = [...KEYS, ...UKC];
+const SIDE = (sd, L, R) => sd === 'L' ? L : sd === 'R' ? R : L.concat(R);
+function roleCodes(r, sd) { switch (r) {
+  case 'KL': return ['KL']; case 'STP': return ['STP'];
+  case 'BK': case 'DBK': return SIDE(sd, ['SLB'], ['SĞB']); case 'OBK': return SIDE(sd, ['SLB', 'SLO'], ['SĞB', 'SĞO']);
+  case 'ÖL': return ['DOS', 'MO']; case 'BB': return ['MO', 'DOS', 'OOS', 'SLO', 'SĞO']; case 'OK': return ['MO', 'DOS', 'OOS']; case '10': return ['OOS', 'MO'];
+  case 'YOS': return SIDE(sd, ['SLO', 'SLK'], ['SĞO', 'SĞK']).concat(['OOS']); case 'KNT': return SIDE(sd, ['SLK', 'SLO'], ['SĞK', 'SĞO']);
+  case 'FVK': return ['FV', 'SLK', 'SĞK']; case 'FV': return ['FV']; } return null; }
+const JMIRROR = { SLB: 'SĞB', 'SĞB': 'SLB', SLO: 'SĞO', 'SĞO': 'SLO', SLK: 'SĞK', 'SĞK': 'SLK' };
+const SAMN = ['argentina', 'bolivia', 'brazil', 'chile', 'colombia', 'ecuador', 'paraguay', 'peru', 'uruguay', 'venezuela'];
+const AFRN = ['algeria', 'angola', 'benin', 'botswana', 'burkina faso', 'burundi', 'cameroon', 'cape verde', 'central african republic', 'chad', 'comoros', 'republic of the congo', 'democratic republic of the congo', 'djibouti', 'egypt', 'equatorial guinea', 'eritrea', 'eswatini', 'ethiopia', 'gabon', 'the gambia', 'gambia', 'ghana', 'guinea', 'guinea bissau', 'ivory coast', 'kenya', 'lesotho', 'liberia', 'libya', 'madagascar', 'malawi', 'mali', 'mauritania', 'mauritius', 'morocco', 'mozambique', 'namibia', 'niger', 'nigeria', 'rwanda', 'sao tome and principe', 'senegal', 'seychelles', 'sierra leone', 'somalia', 'south africa', 'south sudan', 'sudan', 'tanzania', 'togo', 'tunisia', 'uganda', 'zambia', 'zimbabwe'];
+const DEMONYM = [['brezilyali', ['brazil']], ['arjantinli', ['argentina']], ['fransiz', ['france']], ['ispanyol', ['spain']], ['alman', ['germany']], ['italyan', ['italy']],
+  ['portekizli', ['portugal']], ['hollandali', ['netherlands', 'kingdom of the netherlands']], ['ingiliz', ['england']], ['belcikali', ['belgium']], ['senegalli', ['senegal']],
+  ['nijeryali', ['nigeria']], ['kamerunlu', ['cameroon']], ['guney amerikali', SAMN], ['afrikali', AFRN], ['turk', ['turkey', 'turkiye']]];
+const JOKC = new Map();
+function jokerPool(k, code) {
+  if (!loadDB()) return null;
+  const nk = norm(k), ck = nk + '|' + code;
+  if (JOKC.has(ck)) return JOKC.get(ck);
+  const d = DB.d, NOW = new Date().getFullYear();
+  const y = +((k.match(/(\d{4})/) || [])[1] || 2000);
+  const letter = norm((k.match(/(\S) harfiyle/) || [])[1] || '');
+  const neg = /hiçbirinde oynamamış|hiç oynamamış/.test(k), bigLg = /büyük lig/.test(k);
+  let keys = JKEYS.filter(c => new RegExp('\\b' + c + '\\b').test(nk));
+  if (neg) keys = /dışında/.test(k) ? keys.slice(0, 1) : (/Süper Lig/.test(k) && !bigLg ? TRK.filter(c => !BIG4.includes(c)) : []);
+  else if (/Süper Lig/.test(k) && !bigLg && !keys.length) keys = TRK;
+  let nt = null;
+  if (/Türkiye A Milli/.test(k)) nt = ['turkey'];
+  else if (/İngiltere A Milli/.test(k)) nt = ['england'];
+  else if (/Fransa, İspanya veya Portekiz milli/.test(k)) nt = ['france', 'spain', 'portugal'];
+  if (nt) keys = keys.filter(c => !neg);
+  let nat = null;
+  if (!/olmayan|yabancı|ya da Portekiz/.test(k)) { const hit = DEMONYM.filter(([w]) => new RegExp('\\b' + w + '\\b').test(nk.replace(/\bturkiye\b/g, ''))); if (hit.length) nat = new Set(hit.flatMap(h => h[1])); }
+  let lb = 0;
+  if (!bigLg) [["Premier Lig'de", 1], ["La Liga'da", 2], ["Serie A'da", 4], ["Bundesliga'da", 8], ["Ligue 1'de", 16]].forEach(([w, b]) => { if (k.includes(w)) lb |= b; });
+  const out = [];
+  for (const r of d.p) {
+    const x = DB.rt.get(r[0]); if (!x || !x[0]) continue;
+    if (lb && !keys.length) { const t = DB.tg[r[0]]; if (!t || !((t[0] | t[5]) & lb)) continue; }
+    const cs = roleCodes(x[1], x[2]); if (!cs || !(cs.includes(code) || (JMIRROR[code] && cs.includes(JMIRROR[code])))) continue;
+    const cl = []; for (let i = 0; i < r[6].length; i += 3) cl.push([norm(d.clubs[r[6][i]]), r[6][i + 1] || null, r[6][i + 2] || null]);
+    const end = c => c[2] != null ? c[2] : (c[1] != null ? NOW : null);
+    if (!cl.some(c => { const e = end(c); return e != null && e >= y; })) continue;
+    const clubAfter = key => cl.some(c => c[0].includes(key) && !BADT.test(c[0]) && !/national/.test(c[0]) && (end(c) || 0) >= 2000);
+    if (keys.length && !keys.some(clubAfter)) continue;
+    if (nt && !cl.some(c => /national/.test(c[0]) && !BADT.test(c[0]) && nt.some(n => c[0].startsWith(n)) && (c[2] != null ? c[2] : NOW) >= 2000)) continue;
+    if (nat && !r[5].some(i => nat.has(norm(d.nat[i])))) continue;
+    if (letter && ![r[1], ...r[2].slice(0, 4)].some(n => { const w = norm(n).split(' ').filter(Boolean); return w.length && (w[0].startsWith(letter) || w[w.length - 1].startsWith(letter)); })) continue;
+    out.push([x[0], r]);
+  }
+  out.sort((a, b) => b[0] - a[0]);
+  const res = out.slice(0, 150).map((z, n) => dbPlayer(z[1], n));
+  JOKC.set(ck, res); if (JOKC.size > 300) JOKC.delete(JOKC.keys().next().value);
+  return res;
+}
 const UA = 'KadroDuellosu/1.0 (football quiz game; https://kadroduellosu.vercel.app)';
 const API = 'https://www.wikidata.org/w/api.php';
 const mem = new Map(); // sıcak sunucuda kısa süreli önbellek
@@ -170,6 +228,8 @@ async function details(ids) {
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'public, max-age=3600, s-maxage=86400');
   const pk = String((req.query && req.query.pool) || '').trim().slice(0, 400);
+  const jk = String((req.query && req.query.jk) || '').trim().slice(0, 400), jp = String((req.query && req.query.pos) || '').trim().slice(0, 4);
+  if (jk && jp) { const L = jokerPool(jk, jp); return L ? res.status(200).json({ players: L }) : res.status(500).json({ error: DBERR || 'db' }); }
   if (pk) { const L = pool(pk); return L ? res.status(200).json({ players: L }) : res.status(500).json({ error: DBERR || 'db' }); }
   const q = String((req.query && req.query.q) || '').trim().slice(0, 60);
   if (q.length < 2) return res.status(400).json({ error: 'q' });
