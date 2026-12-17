@@ -3197,7 +3197,7 @@ function dnBadge(){const b=$('dnMenuBtn');if(!b)return;const n=unseenN();b.inner
 // 10. saniyede hâlâ rakip yoksa, oyuncu bugün Doruk'la oynamadıysa maçı Doruk (zor seviye bot) alır.
 var SEEK=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const SEARCH_SEC=15,DORUK_SEC=10;
+const SEARCH_SEC=15,DORUK_SEC=10,DORUK_ON=false; // Doruk şimdilik kapalı (kullanıcı, 17 Ara)
 // ---- DORUK: kısıta uyan en güçlü oyuncularla kadro kurar (oyunun veri tabanı, yapay zekâ yok)
 function dorukExtra(P,k){
   if(/Süper Lig'de en az bir sezon oynamış yabancı/.test(k))return wdTR(P,2000)&&P.nat.length>0&&!wdTurk(P);
@@ -3236,7 +3236,7 @@ async function randomGo(){
   const RT=rtPref();S.mode='async';S.custom='';S.level=null;freshKisit();const kis=S.kisit;
   const me={stop:false,id:null,t0:Date.now(),bot:false};SEEK=me;
   const today=new Date().toLocaleDateString('tr-TR',{timeZone:'Europe/Istanbul'}),dkKey='kd-doruk-'+ACC.me.username;
-  const poolP=LS.get(dkKey)===today?null:dorukPool(kis);if(poolP)poolP.catch(()=>{});
+  const poolP=!DORUK_ON||LS.get(dkKey)===today?null:dorukPool(kis);if(poolP)poolP.catch(()=>{});
   ovl(`<div class="seek">⚽</div><h2>Eşleşme aranıyor...</h2><button class="ghost" id="ovN" style="width:100%">Aramayı bırak</button>`);
   $('ovN').onclick=()=>{me.stop=true;};
   const err=e=>{ovlClose();accMsg('rbMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('rbMsg',null,'setup',RANDOM_COST);};
