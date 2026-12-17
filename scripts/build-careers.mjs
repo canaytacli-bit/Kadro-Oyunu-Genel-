@@ -59,7 +59,7 @@ const NT_BAD = /under-?\d|\bU-?\d\d\b|youth|olympic|\bB\b|\bA2\b|amateur|futsal|
 function national(wt) {
   const out = [];
   for (let i = 1; i <= 15; i++) {
-    const c = field(wt, 'nationalteam' + i), y = field(wt, 'nationalyears' + i);
+    const c = field(wt, 'national_?team' + i), y = field(wt, 'national_?years' + i);
     if (c == null) { if (i > 2) break; continue; }
     const cn = club(c), yy = y ? years(y) : null;
     if (cn && yy && /national/i.test(cn) && !NT_BAD.test(cn) && !NT_BAD.test(clean(c))) out.push([cn, yy[0], yy[1]]);
@@ -85,7 +85,6 @@ async function batch(ts) {
   for (const pg of j.query.pages || []) {
     let t = pg.title; while (!title.has(t) && red.has(t)) t = red.get(t);
     const q = title.get(t); const wt = pg.revisions && pg.revisions[0].slots.main.content;
-    if (q && wt && /^(Arda Turan|Barış Alper Yılmaz|Uğurcan Çakır)$/.test(pg.title)) console.log('DBG', pg.title, JSON.stringify(wt.split('\n').filter(l => /national/i.test(l)).slice(0, 30)), JSON.stringify(national(wt)));
     if (q && wt) { const c = career(wt); if (c.length) { out[q] = c; found++; } const nt = national(wt); if (nt.length) milli[q] = nt; }
   }
 }
