@@ -3,7 +3,7 @@
 -- 1) Günlük hediye: herkese her gün 10 token (devretmez; deneme dönemindeki 100 biter).
 -- 2) Market paketleri: Türkiye 5/10/25/50/100 token (1 token = 1 TL),
 --    İngiltere 25/50/125/250/500 token (25 token = 1 £). Ödeme hâlâ DENEME (para çekilmez).
--- 3) Premium (DENEME ödeme): aylık 49,99 TL / 2 £, yıllık 499,99 TL / 14,99 £; her gün 50 hediye token.
+-- 3) Premium (DENEME ödeme): aylık 49,99 TL / 2 £, yıllık 399,99 TL / 14,99 £; her gün 50 hediye token.
 --    Büyük paketlere bonus: 25→+2, 50→+5, 100→+20, 125→+20, 250→+50, 500→+100.
 -- 4) Joker: kadro kurarken boş mevkiye uygun futbolcu yazdırmak. Aynı kadroda 1., 2., 3. joker 1, 2, 3 token.
 -- Supabase > SQL Editor'de bir kez çalıştırın. Tekrar çalıştırmak zararsızdır.

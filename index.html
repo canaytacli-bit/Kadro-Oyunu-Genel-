@@ -3537,9 +3537,9 @@ var MARKET=[{grp:'Token paketleri',items:[{id:'tok5',tok:5,tl:5},{id:'tok10',tok
 var MARKET_UK=[{grp:'Token paketleri',items:[{id:'uk25',tok:25,gbp:1,bonus:2},{id:'uk50',tok:50,gbp:2,bonus:5},{id:'uk125',tok:125,gbp:5,bonus:20},{id:'uk250',tok:250,gbp:10,bonus:50},{id:'uk500',tok:500,gbp:20,bonus:100}]}];
 function mktList(){return window.KD_REGION==='uk'?MARKET_UK:MARKET;}
 function priceTxt(it){return it.gbp!=null?'£'+it.gbp:it.tl+' TL';}
-// PREMIUM (kullanıcı kararı, 17 Ara): aylık 49,99 TL / 2 £, yıllık 499,99 TL / 14,99 £; her gün 50 hediye token.
+// PREMIUM (kullanıcı kararı, 17 Ara): aylık 49,99 TL / 2 £, yıllık 399,99 TL / 14,99 £; her gün 50 hediye token.
 // Zorunlu reklam yok; premium üye de jetonu bitince video izleyip token kazanabilir. Rakamlar burada ve SQL'de (kd_gift_premium, kd_buy_premium).
-var PREMIUM={gift:50,normal:10,plans:[{id:'ay',ad:'Aylık',sure:'1 ay',tl:49.99,gbp:2},{id:'yil',ad:'Yıllık',sure:'1 yıl',tl:499.99,gbp:14.99}]};
+var PREMIUM={gift:50,normal:10,plans:[{id:'ay',ad:'Aylık',sure:'1 ay',tl:49.99,gbp:2},{id:'yil',ad:'Yıllık',sure:'1 yıl',tl:399.99,gbp:14.99}]};
 function premPrice(pl){const uk=window.KD_REGION==='uk',v=uk?pl.gbp:pl.tl;const t=Number.isInteger(v)?String(v):v.toFixed(2);return uk?'£'+t:t.replace('.',',')+' TL';}
 function premUntil(){return WAL&&WAL.premium_until?new Date(WAL.premium_until):null;}
 function premRender(){const el=$('mktPrem');if(!el)return;const u=premUntil();
