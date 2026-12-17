@@ -54,6 +54,19 @@ function career(wt) {
   }
   return out;
 }
+// A milli takım dönemleri (nationalteamN / nationalyearsN); altyaş, olimpik, B/A2 takımları atlanır
+const NT_BAD = /under-?\d|\bU-?\d\d\b|youth|olympic|\bB\b|\bA2\b|amateur|futsal|beach|women/i;
+function national(wt) {
+  const out = [];
+  for (let i = 1; i <= 15; i++) {
+    const c = field(wt, 'nationalteam' + i), y = field(wt, 'nationalyears' + i);
+    if (c == null) { if (i > 2) break; continue; }
+    const cn = club(c), yy = y ? years(y) : null;
+    if (cn && yy && /national/i.test(cn) && !NT_BAD.test(cn) && !NT_BAD.test(clean(c))) out.push([cn, yy[0], yy[1]]);
+  }
+  return out;
+}
+const milli = {};
 const titles = [...title.keys()];
 const out = {}; let done = 0, found = 0;
 let errs = 0;
@@ -72,12 +85,13 @@ async function batch(ts) {
   for (const pg of j.query.pages || []) {
     let t = pg.title; while (!title.has(t) && red.has(t)) t = red.get(t);
     const q = title.get(t); const wt = pg.revisions && pg.revisions[0].slots.main.content;
-    if (q && wt) { const c = career(wt); if (c.length) { out[q] = c; found++; } }
+    if (q && wt) { const c = career(wt); if (c.length) { out[q] = c; found++; } const nt = national(wt); if (nt.length) milli[q] = nt; }
   }
 }
 const B = 50, C = 3; let k = 0;
 async function worker(list, fn) { while (k < list.length) { const s = list.slice(k, k += B); await fn(s); done += s.length; if (done % 5000 < B) console.log(done, found); } }
 await Promise.all(Array.from({ length: C }, () => worker(titles, batch)));
 fs.writeFileSync('data/careers.json', JSON.stringify(Object.fromEntries(Object.entries(out).map(([q, c]) => [q, c.map(([t, s, e]) => ['', t, s, e])]))));
-console.log('careers', found, 'of', titles.length);
+fs.writeFileSync('data/milli.json', JSON.stringify(milli));
+console.log('careers', found, 'of', titles.length, 'milli', Object.keys(milli).length);
 // kulüp sayfa adları Wikidata kulüplerine scripts/kariyer-birlestir.py içinde adla eşlenir
