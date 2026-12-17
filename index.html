@@ -62,6 +62,10 @@ background:repeating-linear-gradient(180deg,#1f8a48 0 10%,#1b7c41 10% 20%);borde
 .ovr.p5{border-color:#fff6c2;color:#fff6c2}.srow.ok.pen5{border-color:#fff6c2}.srow.pen5 .i,.editor .st.ok.pen5{color:#fff6c2}.chip.st-ok.pen5 .shirt{box-shadow:0 0 0 3px #fff6c2,0 2px 6px rgba(0,0,0,.35)}.chip .ovr.p30{border-color:#e6b400;color:#f0c000}.chip .ovr.p40{border-color:#ff9a2e;color:#ff9a2e}.chip .ovr.p60{border-color:#ff6d1f;color:#ff7a33}
 .chip .nm{font-size:10.5px;font-weight:700;line-height:1.15;text-shadow:0 1px 2px #000;max-width:100%;overflow:hidden;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:6px}
 .chip.bad .shirt{background:#555;text-decoration:line-through}
+#buildPitch .chip:not(.empty){touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#buildPitch .chip.drag-src{opacity:.3}
+#buildPitch .chip.drop-on .shirt{outline:3px dashed #fff;outline-offset:3px;transform:scale(1.15)}
+.chip.dragGhost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:760px){.build{grid-template-columns:minmax(0,1fr)}}
 .slots{display:grid;gap:8px}
@@ -678,7 +682,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
         <div class="st" id="edSt"></div>
         <div class="edNav"><button class="ghost" id="edClear">Sil</button><button id="edNext">Kaydet</button></div>
       </div>
-      <div class="pickHint" id="pickHint">👆 Sahada bir mevkiye dokun ve futbolcuyu yaz</div>
+      <div class="pickHint" id="pickHint">👆 Sahada bir mevkiye dokun ve futbolcuyu yaz<br><small>Yazdığın oyuncuyu basılı tutup sürükleyerek başka bir yere ya da başka bir oyuncunun üstüne taşıyabilirsin.</small></div>
       <details class="tip" id="tipBox" open><summary>💡 Yapay zeka oyuncuyu bulamazsa</summary>
         <p>Aynı isimde birden fazla futbolcu varsa yanına parantez içinde <b>takımını, ülkesini ya da yılını</b> yaz:</p>
         <p class="ex"><span>Adriano (Beşiktaş)</span><span>Ronaldo (Brezilya)</span><span>Emre (Fenerbahçe 2010)</span></p>
@@ -1087,7 +1091,35 @@ $('editor').addEventListener('click',e=>{
   if(b.dataset.move){const i=+b.dataset.move,j=+b.dataset.to;const c=t.chk[i];
     t.chk[i]=t.players[i].trim()?{v:t.players[i],st:'ok'}:null;drawChk(i);selectSlot(j,true);$('ed').value=c.ok;queueCheck(j,c.ok);}
 });
-$('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&!locked){if(edOpen())dropPending(sel);selectSlot(+c.dataset.i,true);}});
+$('buildPitch').addEventListener('click',e=>{const c=e.target.closest('.chip');if(DRAG_JUST){DRAG_JUST=false;return;}if(c&&!locked){if(edOpen())dropPending(sel);selectSlot(+c.dataset.i,true);}});
+
+// ---- SÜRÜKLE-BIRAK: yazılmış oyuncuyu boş mevkiye taşı ya da başka oyuncuyla yer değiştir (dokunmatik + fare)
+let DRAG=null,DRAG_JUST=false;
+function moveSlot(i,j){const t=curTeam();if(i===j)return;
+  const A=t.players[i]||'',B=t.players[j]||'',cA=t.chk[i],cB=t.chk[j];
+  t.players[i]=B;t.players[j]=A;t.chk[i]=null;t.chk[j]=null;
+  // taşınan oyuncu yeni mevkisine göre yeniden kontrol edilir: mevki dışı / ters taraf / pivot cezası ve güç rozeti yeniden hesaplanır
+  [[j,A,cA],[i,B,cB]].forEach(([k,n,c])=>{if(String(n).trim()&&c&&c.forced)t.chk[k]={v:n,st:'err',msg:c.msg,forced:1};});
+  renderSlots();
+  [[j,A],[i,B]].forEach(([k,n])=>{if(String(n).trim()&&!t.chk[k])queueCheck(k,n);});
+  renderBuildPitch();}
+function dragEnd(ok){const d=DRAG;DRAG=null;if(!d)return;if(d.ghost)d.ghost.remove();
+  document.querySelectorAll('#buildPitch .drag-src,#buildPitch .drop-on').forEach(x=>x.classList.remove('drag-src','drop-on'));
+  if(d.on){DRAG_JUST=true;setTimeout(()=>{DRAG_JUST=false;},400);if(ok&&d.to!=null&&d.to!==d.from&&!locked)moveSlot(d.from,d.to);}}
+function dropAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest('#buildPitch .chip');return c?+c.dataset.i:null;}
+$('buildPitch').addEventListener('pointerdown',e=>{if(locked||DRAG||(e.pointerType==='mouse'&&e.button!==0))return;const c=e.target.closest('.chip');if(!c)return;
+  const i=+c.dataset.i,t=curTeam();if(!String(t.players[i]||'').trim()||(t.chk[i]&&t.chk[i].st==='wait'))return;
+  DRAG={from:i,id:e.pointerId,x:e.clientX,y:e.clientY,on:false,to:null,el:c};});
+window.addEventListener('pointermove',e=>{const d=DRAG;if(!d||e.pointerId!==d.id)return;
+  if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;d.on=true;if(edOpen()){dropPending(sel);closeEditor();}
+    const src=document.querySelector('#buildPitch .chip[data-i="'+d.from+'"]')||d.el;src.classList.add('drag-src');
+    const g=document.createElement('div');g.className='chip dragGhost'+[...src.classList].filter(x=>/^(st-|pen)/.test(x)).map(x=>' '+x).join('');g.style.width=src.offsetWidth+'px';g.innerHTML=src.innerHTML;g.style.setProperty('--tc',color(S.turn));document.body.appendChild(g);d.ghost=g;}
+  e.preventDefault();d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
+  const to=dropAt(e.clientX,e.clientY);if(to!==d.to){document.querySelectorAll('#buildPitch .drop-on').forEach(x=>x.classList.remove('drop-on'));d.to=to;
+    if(to!=null&&to!==d.from){const c=document.querySelector('#buildPitch .chip[data-i="'+to+'"]');if(c)c.classList.add('drop-on');}}},{passive:false});
+window.addEventListener('pointerup',e=>{if(DRAG&&e.pointerId===DRAG.id){if(DRAG.on)DRAG.to=dropAt(e.clientX,e.clientY);dragEnd(true);}});
+window.addEventListener('pointercancel',e=>{if(DRAG&&e.pointerId===DRAG.id)dragEnd(false);});
+document.addEventListener('touchmove',e=>{if(DRAG&&DRAG.on)e.preventDefault();},{passive:false});
 
 let queue=new Set(),busy=false,HL_ERR='';
 function queueCheck(i,val){
