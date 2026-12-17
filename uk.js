@@ -144,17 +144,7 @@ try{if(S.mode==='bot'&&!DEMO_QS.includes(S.kisit)){S.kisit=pick(DEMO_QS);}S.exam
 
 // ---- İngilizce: varsayılan takım adları
 if(window.KD_LANG==='en'){[['nameA','Benim Takımım','My Team'],['nameB','Arkadaşım FC','My Mate FC']].forEach(([id,a,b])=>{const e=document.getElementById(id);if(e&&e.value===a){e.value=b;e.defaultValue=b;}});}
-// ---- dil düğmesi (her iki sürümde): ses düğmesinin yanında
-(function(){
-  const snd=document.getElementById('sndTop');if(!snd)return;
-  const w=document.createElement('div');w.style.cssText='display:flex;gap:6px;align-items:center;flex:none';
-  snd.parentNode.insertBefore(w,snd);w.appendChild(snd);
-  const b=document.createElement('button');b.className='sndTop';b.id='langTop';b.setAttribute('data-noi18n','');
-  b.textContent=window.KD_LANG==='en'?'🇹🇷 Türkçe':'🇬🇧 English';
-  b.title=window.KD_LANG==='en'?'Türkiye sürümüne geç (Süper Lig soruları)':'Switch to English (Premier League questions)';
-  b.onclick=()=>kdSetLang(window.KD_LANG==='en'?'tr':'en');
-  w.appendChild(b);
-})();
+// (Dil/sürüm düğmesi kullanıcı isteğiyle kaldırıldı: sürüm yalnızca ülkeye göre seçilir, bkz. i18n.js)
 // ---- bölgeyi sunucuya bildir (oturumdaki ilk istekte): Türkiye ve İngiltere sürümleri birbiriyle eşleşmez
 (function(){
   if(typeof rpc!=='function')return;
