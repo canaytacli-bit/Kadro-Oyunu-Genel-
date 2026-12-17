@@ -15,3 +15,9 @@ Arkadaş grubuyla telefondan oynanan futbol kadro kurma oyunu. Her turda bir kı
 | `SUPABASE_URL` | Supabase proje adresi |
 | `SUPABASE_ANON_KEY` | Supabase "anon public" anahtarı (herkese açık olabilir) |
 | `GEMINI_MODEL` | İsteğe bağlı. Varsayılan `gemini-flash-latest` |
+
+## İngilizce / Premier Lig sürümü
+- `i18n.js`: telefonun dili Türkçe değilse oyun İngilizce ve Premier Lig odaklı açılır (`?lang=en` / `?lang=tr` ile de seçilir; ana menüdeki 🇹🇷/🇬🇧 düğmesi kalıcı değiştirir).
+- `i18n-en.js`: Türkçe → İngilizce sözlük. **Yeni bir ekran metni eklerseniz buraya da İngilizcesini ekleyin**, yoksa İngilizce sürümde Türkçe görünür.
+- `uk.js`: İngiltere soru havuzu (5 büyük kulüp: Man Utd, Man City, Chelsea, Arsenal, Liverpool), kesin kontrolleri ve demo listeleri. Sorular veritabanına Türkçe yazılır, ekranda çevrilir.
+- `supabase/bolge-kurulum.sql`: Tek Kişilik eşleşmesini bölgeye göre ayırır (Supabase'de bir kez çalıştırılır).
