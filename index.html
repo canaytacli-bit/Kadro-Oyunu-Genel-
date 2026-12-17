@@ -832,7 +832,33 @@ function levelKisit(lv){const L=SORU_HAVUZU[lv];if(!L)return randKisit();
 // Süper Lig kulüpleri (Wikidata kulüp adlarında aranır)
 const TR_KEYS=['galatasaray','fenerbahce','besiktas','trabzonspor','bursaspor','kayserispor','sivasspor','konyaspor','antalyaspor','alanyaspor','kasimpasa','basaksehir','goztepe','rizespor','eskisehirspor','genclerbirligi','ankaragucu','denizlispor','samsunspor','kocaelispor','malatyaspor','gaziantep','hatayspor','adana demirspor','istanbulspor','karagumruk','pendikspor','giresunspor','erzurumspor','manisaspor','orduspor','mersin idman','akhisar','elazigspor','karabukspor','adanaspor','altay','sakaryaspor','diyarbakirspor','umraniyespor','bodrumspor','eyupspor','istanbul buyuksehir','kardemir'];
 function wdTR(P,y){return TR_KEYS.some(k=>wdPlayed(P,k,y));}
+// ---- çiftli kısıtlar: lig, kıta, Şampiyonlar Ligi, Dünya Kupası (data/tags.json, api/wd.js -> P.tg)
+const LGBIT={"Premier Lig'de":1,"La Liga'da":2,"Serie A'da":4,"Bundesliga'da":8,"Ligue 1'de":16};
+const SAM=new Set(['argentina','bolivia','brazil','chile','colombia','ecuador','paraguay','peru','uruguay','venezuela']);
+const AFR=new Set(['algeria','angola','benin','botswana','burkina faso','burundi','cameroon','cape verde','central african republic','chad','comoros','republic of the congo','democratic republic of the congo','djibouti','egypt','equatorial guinea','eritrea','eswatini','ethiopia','gabon','the gambia','gambia','ghana','guinea','guinea bissau','ivory coast','kenya','lesotho','liberia','libya','madagascar','malawi','mali','mauritania','mauritius','morocco','mozambique','namibia','niger','nigeria','rwanda','sao tome and principe','senegal','seychelles','sierra leone','somalia','south africa','south sudan','sudan','tanzania','togo','tunisia','uganda','zambia','zimbabwe']);
+// uyruk kıtası: true/false, uyruk bilinmiyorsa null
+function wdNatIn(P,set){if(!P.nat.length)return null;return P.nat.some(n=>set.has(normN(n)));}
+// ligde oynamış mı: kulübün ligi kayıtlıysa true; o ülkede hiç kulübü yoksa false; diğer durumlar null
+function wdLg(P,bit){const t=P.tg;if(!t)return null;return t[0]&bit?true:(t[5]&bit?null:false);}
+const and3=(...a)=>a.some(x=>x===false)?false:a.every(x=>x===true)?true:null;
+function wdRuleX(P,typed){const k=S.kisit,t=P.tg;let m;if(!t)return undefined;
+  if(/^2000 sonrası Süper Lig'de en az bir sezon oynamış yabancı/.test(k))return and3(wdTR(P,2000)?true:(t[5]&32?null:false),P.nat.length?!wdTurk(P):null);
+  if((m=k.match(/^2000 sonrası (Premier Lig'de|La Liga'da|Serie A'da|Bundesliga'da|Ligue 1'de) oynamış (Afrikalı|Güney Amerikalı) futbolcular$/)))return and3(wdLg(P,LGBIT[m[1]]),wdNatIn(P,m[2]==='Afrikalı'?AFR:SAM));
+  if(/^2000 sonrası Bundesliga'da oynamış ve hiç Şampiyonlar Ligi kazanmamış/.test(k))return t[2]?false:wdLg(P,8);
+  if(/^2000 sonrası Real Madrid ya da Barcelona'da oynamış ama Dünya Kupası kazanmamış/.test(k))return t[6]?false:(wdPlayed(P,'real madrid',2000)||wdPlayed(P,'fc barcelona',2000)?true:false);
+  if(/en az 4 farklı ülkede kulüp futbolu/.test(k))return t[1]>=4;
+  if(/^2000 sonrası Şampiyonlar Ligi finalinde sahaya çıkmış/.test(k))return t[3]?null:false;
+  if(/^2000 sonrası aktif olup hiç Dünya Kupası'nda oynamamış/.test(k))return !wdActive(P,2000)||t[6]?false:(t[7]?null:true);
+  if(/^2000 sonrası Ajax altyapısından/.test(k))return t[4]?null:false;
+  if((m=k.match(/^2000 sonrası hem Süper Lig'de hem (Premier Lig'de|La Liga'da|Serie A'da|Bundesliga'da|Ligue 1'de) oynamış/)))return and3(wdTR(P,2000)?true:(t[5]&32?null:false),wdLg(P,LGBIT[m[1]]));
+  if(/^2000 sonrası Süper Lig'de oynamış ama 4 büyüklerin/.test(k))return wdBigCount(P,2000)>0?false:(wdTR(P,2000)?true:(t[5]&32?null:false));
+  const club=BIG.find(x=>k.startsWith('2000 sonrası '+x.loc+' oynamış'));
+  if(club){const pl=wdPlayed(P,club.n,2000);
+    if(/5 büyük liginden/.test(k))return and3(pl,t[0]&31?true:(t[5]&31?null:false));
+    if(/Güney Amerikalı ya da Afrikalı/.test(k)){const a=wdNatIn(P,SAM),b=wdNatIn(P,AFR);return and3(pl,a===null?null:(a||b));}}
+  return undefined;}
 function wdRuleLv(P,typed){const k=S.kisit;let m;
+  {const r=wdRuleX(P,typed);if(r!==undefined)return r;}
   if((m=k.match(/^2000 sonrası 4 büyüklerden \(.*?\) en az birinde oynamış( yabancı| Türk)? futbolcular$/))){const n=wdBigCount(P,2000);if(!n)return false;
     if(!m[1])return true;if(!P.nat.length)return null;return m[1]===' Türk'?wdTurk(P):!wdTurk(P);}
   if((m=k.match(/^2000 sonrası Süper Lig'de oynamış, adı ya da soyadı (\S) harfiyle başlayan futbolcular$/))){if(!wdLetter(P,typed,m[1]))return false;return wdTR(P,2000)?true:null;}
@@ -1187,9 +1213,10 @@ function kisitLetter(k){const m=String(k||'').match(/(?:^|[\s,("'“])([a-zçğ�
 // öneri yalnızca bilinen oyuncular için (güç puanı ya da Wikipedia bilinirliği yeterli olmalı)
 function famousP(P){const g=P.rt&&P.rt.g||0,f=P.f||0;return g>=70||f>=30;}
 // yazılan isim bu oyuncunun adına gerçekten yakın mı (kelime başına 1-2 harf hatası, ya da baş kısmı)
+// yalnızca oyuncunun en bilinen adına bakılır; iki isimle bilinen oyuncuda tek isim yazıldıysa öneri yok
 function closeNm(typed,P){const tw=normN(bareNm(typed)).split(/\s+/).filter(w=>w.length>1);if(!tw.length)return false;
   const lim=w=>w.length<=3?0:w.length<=6?1:2;
-  return [P.name,...P.aliases].some(n=>{const nw=normN(n).split(/\s+/).filter(Boolean);
+  return [P.name,wdKnown(P,P.name)].some(n=>{const nw=normN(n).split(/\s+/).filter(Boolean);if(tw.length<Math.min(2,units(n)))return false;
     return tw.every(w=>nw.some(v=>v===w||(w.length>=4&&v.startsWith(w))||(Math.abs(v.length-w.length)<=2&&lev(w,v)<=lim(w))));});}
 // tek kayıt için karar (yapay zekâsız)
 async function dbDecide(it){

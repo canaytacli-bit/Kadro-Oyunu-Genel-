@@ -18,7 +18,10 @@ function loadDB() {
     // oyunun kendi puanları (scripts/puanla.py): id -> [genel, rol, taraf, hücum, savunma, tahmini]
     const rt = new Map();
     try { const R = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'ratings.json'), 'utf8')); for (const x of R.r) rt.set(x[0], x.slice(1)); } catch (e) {}
-    DB = { d, full, tok, rt };
+    // kısıt etiketleri (scripts/etiketle.py): id -> [lig bitleri, ülke sayısı, ŞL kazandı, ŞL finali, Ajax, ülke bitleri, DK yılı, A milli]
+    let tg = {};
+    try { tg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'tags.json'), 'utf8')).t || {}; } catch (e) {}
+    DB = { d, full, tok, rt, tg };
   } catch (e) { DBERR = String(e && e.message || e); }
   return DB;
 }
@@ -27,7 +30,7 @@ function dbPlayer(r, rank) {
   for (let i = 0; i < r[6].length; i += 3) clubs.push({ c: d.clubs[r[6][i]], s: r[6][i + 1] || null, e: r[6][i + 2] || null });
   const x = DB.rt.get(r[0]);
   const rt = x && x[0] ? { g: x[0], r: x[1], sd: x[2], h: x[3], s: x[4], est: x[5] } : null;
-  return { id: 'Q' + r[0], rank, f: r[7] || 0, name: r[1], aliases: r[2], born: r[3], pos: r[4].map(i => d.pos[i]), nat: r[5].map(i => d.nat[i]), clubs, rt };
+  return { id: 'Q' + r[0], rank, f: r[7] || 0, tg: DB.tg[r[0]] || [0, 0, 0, 0, 0, 0, 0, 0], name: r[1], aliases: r[2], born: r[3], pos: r[4].map(i => d.pos[i]), nat: r[5].map(i => d.nat[i]), clubs, rt };
 }
 // harf hatalarına toleranslı arama: her kelime için 1-2 harf farkıyla eşleşen kelimeler
 function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, j) => j);
