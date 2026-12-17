@@ -42,7 +42,9 @@ ids = {r[0] for r in D['p']}
 COB = {'Q145': 1, 'Q29': 2, 'Q38': 4, 'Q183': 8, 'Q142': 16, 'Q43': 32}  # kulübün ülkesi: İngiltere İspanya İtalya Almanya Fransa Türkiye
 WC = json.load(open(os.path.join(ROOT, 'data/wc.json')))  # scripts/dunya-kupasi.py
 T = {}
-for pq, cq, s0, e0, *_ in R['stints']:
+SX = os.path.join(ROOT, 'data/stints-extra.json')  # scripts/kariyer-birlestir.py (Vikipedi kariyerleri)
+STINTS = R['stints'] + (json.load(open(SX)) if os.path.exists(SX) else [])
+for pq, cq, s0, e0, *_ in STINTS:
   pid = int(pq[1:])
   if pid not in ids: continue
   s, e = ymd(s0), ymd(e0)
