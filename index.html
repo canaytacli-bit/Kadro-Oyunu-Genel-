@@ -334,6 +334,9 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .ntf .ic{font-size:26px}.ntf b{display:block}.ntf small{color:var(--mute);font-size:13px}
 .ntf .btns{display:flex;gap:6px}
 .devam{border-radius:14px;padding:10px 12px 6px;text-align:left;background:linear-gradient(135deg,rgba(242,201,76,.22),rgba(242,201,76,.05));border:1.5px solid rgba(242,201,76,.85);animation:ntfPulseG 2.2s infinite}
+.ligBox{margin-top:10px;border-radius:14px;padding:10px 12px 6px;text-align:left;background:var(--bg2);border:1.5px solid rgba(242,201,76,.45)}
+.ligBox h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:6px}.ligBox h3 button{margin-left:auto}
+.ligBox .dvRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}.ligBox .dvRow:first-of-type{border-top:none}.ligBox .dvRow b{display:block}.ligBox .dvRow small{color:var(--mute);font-size:13px}
 .devam h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:6px}
 .devam .dvRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
 .devam .dvRow:first-of-type{border-top:none}
@@ -455,7 +458,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     </div>
     </div>
   <button id="startBtn" style="width:100%;margin-top:20px;font-size:19px;min-height:56px">Maça başla</button>
-    <div class="lgWrap" id="lgWrap"><button id="lgBtn" class="lgBtn">🏟️ Kendi Ligini Kur</button><button id="dnMenuBtn" class="lgBtn alt">📋 Biten maçlar</button></div>
+    <div class="lgWrap" id="lgWrap"><button id="lgBtn" class="lgBtn">🏟️ Liglerim</button><button id="dnMenuBtn" class="lgBtn alt">📋 Biten maçlar</button></div>
   </div>
 
  <div id="onlineBox" class="card" style="display:none">
@@ -605,7 +608,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 <section id="lgs" class="screen">
   <div class="card">
     <h2 style="text-align:center;margin-bottom:4px">🏟️ Liglerim</h2>
-    <p class="lgInfo">Arkadaşlarınla kendi ligini kur. En az 3, en fazla 20 kişi. Kurmak ücretsiz, her maç oyuncu başı 1 token.</p>
+    <p class="lgInfo">Kurduğun ve katıldığın bütün ligler burada. Lige dokun: puan durumu, fikstür ve sıradaki maçın açılır.</p>
     <button id="lgsNew" style="width:100%">＋ Yeni lig kur</button>
     <div id="lgsMsg" class="lbl"></div>
     <div id="lgsList"></div>
@@ -651,7 +654,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <button id="dnBack" hidden></button>
     <h2 style="text-align:center;margin-bottom:4px">📋 Biten maçlar</h2>
     <p class="lgInfo">Yeşil olanları henüz izlemedin; sonuçları izleyene kadar gizli.</p>
-    <div class="seg" id="dnSeg"><button data-v="all" class="on">Tümü</button><button data-v="random">Tek Kişilik</button><button data-v="async">Arkadaş</button></div>
+    <div class="seg" id="dnSeg"><button data-v="all" class="on">Tümü</button><button data-v="random">Tek Kişilik</button><button data-v="async">Arkadaş</button><button data-v="league">Lig</button></div>
     <div id="dnList" class="mlist" style="margin-top:10px"></div>
     <button class="ghost" id="dnBack2" style="width:100%;margin-top:12px">Ana menüye dön</button>
   </div>
@@ -3127,18 +3130,25 @@ function frSearch(){clearTimeout(FR.t);const q=$('frUser').value.trim();if(!q){$
     $('frSug').innerHTML=L&&L.length?L.map(u=>`<button data-u="${esc(u.username)}">${shirtSVG(u,26)}${esc(u.username)}</button>`).join(''):`<span class="lbl">Bu adla başlayan kullanıcı yok.</span>`;
     $('frSug').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('frUser').value=b.dataset.u;frAdd();});}catch(e){}},300);}
 // ---- ligler
-function badgeLg(){if(typeof renderNotif==='function')renderNotif();const b=$('lgBtn');if(!b)return;const n=(LG.list||[]).reduce((a,l)=>a+(l.my_status==='invited'?1:0)+(+l.todo||0),0);b.innerHTML='🏟️ Kendi Ligini Kur'+(n?`<span class="badge">${n}</span>`:'');}
+function badgeLg(){if(typeof renderNotif==='function')renderNotif();const b=$('lgBtn');if(!b)return;const n=(LG.list||[]).reduce((a,l)=>a+(l.my_status==='invited'?1:0)+(+l.todo||0),0);b.innerHTML='🏟️ Liglerim'+(n?`<span class="badge">${n}</span>`:'');}
 async function lgLoad(){if(!HAS_ACC||!ACC.me)return;try{LG.list=await rpc('kd_my_leagues',{p_token:ACC.token})||[];}catch(e){accMsg('lgsMsg',e.message,1);}badgeLg();if($('lgs').classList.contains('on'))lgsRender();}
 function openLeagues(){if(!ACC.me){openAcc('reg');return;}accMsg('lgsMsg','');lgsRender();show('lgs');lgLoad();}
 function lgModeTxt(l){return l.mode==='pool'?`Ödül havuzu: <b>${l.pot} <i class="tok"></i></b> · giriş ${l.entry} <i class="tok"></i> · her maç 1 <i class="tok"></i>`:'Eğlencesine · her maç 1 <i class="tok"></i>';}
+function lgRow(l){const st={forming:'Oyuncular bekleniyor',active:'Devam ediyor',done:'Bitti'};
+  return `<div class="mrow"><span class="ico">${l.status==='done'?'🏆':'🏟️'}</span><div><b>${esc(l.name)}</b><small>${st[l.status]||''} · ${l.joined} oyuncu · kurucu ${esc(l.owner)}${l.todo?` · <b style="color:var(--warn)">${l.todo} maçın hazır</b>`:''}</small></div><button class="sm ${l.todo?'':'ghost'}" data-open="${l.id}">${l.todo?'Oyna':'Aç'}</button></div>`;}
 function lgsRender(){const L=LG.list||[],el=$('lgsList');
-  const st={forming:'Oyuncular bekleniyor',active:'Devam ediyor',done:'Bitti'};
   const inv=L.filter(l=>l.my_status==='invited'),mine=L.filter(l=>l.my_status!=='invited');
+  const act=mine.filter(l=>l.status==='active'),frm=mine.filter(l=>l.status==='forming'),dn=mine.filter(l=>l.status==='done');
   let h='';
-  if(inv.length)h+=`<div class="lbl" style="margin-top:14px">Lig davetleri</div><div class="mlist">`+inv.map(l=>`<div class="mrow"><span class="ico">🏟️</span><div><b>${esc(l.name)}</b><small>${esc(l.owner)} seni davet etti · ${lgModeTxt(l)}</small></div><button class="sm" data-open="${l.id}">Gör</button></div>`).join('')+'</div>';
-  if(mine.length)h+=`<div class="lbl" style="margin-top:14px">Liglerin</div><div class="mlist">`+mine.map(l=>`<div class="mrow"><span class="ico">${l.status==='done'?'🏆':'🏟️'}</span><div><b>${esc(l.name)}</b><small>${st[l.status]||''} · ${l.joined} oyuncu${l.todo?` · <b style="color:var(--warn)">${l.todo} maçın hazır</b>`:''}</small></div><button class="sm ${l.todo?'':'ghost'}" data-open="${l.id}">Aç</button></div>`).join('')+'</div>';
-  if(!L.length)h+=`<p style="color:var(--mute);text-align:center;margin-top:14px">Henüz bir ligde değilsin. Yeni bir lig kur ve arkadaşlarını davet et.</p>`;
+  if(inv.length)h+=`<div class="lbl" style="margin-top:14px">Lig davetleri</div><div class="mlist">`+inv.map(l=>`<div class="mrow"><span class="ico">📩</span><div><b>${esc(l.name)}</b><small>${esc(l.owner)} seni davet etti · ${lgModeTxt(l)}</small></div><button class="sm" data-open="${l.id}">Gör</button></div>`).join('')+'</div>';
+  if(act.length)h+=`<div class="lbl" style="margin-top:14px">Devam eden ligler</div><div class="mlist">`+act.map(lgRow).join('')+'</div>';
+  if(frm.length)h+=`<div class="lbl" style="margin-top:14px">Başlamayı bekleyen ligler</div><div class="mlist">`+frm.map(lgRow).join('')+'</div>';
+  if(dn.length)h+=`<div class="lbl" style="margin-top:14px">Biten ligler</div><div class="mlist">`+dn.map(lgRow).join('')+'</div>';
+  if(!L.length)h+=`<p style="color:var(--mute);text-align:center;margin-top:14px">${LG.list?'Henüz bir ligde değilsin. Yeni bir lig kur ve arkadaşlarını davet et.':'Yükleniyor...'}</p>`;
   el.innerHTML=h;el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLeague(b.dataset.open));}
+// ana menüde "Liglerim" kutusu: devam eden ve başlamayı bekleyen ligler her zaman görünür
+function ligBoxHTML(){const L=(LG.list||[]).filter(l=>l.my_status==='joined'&&(l.status==='active'||l.status==='forming'));if(!L.length)return '';
+  return `<div class="ligBox" id="ligBox"><h3>🏟️ Liglerim <button class="sm ghost" data-lgs="1">Tümü</button></h3>`+L.slice(0,4).map(l=>`<div class="dvRow"><span style="font-size:26px">🏟️</span><div><b>${esc(l.name)}</b><small>${l.status==='forming'?'Oyuncular bekleniyor':l.todo?`<b style="color:#ffe066">${l.todo} maçın hazır</b>`:'Devam ediyor · sıradaki maçını bekliyorsun'}</small></div><button class="sm ${l.todo?'':'ghost'}" data-lopen="${l.id}">${l.todo?'Oyna':'Aç'}</button></div>`).join('')+(L.length>4?`<small style="color:var(--mute)">+${L.length-4} lig daha · Tümü'ne bas</small>`:'')+`</div>`;}
 // ---- yeni lig
 async function openLgNew(){if(!ACC.me){openAcc('login');return;}LG.sel=new Set();accMsg('lnMsg','');lnRender();show('lgNew');await frLoad();lnRender();}
 function lnSumOnly(){lnRender();}
@@ -3267,8 +3277,8 @@ function renderNotif(){const box=$('notifBox');if(!box)return;if(!HAS_ACC||!ACC.
   ((FR.data&&FR.data.incoming)||[]).forEach(u=>it.push({ic:'👥',t:`${esc(u.username)} seni arkadaş eklemek istiyor`,s:'Arkadaşlık isteği',b:`<button class="sm" data-facc="${esc(u.username)}">Kabul</button><button class="sm ghost" data-frej="${esc(u.username)}">✕</button>`}));
   const li=(LG.list||[]).filter(l=>l.my_status==='invited'),lt=(LG.list||[]).reduce((a,l)=>a+(+l.todo||0),0);
   li.forEach(l=>it.push({c:'gold',ic:'🏟️',t:`${esc(l.owner)} seni "${esc(l.name)}" ligine davet etti`,s:'Lig daveti',b:`<button class="sm" data-lopen="${l.id}">Gör</button>`}));
-  if(lt)it.push({c:'gold',ic:'🏟️',t:`${lt} lig maçın oynanmaya hazır`,s:'Kendi Ligini Kur bölümünde',b:`<button class="sm" data-lgs="1">Gör</button>`});
-  box.innerHTML=devamHTML()+it.map(x=>`<div class="ntf ${x.c||''}"><span class="ic">${x.ic}</span><div><b>${x.t}</b><small>${x.s}</small></div><div class="btns">${x.b}</div></div>`).join('');
+  if(lt&&!ligBoxHTML())it.push({c:'gold',ic:'🏟️',t:`${lt} lig maçın oynanmaya hazır`,s:'Liglerim bölümünde',b:`<button class="sm" data-lgs="1">Gör</button>`});
+  box.innerHTML=devamHTML()+ligBoxHTML()+it.map(x=>`<div class="ntf ${x.c||''}"><span class="ic">${x.ic}</span><div><b>${x.t}</b><small>${x.s}</small></div><div class="btns">${x.b}</div></div>`).join('');
   box.querySelectorAll('[data-nopen]').forEach(b=>b.onclick=()=>openMatch(b.dataset.nopen));
   box.querySelectorAll('[data-ngo]').forEach(b=>b.onclick=()=>{selectMode(b.dataset.ngo);setTimeout(()=>$('asyncBox').scrollIntoView({behavior:'smooth',block:'start'}),50);});
   box.querySelectorAll('[data-facc]').forEach(b=>b.onclick=async()=>{try{FR.data=await rpc('kd_friend_answer',{p_token:ACC.token,p_username:b.dataset.facc,p_accept:true});toastMsg(b.dataset.facc+' artık arkadaşın ✓');}catch(e){toastMsg(e.message);}renderNotif();});
@@ -3293,9 +3303,9 @@ var DN={f:'all'};
 const doneList=()=>(ACC.list||[]).filter(m=>m.status==='done'&&m.score);
 function unseenN(){return doneList().filter(m=>!m.seen).length;}
 function openDone(){if(!ACC.me){openAcc('login');return;}dnRender();show('bitti');accLoad();}
-function dnRender(){const el=$('dnList');if(!el)return;const L=doneList().filter(m=>DN.f==='all'||(DN.f==='random'?m.random:!m.random));
+function dnRender(){const el=$('dnList');if(!el)return;const L=doneList().filter(m=>DN.f==='all'||(DN.f==='league'?m.league:DN.f==='random'?m.random:!m.random&&!m.league));
   const OPP=m=>m.opponent||{username:'Rakip',color:'#5f7468',kit:'duz'};
-  el.innerHTML=L.length?L.map(m=>{const me=m.role==='inviter'?0:1,s=m.score||[0,0],w=m.winner===me,typ=m.random?'Tek Kişilik':'Arkadaş maçı';
+  el.innerHTML=L.length?L.map(m=>{const me=m.role==='inviter'?0:1,s=m.score||[0,0],w=m.winner===me,typ=m.league?'Lig maçı'+((LG.list||[]).find(l=>l.id===m.league)?' · '+esc(LG.list.find(l=>l.id===m.league).name):''):m.random?'Tek Kişilik':'Arkadaş maçı';
     if(!m.seen)return `<div class="dnRow new">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small><span class="newTag">YENİ</span>${typ} · İzlenmedi · sonuç gizli</small></div><button class="sm" data-open="${m.id}">İzle</button></div>`;
     return `<div class="dnRow seen">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small><span class="${w?'win':'lose'}">${w?'Kazandın':'Kaybettin'}</span> ${esc(s[me])}–${esc(s[1-me])}${m.elo!=null?' '+eloTag(m.elo):''} · ${typ} · İzlendi ✓</small></div><button class="sm ghost" data-open="${m.id}">Tekrar izle</button></div>`;}).join('')
     :'<p style="color:var(--mute);text-align:center">Henüz biten maçın yok.</p>';
