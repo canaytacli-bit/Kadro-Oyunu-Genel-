@@ -1516,3 +1516,77 @@ grant execute on function public.kd_register(text, text, text), public.kd_login(
   public.kd_random_join(text, int), public.kd_random_create(text, int, text, jsonb),
   public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int), public.kd_leaderboard(text) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- DORUK (zor seviye bot): Tek Kişilik aramasında 10 sn içinde eşleşme yoksa,
+-- günde oyuncu başına en fazla 1 kez maçı Doruk alır. Kadrosunu oyunun veri tabanıyla
+-- arayan oyuncunun cihazı kurar ve maç açılırken birlikte kaydedilir.
+-- Doruk'la giriş yapılamaz, arkadaş eklenemez, davet ya da lige çağrılamaz.
+-- =====================================================================
+alter table public.kd_users add column if not exists is_bot boolean not null default false;
+alter table public.kd_users add column if not exists doruk_day date;
+
+do $$
+begin
+  if exists (select 1 from public.kd_users where lower(username) = 'doruk' and not is_bot) then
+    raise exception '"Doruk" kullanıcı adını gerçek bir üye almış. Claude''a haber ver.';
+  end if;
+  if not exists (select 1 from public.kd_users where lower(username) = 'doruk') then
+    insert into public.kd_users(username, pass_hash, color, kit, is_bot, rating)
+    values ('Doruk', extensions.crypt(gen_random_uuid()::text || clock_timestamp()::text, extensions.gen_salt('bf')), '#1565c0', 'serit_beyaz', true, 1150);
+  end if;
+end $$;
+
+create or replace function public.kd_no_bot() returns trigger
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if tg_table_name = 'kd_friends' then
+    if exists (select 1 from kd_users where is_bot and id in (new.user_id, new.friend_id)) then raise exception 'Bu kullanıcı arkadaş olarak eklenemez.'; end if;
+  elsif tg_table_name = 'kd_league_members' then
+    if exists (select 1 from kd_users where is_bot and id = new.user_id) then raise exception 'Bu kullanıcı lige çağrılamaz.'; end if;
+  elsif tg_table_name = 'kd_matches' then
+    if not new.is_random and exists (select 1 from kd_users where is_bot and id = new.invitee) then raise exception 'Bu kullanıcıya davet atılamaz.'; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists kd_no_bot on public.kd_friends;
+create trigger kd_no_bot before insert on public.kd_friends for each row execute function public.kd_no_bot();
+drop trigger if exists kd_no_bot on public.kd_league_members;
+create trigger kd_no_bot before insert on public.kd_league_members for each row execute function public.kd_no_bot();
+drop trigger if exists kd_no_bot on public.kd_matches;
+create trigger kd_no_bot before insert on public.kd_matches for each row execute function public.kd_no_bot();
+
+create or replace function public.kd_find_users(p_token text, p_q text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token);
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  return coalesce((select json_agg(x) from (
+    select username, color, kit from kd_users
+    where id <> me and not is_bot and lower(username) like lower(btrim(coalesce(p_q, ''))) || '%' and length(btrim(coalesce(p_q, ''))) >= 1
+    order by length(username), username limit 8) x), '[]'::json);
+end $$;
+
+-- 10 sn doldu, kimse gelmedi: bugün Doruk'la oynamadıysa maçı Doruk alır (kadrosu hemen kaydedilir)
+create or replace function public.kd_random_bot(p_token text, p_id uuid, p_team jsonb) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare me uuid := kd_uid(p_token); bot uuid; m kd_matches;
+begin
+  if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  perform pg_advisory_xact_lock(424242);
+  select id into bot from kd_users where is_bot and lower(username) = 'doruk';
+  if bot is null or bot = me then return json_build_object('ok', false); end if;
+  if (select doruk_day from kd_users where id = me) is not distinct from kd_today() then return json_build_object('ok', false, 'used', true); end if;
+  if p_team is null or length(p_team::text) > 6000 or jsonb_typeof(p_team -> 'players') <> 'array'
+     or jsonb_array_length(p_team -> 'players') <> 11 then return json_build_object('ok', false); end if;
+  update kd_matches set invitee = bot, invitee_opened_at = now(), invitee_team = p_team,
+    invitee_done_at = now() + make_interval(secs => 60 + floor(random() * 150)::int), inviter_opened_at = now()
+  where id = p_id and inviter = me and is_random and invitee is null and status = 'pending'
+    and inviter_team is null and inviter_opened_at is null returning * into m;
+  if m.id is null then return json_build_object('ok', false); end if;
+  update kd_users set doruk_day = kd_today() where id = me;
+  return json_build_object('ok', true, 'match', kd_match_view(m, me), 'wallet', kd_wallet_of(me));
+end $$;
+grant execute on function public.kd_random_bot(text, uuid, jsonb) to anon, authenticated;
+revoke all on function public.kd_no_bot() from public, anon, authenticated;
+notify pgrst, 'reload schema';
