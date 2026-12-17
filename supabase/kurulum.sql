@@ -263,12 +263,13 @@ end $$;
 -- market: token paketi (1 token = 1 TL). ŞİMDİLİK DENEME: gerçek ödeme yok, Google Play ödemesi eklenince değişecek.
 create or replace function public.kd_buy_tokens(p_token text, p_amount int) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare me uuid := kd_uid(p_token);
+declare me uuid := kd_uid(p_token); b int;
 begin
   if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
   if p_amount not in (5, 10, 25, 50, 100, 125, 250, 500) then raise exception 'Böyle bir paket yok.'; end if;
-  update kd_users set tok_bank = tok_bank + p_amount where id = me;
-  insert into kd_token_log(user_id, delta, kind, note) values (me, p_amount, 'satin_alma_deneme', p_amount || ' token (deneme, para çekilmedi)');
+  b := case p_amount when 25 then 2 when 50 then 5 when 100 then 20 when 125 then 20 when 250 then 50 when 500 then 100 else 0 end; -- büyük paketlere bonus token
+  update kd_users set tok_bank = tok_bank + p_amount + b where id = me;
+  insert into kd_token_log(user_id, delta, kind, note) values (me, p_amount + b, 'satin_alma_deneme', p_amount || ' + ' || b || ' bonus token (deneme, para çekilmedi)');
   return kd_wallet_of(me);
 end $$;
 
@@ -283,16 +284,20 @@ begin
   return kd_wallet_of(me);
 end $$;
 
--- premium satın alma (DENEME: para çekilmez). Süre varsa üstüne eklenir; bugünkü hediye hemen 50'ye tamamlanır.
-create or replace function public.kd_buy_premium(p_token text) returns json
+-- premium satın alma (DENEME: para çekilmez). p_plan: 'ay' (30 gün) ya da 'yil' (365 gün). Süre varsa üstüne eklenir;
+-- bugünkü hediye hemen premium miktarına tamamlanır. Premium üyeler de video izleyip token kazanabilir (zorunlu reklam yok).
+drop function if exists public.kd_buy_premium(text);
+create or replace function public.kd_buy_premium(p_token text, p_plan text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare me uuid := kd_uid(p_token);
+declare me uuid := kd_uid(p_token); d int;
 begin
   if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  d := case p_plan when 'ay' then 30 when 'yil' then kd_premium_days() else null end;
+  if d is null then raise exception 'Böyle bir paket yok.'; end if;
   perform kd_refresh_tokens(me);
-  update kd_users set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => kd_premium_days()),
+  update kd_users set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => d),
     tok_gift = greatest(tok_gift, kd_gift_premium()) where id = me;
-  insert into kd_token_log(user_id, delta, kind, note) values (me, 0, 'premium_deneme', 'Premium 1 yıl (deneme, para çekilmedi)');
+  insert into kd_token_log(user_id, delta, kind, note) values (me, 0, 'premium_deneme', 'Premium ' || d || ' gün (deneme, para çekilmedi)');
   return kd_wallet_of(me);
 end $$;
 
@@ -1549,7 +1554,7 @@ grant execute on function public.kd_register(text, text, text), public.kd_login(
   public.kd_get_match(text, uuid), public.kd_open_invite(text, uuid), public.kd_decline(text, uuid),
   public.kd_submit_team(text, uuid, jsonb), public.kd_save_result(text, uuid, jsonb),
   public.kd_random_join(text, int), public.kd_random_create(text, int, text, jsonb),
-  public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int), public.kd_joker(text, int), public.kd_buy_premium(text), public.kd_leaderboard(text) to anon, authenticated;
+  public.kd_wallet(text), public.kd_ad_start(text), public.kd_ad_reward(text), public.kd_buy_tokens(text, int), public.kd_joker(text, int), public.kd_buy_premium(text, text), public.kd_leaderboard(text) to anon, authenticated;
 notify pgrst, 'reload schema';
 
 -- =====================================================================

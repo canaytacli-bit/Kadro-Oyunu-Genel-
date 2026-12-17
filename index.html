@@ -162,6 +162,7 @@ h4{margin:14px 0 2px;font-size:16px;color:var(--mute)}
 .edNav button{min-height:50px;padding:6px}
 .jkBtn{width:100%;margin-top:8px;min-height:42px;padding:6px;border-color:#f5c542;color:#f5c542}
 .jkBtn[hidden]{display:none}
+.bonusTag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:8px;background:#f5c542;color:#1a1a1a;font-size:12px;font-weight:800;vertical-align:middle}
 .tip{background:rgba(255,255,255,.05);border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
 .tip summary{font-weight:800;cursor:pointer}
 .tip p{margin:8px 0 0}
@@ -588,7 +589,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="lbl" style="margin-top:16px">Token paketleri <span class="demoTag">DENEME</span></div>
     <div id="mktPacks" class="mlist"></div>
     <div id="mktMsg" class="lbl"></div>
-    <p class="tokNote">• Maç daveti göndermek <b>2 token</b>.<br>• Her gün <b>10 hediye token</b> verilir. Kullanmadığın hediye tokenler gece 00:00'da silinir, yerine 10 yenisi gelir.<br>• ⭐ <b>Premium</b>: 1 yıl boyunca her gün <b>50 hediye token</b>.<br>• Video ve marketten aldığın tokenler <b>kalıcıdır</b>, ertesi güne geçer.<br>• Token harcarken önce hediye tokenlerin kullanılır.<br>• Tek Kişilik maç <b>1 token</b>.<br>• Arkadaşının davetini kabul etmek ücretsiz.<br>• 🃏 <b>Joker</b>: kadro kurarken boş bir mevkiye soruya uyan en makul futbolcuyu yazar. Aynı kadroda 1. joker 1 token, 2. joker 2 token, 3. joker 3 token...</p>
+    <p class="tokNote">• Maç daveti göndermek <b>2 token</b>.<br>• Her gün <b>10 hediye token</b> verilir. Kullanmadığın hediye tokenler gece 00:00'da silinir, yerine 10 yenisi gelir.<br>• ⭐ <b>Premium</b> (aylık ya da yıllık): her gün <b>50 hediye token</b>. Premium üyeler de video izleyip token kazanabilir.<br>• Video ve marketten aldığın tokenler <b>kalıcıdır</b>, ertesi güne geçer.<br>• Token harcarken önce hediye tokenlerin kullanılır.<br>• Tek Kişilik maç <b>1 token</b>.<br>• Arkadaşının davetini kabul etmek ücretsiz.<br>• 🃏 <b>Joker</b>: kadro kurarken boş bir mevkiye soruya uyan en makul futbolcuyu yazar. Aynı kadroda 1. joker 1 token, 2. joker 2 token, 3. joker 3 token...</p>
     <button class="ghost" id="mktBack" style="width:100%;margin-top:8px">Geri</button>
   </div>
 </section>
@@ -3530,24 +3531,27 @@ function watchMatch(m){markSeen(m.id);S.mode='async';S.asy={role:m.role,view:m};
 // =====================================================================
 var WAL=null,INVITE_COST=2,MKT={back:'setup',busy:false};
 // marketteki ürünler: ileride yeni ürün grupları buraya eklenir
-var MARKET=[{grp:'Token paketleri',items:[{id:'tok5',tok:5,tl:5},{id:'tok10',tok:10,tl:10},{id:'tok25',tok:25,tl:25},{id:'tok50',tok:50,tl:50},{id:'tok100',tok:100,tl:100}]}];
+var MARKET=[{grp:'Token paketleri',items:[{id:'tok5',tok:5,tl:5},{id:'tok10',tok:10,tl:10},{id:'tok25',tok:25,tl:25,bonus:2},{id:'tok50',tok:50,tl:50,bonus:5},{id:'tok100',tok:100,tl:100,bonus:20}]}];
+// bonus tokenler sunucuda da aynı (kd_buy_tokens): 25→+2, 50→+5, 100→+20, 125→+20, 250→+50, 500→+100
 // İngiltere sürümü: 1 £ = 25 token (kullanıcı kararı, 17 Ara)
-var MARKET_UK=[{grp:'Token paketleri',items:[{id:'uk25',tok:25,gbp:1},{id:'uk50',tok:50,gbp:2},{id:'uk125',tok:125,gbp:5},{id:'uk250',tok:250,gbp:10},{id:'uk500',tok:500,gbp:20}]}];
+var MARKET_UK=[{grp:'Token paketleri',items:[{id:'uk25',tok:25,gbp:1,bonus:2},{id:'uk50',tok:50,gbp:2,bonus:5},{id:'uk125',tok:125,gbp:5,bonus:20},{id:'uk250',tok:250,gbp:10,bonus:50},{id:'uk500',tok:500,gbp:20,bonus:100}]}];
 function mktList(){return window.KD_REGION==='uk'?MARKET_UK:MARKET;}
 function priceTxt(it){return it.gbp!=null?'£'+it.gbp:it.tl+' TL';}
-// PREMIUM (kullanıcı kararı, 17 Ara): 1 yıl, her gün 50 hediye token. Rakamlar burada ve SQL'de (kd_gift_premium, kd_premium_days).
-var PREMIUM={tl:299,gbp:19.99,gift:50,normal:10,days:365};
-function premPrice(){return window.KD_REGION==='uk'?'£'+PREMIUM.gbp.toFixed(2):PREMIUM.tl+' TL';}
+// PREMIUM (kullanıcı kararı, 17 Ara): aylık 49,99 TL / 2 £, yıllık 499,99 TL / 14,99 £; her gün 50 hediye token.
+// Zorunlu reklam yok; premium üye de jetonu bitince video izleyip token kazanabilir. Rakamlar burada ve SQL'de (kd_gift_premium, kd_buy_premium).
+var PREMIUM={gift:50,normal:10,plans:[{id:'ay',ad:'Aylık',sure:'1 ay',tl:49.99,gbp:2},{id:'yil',ad:'Yıllık',sure:'1 yıl',tl:499.99,gbp:14.99}]};
+function premPrice(pl){const uk=window.KD_REGION==='uk',v=uk?pl.gbp:pl.tl;const t=Number.isInteger(v)?String(v):v.toFixed(2);return uk?'£'+t:t.replace('.',',')+' TL';}
 function premUntil(){return WAL&&WAL.premium_until?new Date(WAL.premium_until):null;}
 function premRender(){const el=$('mktPrem');if(!el)return;const u=premUntil();
   const d=u?u.toLocaleDateString(window.KD_REGION==='uk'?'en-GB':'tr-TR',{day:'numeric',month:'long',year:'numeric'}):'';
-  el.innerHTML=`<div class="mrow"><span class="ico">⭐</span><div><b>${u?'Premium aktif':'Premium · 1 yıl'}</b><small>${u?`Bitiş: ${d}`:`Her gün ${PREMIUM.gift} hediye token (normalde ${PREMIUM.normal})`}</small></div><button class="sm" id="premBuy">${u?'Uzat':premPrice()}</button></div>`;
-  $('premBuy').onclick=buyPremium;}
-function buyPremium(){
-  ovl(`<div style="font-size:48px">⭐</div><h2>Premium · ${premPrice()}</h2><p style="color:var(--mute)">1 yıl boyunca her gün <b>${PREMIUM.gift} hediye token</b>.<br>Bugünkü hediyen de hemen ${PREMIUM.gift}'ye tamamlanır.</p><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  el.innerHTML=(u?`<div class="mrow"><span class="ico">⭐</span><div><b>Premium aktif</b><small>Bitiş: ${d}</small></div></div>`:'')+
+    PREMIUM.plans.map(pl=>`<div class="mrow"><span class="ico">⭐</span><div><b>Premium · ${pl.ad}</b><small>${u?'Süren üstüne eklenir':`Her gün ${PREMIUM.gift} hediye token (normalde ${PREMIUM.normal})`}</small></div><button class="sm" data-prem="${pl.id}">${premPrice(pl)}</button></div>`).join('');
+  el.querySelectorAll('[data-prem]').forEach(b=>b.onclick=()=>buyPremium(b.dataset.prem));}
+function buyPremium(id){const pl=PREMIUM.plans.find(x=>x.id===id);if(!pl)return;
+  ovl(`<div style="font-size:48px">⭐</div><h2>Premium · ${pl.ad} · ${premPrice(pl)}</h2><p style="color:var(--mute)">${pl.sure} boyunca her gün <b>${PREMIUM.gift} hediye token</b>.<br>Bugünkü hediyen de hemen ${PREMIUM.gift}'ye tamamlanır.</p><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
   $('buyNo').onclick=ovlClose;
   $('buyOk').onclick=async()=>{$('buyOk').disabled=true;$('buyOk').textContent='Bekle...';
-    try{WAL=await rpc('kd_buy_premium',{p_token:ACC.token});walRender();
+    try{WAL=await rpc('kd_buy_premium',{p_token:ACC.token,p_plan:pl.id});walRender();
       ovl(`<div style="font-size:54px">⭐</div><h2>Premium aktif!</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}
     catch(e){ovl(`<h3>Satın alınamadı</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}};
 }
@@ -3560,7 +3564,7 @@ function mktRender(){
   $('mktWal').innerHTML=WAL?`<div class="walBig"><div><b><i class="tok"></i> ${WAL.total}</b><small>Toplam token</small></div><div><b>${WAL.gift}</b><small>Bugünkü hediye<br>00:00'da yenilenir</small></div><div><b>${WAL.bank}</b><small>Kalıcı<br>video + market</small></div></div>`:`<p class="lbl">Yükleniyor...</p>`;
   $('mktAdInfo').textContent=WAL?(WAL.ads_left>0?`Kalıcı token · bugün ${WAL.ads_left} video hakkın kaldı`:'Bugünlük video hakkın bitti, yarın yine izleyebilirsin.'):'Video tokenleri kalıcıdır, ertesi güne geçer.';
   $('mktAd').disabled=!!(WAL&&WAL.ads_left<=0);
-  $('mktPacks').innerHTML=mktList().map(g=>g.items.map(it=>`<div class="mrow"><span class="ico"><i class="tok"></i></span><div><b>${it.tok} token</b><small>Kalıcı · ertesi güne geçer</small></div><button class="sm" data-buy="${it.id}">${priceTxt(it)}</button></div>`).join('')).join('');
+  $('mktPacks').innerHTML=mktList().map(g=>g.items.map(it=>`<div class="mrow"><span class="ico"><i class="tok"></i></span><div><b>${it.tok} token</b>${it.bonus?` <span class="bonusTag">+${it.bonus} bonus</span>`:''}<small>Kalıcı · ertesi güne geçer</small></div><button class="sm" data-buy="${it.id}">${priceTxt(it)}</button></div>`).join('')).join('');
   $('mktPacks').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyPack(b.dataset.buy));
   premRender();
 }
@@ -3618,11 +3622,11 @@ async function watchAd(done){
 // token paketi satın alma (DENEME: gerçek para çekilmez)
 function buyPack(id){
   const it=mktList().flatMap(g=>g.items).find(x=>x.id===id);if(!it)return;
-  ovl(`<div style="font-size:48px"><i class="tok"></i></div><h2>${it.tok} token · ${priceTxt(it)}</h2><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  ovl(`<div style="font-size:48px"><i class="tok"></i></div><h2>${it.tok} token · ${priceTxt(it)}</h2>${it.bonus?`<p><span class="bonusTag">+${it.bonus} bonus</span></p>`:''}<p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
   $('buyNo').onclick=ovlClose;
   $('buyOk').onclick=async()=>{$('buyOk').disabled=true;$('buyOk').textContent='Bekle...';
     try{WAL=await rpc('kd_buy_tokens',{p_token:ACC.token,p_amount:it.tok});walRender();
-      ovl(`<div style="font-size:54px">✅</div><h2>+${it.tok} token</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}
+      ovl(`<div style="font-size:54px">✅</div><h2>+${it.tok+(it.bonus||0)} token</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}
     catch(e){ovl(`<h3>Satın alınamadı</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}};
 }
 // ---- JOKER: kadro kurarken boş mevkiye, soruya ve mevkiye uyan en makul futbolcuyu token karşılığı yazar.

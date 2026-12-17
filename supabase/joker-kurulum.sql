@@ -3,7 +3,8 @@
 -- 1) Günlük hediye: herkese her gün 10 token (devretmez; deneme dönemindeki 100 biter).
 -- 2) Market paketleri: Türkiye 5/10/25/50/100 token (1 token = 1 TL),
 --    İngiltere 25/50/125/250/500 token (25 token = 1 £). Ödeme hâlâ DENEME (para çekilmez).
--- 3) Premium (DENEME ödeme): TR 299 TL / İngiltere 19,99 £, 1 yıl; her gün 50 hediye token.
+-- 3) Premium (DENEME ödeme): aylık 49,99 TL / 2 £, yıllık 499,99 TL / 14,99 £; her gün 50 hediye token.
+--    Büyük paketlere bonus: 25→+2, 50→+5, 100→+20, 125→+20, 250→+50, 500→+100.
 -- 4) Joker: kadro kurarken boş mevkiye uygun futbolcu yazdırmak. Aynı kadroda 1., 2., 3. joker 1, 2, 3 token.
 -- Supabase > SQL Editor'de bir kez çalıştırın. Tekrar çalıştırmak zararsızdır.
 -- =====================================================================
@@ -38,12 +39,13 @@ end $$;
 
 create or replace function public.kd_buy_tokens(p_token text, p_amount int) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare me uuid := kd_uid(p_token);
+declare me uuid := kd_uid(p_token); b int;
 begin
   if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
   if p_amount not in (5, 10, 25, 50, 100, 125, 250, 500) then raise exception 'Böyle bir paket yok.'; end if;
-  update kd_users set tok_bank = tok_bank + p_amount where id = me;
-  insert into kd_token_log(user_id, delta, kind, note) values (me, p_amount, 'satin_alma_deneme', p_amount || ' token (deneme, para çekilmedi)');
+  b := case p_amount when 25 then 2 when 50 then 5 when 100 then 20 when 125 then 20 when 250 then 50 when 500 then 100 else 0 end; -- büyük paketlere bonus token
+  update kd_users set tok_bank = tok_bank + p_amount + b where id = me;
+  insert into kd_token_log(user_id, delta, kind, note) values (me, p_amount + b, 'satin_alma_deneme', p_amount || ' + ' || b || ' bonus token (deneme, para çekilmedi)');
   return kd_wallet_of(me);
 end $$;
 
@@ -57,18 +59,22 @@ begin
   perform kd_spend(me, p_cost, 'joker', p_cost || '. joker');
   return kd_wallet_of(me);
 end $$;
--- premium satın alma (DENEME: para çekilmez). Süre varsa üstüne eklenir; bugünkü hediye hemen 50'ye tamamlanır.
-create or replace function public.kd_buy_premium(p_token text) returns json
+-- premium satın alma (DENEME: para çekilmez). p_plan: 'ay' (30 gün) ya da 'yil' (365 gün). Süre varsa üstüne eklenir;
+-- bugünkü hediye hemen premium miktarına tamamlanır. Premium üyeler de video izleyip token kazanabilir (zorunlu reklam yok).
+drop function if exists public.kd_buy_premium(text);
+create or replace function public.kd_buy_premium(p_token text, p_plan text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare me uuid := kd_uid(p_token);
+declare me uuid := kd_uid(p_token); d int;
 begin
   if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
+  d := case p_plan when 'ay' then 30 when 'yil' then kd_premium_days() else null end;
+  if d is null then raise exception 'Böyle bir paket yok.'; end if;
   perform kd_refresh_tokens(me);
-  update kd_users set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => kd_premium_days()),
+  update kd_users set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => d),
     tok_gift = greatest(tok_gift, kd_gift_premium()) where id = me;
-  insert into kd_token_log(user_id, delta, kind, note) values (me, 0, 'premium_deneme', 'Premium 1 yıl (deneme, para çekilmedi)');
+  insert into kd_token_log(user_id, delta, kind, note) values (me, 0, 'premium_deneme', 'Premium ' || d || ' gün (deneme, para çekilmedi)');
   return kd_wallet_of(me);
 end $$;
-revoke all on function public.kd_joker(text, int), public.kd_buy_premium(text) from public;
-grant execute on function public.kd_joker(text, int), public.kd_buy_premium(text) to anon, authenticated;
+revoke all on function public.kd_joker(text, int), public.kd_buy_premium(text, text) from public;
+grant execute on function public.kd_joker(text, int), public.kd_buy_premium(text, text) to anon, authenticated;
 notify pgrst, 'reload schema';
