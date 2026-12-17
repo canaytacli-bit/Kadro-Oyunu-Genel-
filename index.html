@@ -846,19 +846,18 @@ const SORU_HAVUZU={
     "{donem}, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
   ],
   uzman:[
-    "2000 sonrası hem Süper Lig'de hem Premier Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
-    "2000 sonrası {kulup} oynamış ve {lig} de oynamış futbolcular",
-    "2000 sonrası Premier Lig'de oynamış Türk futbolcular",
-    "2000 sonrası Türkiye A Milli Takımı'nda oynamış ve Premier Lig, La Liga ya da Serie A'dan birinde de oynamış futbolcular",
-    "2000 sonrası Süper Lig şampiyonu olmuş takımlardan (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor, Bursaspor, Başakşehir) en az üçünde oynamış futbolcular",
-    "2000 sonrası Süper Lig'de oynamış, Şampiyonlar Ligi kazanmış futbolcular",
-    "2000 sonrası hem Premier Lig'de hem La Liga'da hem Serie A'da oynamış futbolcular",
-    "2000 sonrası Türkiye A Milli Takımı'nda oynamış ama 4 büyüklerin (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) hiçbirinde oynamamış futbolcular",
-    "2000 sonrası {anadolu} oynamış futbolcular",
-    "2000 sonrası hem {kulupAd} hem {anadolu} oynamış futbolcular",
-    "2000 sonrası {kulup} oynamış, adı ya da soyadı {harf} harfiyle başlayan yabancı futbolcular",
-    "2000 sonrası {kulup} oynamış Güney Amerikalı ya da Afrikalı futbolcular",
-    "2000 sonrası Real Madrid ya da Barcelona'da oynamış ama Dünya Kupası kazanmamış futbolcular",
+    {t:"2000 sonrası en az 2 büyük ligde (Süper Lig, Premier Lig, La Liga, Serie A) oynamış, adı ya da soyadı {harf} harfiyle başlayan Brezilyalı futbolcular",h:"ACFJMPRS"},
+    {t:"2000 sonrası en az 2 büyük ligde (Süper Lig, Premier Lig, La Liga, Serie A) oynamış, adı ya da soyadı {harf} harfiyle başlayan Arjantinli futbolcular",h:"BCFGJLMP"},
+    {t:"2000 sonrası La Liga'da oynamış, adı ya da soyadı {harf} harfiyle başlayan Brezilyalı ya da Arjantinli futbolcular",h:"ABCDEFGJLMNPRSTV"},
+    {t:"2000 sonrası Süper Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan Güney Amerikalı futbolcular",h:"ABCDEFGJLMPRS"},
+    {t:"2000 sonrası Serie A'da oynamış, adı ya da soyadı {harf} harfiyle başlayan Brezilyalı ya da Arjantinli futbolcular",h:"ABCDEFGJLMNPRST"},
+    {t:"2000 sonrası Premier Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan Güney Amerikalı futbolcular",h:"ABCDEFGHJLMNPRSTV"},
+    {t:"2000 sonrası Premier Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan Afrikalı futbolcular",h:"ABCDEFGHJKLMNOPRSTY"},
+    {t:"2000 sonrası Süper Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan Afrikalı futbolcular",h:"ABCDEFGHJKLMNOPRSTY"},
+    {t:"2000 sonrası Premier Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan Fransız futbolcular",h:"ABCDEFGHJKLMNPRSTY"},
+    {t:"2000 sonrası La Liga'da oynamış, adı ya da soyadı {harf} harfiyle başlayan Fransız futbolcular",h:"ABCDFGJKLMPRS"},
+    {t:"2000 sonrası 4 büyüklerde (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) oynamış, adı ya da soyadı {harf} harfiyle başlayan Güney Amerikalı futbolcular",h:"ACFMPRS"},
+    {t:"2000 sonrası 4 büyüklerde (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) oynamış, adı ya da soyadı {harf} harfiyle başlayan Afrikalı futbolcular",h:"ABDMS"},
   ]
 };
 // {ulke}: uyruk sorusu (oyuncunun vatandaşlığına bakılır)
@@ -887,11 +886,23 @@ const SAMP_TXT='(Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor, Bursaspor, B
 // {ulke2}: Süper Lig'de oynamış yabancılar için uyruk
 const ULKE2=[["Brezilyalı","brazil"],["Arjantinli","argentina"],["Hollandalı","netherlands"],["Fransız","france"],["Senegalli","senegal"],["Nijeryalı","nigeria"],["Kamerunlu","cameroon"]];
 function natIs(P,key){return P.nat.some(n=>{const x=normN(n);return x===key||(key==='netherlands'&&x==='kingdom of the netherlands');});}
+// Uzman kalıpları için kapsam (lig/kulüp) ve uyruk grubu
+const BUYUK4='(Süper Lig, Premier Lig, La Liga, Serie A)';
+function bigLgCount(P){return [wdTR(P,2000),lgPlayed(P,1),lgPlayed(P,2),lgPlayed(P,4)].filter(Boolean).length;}
+function UZ_SCOPE(x){
+  if(x==='en az 2 büyük ligde '+BUYUK4)return P=>bigLgCount(P)>=2;
+  if(x==='en az 3 büyük ligde '+BUYUK4)return P=>bigLgCount(P)>=3;
+  if(x==="Süper Lig'de")return P=>wdTR(P,2000);
+  if(LGBIT[x]&&LG_CLUBS[LGBIT[x]])return P=>lgPlayed(P,LGBIT[x]);
+  if(x==='4 büyüklerde (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor)')return P=>wdBigCount(P,2000)>0;
+  return null;}
+const UZ_GRUP={'Brezilyalı':P=>natIs(P,'brazil'),'Arjantinli':P=>natIs(P,'argentina'),'Brezilyalı ya da Arjantinli':P=>natIs(P,'brazil')||natIs(P,'argentina'),
+  'Güney Amerikalı':P=>!!wdNatIn(P,SAM),'Afrikalı':P=>!!wdNatIn(P,AFR),'Fransız':P=>natIs(P,'france'),'Türk':P=>wdTurk(P)};
 const ZORLUK_AD={kolay:'Kolay',orta:'Normal',uzman:'Uzman',karisik:'Karışık'};
-function levelKisit(lv){const L=SORU_HAVUZU[lv];if(!L)return randKisit();
+function levelKisit(lv){const L=SORU_HAVUZU[lv];if(!L)return randKisit();const e0=pick(L),tpl=typeof e0==='string'?e0:e0.t,hs=e0&&e0.h?e0.h.split(''):LETTERS;
   const c=pick(BIG),d=pick(BIG.filter(x=>x!==c)),a=pick(ANADOLU);
-  return pick(L).replace('{kulupAd}',c.n).replace('{kulup}',c.loc).replace('{kulup2}',d.loc).replace('{anadolu}',a.loc)
-    .replace('{harf}',pick(LETTERS)).replace('{donem}',pick(ERAS)).replace('{lig}',pick(AVR_LIG)).replace('{lig2}',pick(["La Liga'da","Serie A'da"])).replace('{ulke2}',pick(ULKE2)[0]).replace('{ulke}',pick(ULKE)[0]);}
+  return tpl.replace('{kulupAd}',c.n).replace('{kulup}',c.loc).replace('{kulup2}',d.loc).replace('{anadolu}',a.loc)
+    .replace('{harf}',pick(hs)).replace('{donem}',pick(ERAS)).replace('{lig}',pick(AVR_LIG)).replace('{lig2}',pick(["La Liga'da","Serie A'da"])).replace('{ulke2}',pick(ULKE2)[0]).replace('{ulke}',pick(ULKE)[0]);}
 // Süper Lig kulüpleri (Wikidata kulüp adlarında aranır)
 const TR_KEYS=['galatasaray','fenerbahce','besiktas','trabzonspor','bursaspor','kayserispor','sivasspor','konyaspor','antalyaspor','alanyaspor','kasimpasa','basaksehir','goztepe','rizespor','eskisehirspor','genclerbirligi','ankaragucu','denizlispor','samsunspor','kocaelispor','malatyaspor','gaziantep','hatayspor','adana demirspor','istanbulspor','karagumruk','pendikspor','giresunspor','erzurumspor','manisaspor','orduspor','mersin idman','akhisar','elazigspor','karabukspor','adanaspor','altay','sakaryaspor','diyarbakirspor','umraniyespor','bodrumspor','eyupspor','istanbul buyuksehir','kardemir','ankaraspor','osmanlispor','erciyesspor','bucaspor','balikesirspor','sebatspor','yozgatspor','siirt','fatih karagumruk','genclerbirligi'];
 function wdTR(P,y){return TR_KEYS.some(k=>wdPlayed(P,k,y));}
@@ -921,6 +932,9 @@ function wdRuleX(P,typed){const k=S.kisit,t=P.tg;let m;if(!t)return undefined;
     if(/Güney Amerikalı ya da Afrikalı/.test(k)){const a=wdNatIn(P,SAM),b=wdNatIn(P,AFR);return and3(pl,a===null?null:(a||b));}}
   return undefined;}
 function wdRuleLv(P,typed){const k=S.kisit;let m;
+  // Uzman: lig/kulüp + baş harf + uyruk
+  if((m=k.match(/^2000 sonrası (.+?) oynamış, adı ya da soyadı (\S) harfiyle başlayan (.+?) futbolcular$/))){const sc=UZ_SCOPE(m[1]),gr=UZ_GRUP[m[3]];
+    if(sc&&gr){if(!wdLetter(P,typed,m[2])||!sc(P))return false;if(!P.nat.length)return null;return gr(P);}}
   // Kolay: kesin kontroller
   if(/^2000 sonrası 4 büyüklerde \(.*?\) oynamamış futbolcular$/.test(k))return wdBigCount(P,2000)>0?false:wdActive(P,2000);
   if(/^2000 sonrası aktif oynamış, 4 büyüklerde \(.*?\) hiç oynamamış futbolcular$/.test(k))return wdBigCount(P,0)>0?false:wdActive(P,2000);
