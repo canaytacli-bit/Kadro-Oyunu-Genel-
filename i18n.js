@@ -1,18 +1,29 @@
 // =====================================================================
 // DİL / BÖLGE (i18n.js)
-// Telefonun dili Türkçe ise Türkiye sürümü, değilse İngilizce + Premier Lig sürümü açılır.
+// Türkiye'deki kullanıcı Türkiye sürümünü, Türkiye dışındaki kullanıcı İngilizce + Premier Lig sürümünü görür.
 // Kullanıcı ana menüdeki 🇹🇷/🇬🇧 düğmesiyle değiştirebilir (localStorage 'kd-lang').
 // İngilizce modda ekrandaki Türkçe metinler i18n-en.js sözlüğüyle çalışırken çevrilir.
 // Sözlükte olmayan metin Türkçe kalır: yeni bir metin eklerseniz i18n-en.js'e de ekleyin.
 // =====================================================================
 (function(){
-  var KEY='kd-lang',saved=null;
-  try{saved=localStorage.getItem(KEY);}catch(e){}
-  var q=/[?&]lang=(tr|en)\b/.exec(location.search);if(q){saved=q[1];try{localStorage.setItem(KEY,saved);}catch(e){}}
-  var nav=(navigator.languages&&navigator.languages[0])||navigator.language||'tr';
-  var lang=(saved==='tr'||saved==='en')?saved:(/^tr\b/i.test(nav)?'tr':'en');
+  // Sürüm seçimi: 1) kullanıcının elle seçtiği (kd-lang) 2) ilk açılışta otomatik bulunan (kd-lang-auto).
+  // Otomatik: Türkiye'de olan Türkiye sürümünü, Türkiye dışında olan İngiltere (Premier Lig) sürümünü görür.
+  // Önce telefonun saat dilimine bakılır (anında), sonra IP ülkesi (/api/geo) ile doğrulanır; ikisi farklıysa
+  // IP kazanır ve sayfa bir kez yenilenir. Karar kaydedilir, sonraki açılışlarda (yurt dışına çıksa da) değişmez.
+  var KEY='kd-lang',AKEY='kd-lang-auto',ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;};
+  var q=/[?&]lang=(tr|en)\b/.exec(location.search);if(q)ls(KEY,q[1]);
+  var man=ls(KEY),auto=ls(AKEY),lang;
+  if(man==='tr'||man==='en')lang=man;
+  else if(auto==='tr'||auto==='en')lang=auto;
+  else{
+    var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+    lang=/^(Europe|Asia)\/Istanbul$/.test(tz)?'tr':'en';ls(AKEY,lang);
+    try{fetch('/api/geo',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+      var c=j&&j.country;if(!c||ls(KEY))return;var g=c==='TR'?'tr':'en';
+      if(g!==lang){ls(AKEY,g);location.reload();}}).catch(function(){});}catch(e){}
+  }
   window.KD_LANG=lang;window.KD_REGION=lang==='en'?'uk':'tr';
-  window.kdSetLang=function(l){try{localStorage.setItem(KEY,l);}catch(e){}location.reload();};
+  window.kdSetLang=function(l){ls(KEY,l);location.reload();};
   if(lang!=='en'){window.kdT=function(s){return s;};return;}
   document.documentElement.lang='en';
 
