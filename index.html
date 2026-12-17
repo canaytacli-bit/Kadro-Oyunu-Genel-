@@ -1362,9 +1362,9 @@ async function demoBot(team){
   team.players=out;return team;
 }
 // bir yarının anlatımı: goller ve en fazla iki önemli pozisyon
-function demoHalf(E,T,nm){const g=E.filter(e=>e.type==='goal'),o=E.filter(e=>e.type!=='goal').slice(0,2),c=[0,1].map(k=>g.filter(e=>e.team===k).length);
+function demoHalf(E,T,nm,all){const g=E.filter(e=>e.type==='goal'),o=E.filter(e=>e.type!=='goal').slice(0,2),c=[0,1].map(k=>(all||E).filter(e=>e.team===k&&e.type==='goal'&&e.min<=(nm==='İlk yarı'?45:99)).length);
   const L=[...g,...o].sort((a,b)=>a.min-b.min).map(e=>e.min+"' "+e.text);
-  return (g.length?`${nm}da ${g.length} gol var: `:`${nm} golsüz geçti. `)+L.join(' ')+(g.length?` Bu yarının skoru ${c[0]}-${c[1]}.`:'');}
+  return (g.length?`${nm}da ${g.length} gol var: `:`${nm} golsüz geçti. `)+L.join(' ')+` ${nm==='İlk yarı'?'İlk yarı':'Maç'} ${c[0]}-${c[1]} sona erdi.`;}
 function demoPoisson(l){let k=0,p=Math.exp(-l),s=p,u=Math.random();while(u>s&&k<9){k++;p*=l/k;s+=p;}return k;}
 // ---- yapay zekâsız maç: her oyuncunun hücum/savunma puanı, mevki ağırlıkları, orta saha dengesi
 const SLOTW={KL:[0,0,0],STP:[.15,.95,0],SLB:[.45,.65,.2],'SĞB':[.45,.65,.2],DOS:[.55,.55,1],MO:[.55,.55,1],SLO:[.55,.55,.6],'SĞO':[.55,.55,.6],OOS:[.75,.35,.45],SLK:[.8,.3,.3],'SĞK':[.8,.3,.3],FV:[.95,.15,.15]};
@@ -1456,12 +1456,12 @@ async function demoJudge(){
   const shots=lam.map((l,k)=>Math.max(sc[k]+2,Math.round(l*6+Math.random()*4)));
   const r={teams:[0,1].map(k=>({players:info[k].map(x=>({name:x.P?x.P.n:'Amatör oyuncu',valid:!!x.P,note:x.note})),rating:R[k],strength:`En güçlü hattı: ${line(k).toLocaleLowerCase('tr')}.`+(ama(k)?` ${ama(k)} amatör oyuncu takımı zayıflattı.`:'')})),
     score:sc,penalties:pen,winner:w,motm,
-    summary:`${T[w].name} ${pen?'penaltılarla':sc[w]+'-'+sc[1-w]+' kazandı'}.`,
+    summary:`${T[w].name} ${pen?sc[0]+'-'+sc[1]+' biten maçı penaltılarla '+pen+' kazandı':sc[w]+'-'+sc[1-w]+' kazandı'}.`,
     factors:[`Takım gücü: ${T[0].name} ${R[0]}, ${T[1].name} ${R[1]}`,ama(0)+ama(1)?`Amatör oyuncular: ${ama(0)} – ${ama(1)}`:'İki takım da tam kadro',motm?`Maçın adamı ${motm}`:'Kolektif oyun',full?'11 mevkinin hepsi doğru oyuncuyla dolduruldu (demo kuralı: bu durumda sen kazanırsın)':''].filter(Boolean),
     events:ev,
     story:{pre:`${T[0].name} ${R[0]}, ${T[1].name} ${R[1]} takım gücüyle sahaya çıktı. ${R[0]===R[1]?'Kâğıt üstünde denk bir maç.':(R[0]>R[1]?T[0].name:T[1].name)+' kâğıt üstünde favori.'}${[0,1].filter(k=>noDef[k]).map(k=>` Ancak ${T[k].name} orta sahanın göbeğinde top kazanan bir oyuncuya yer vermedi; bu kurgu savunma direncini düşürüyor.`).join('')}`,
-      first:demoHalf(ev.filter(e=>e.min<=45),T,'İlk yarı')+[0,1].filter(k=>noDef[k]).map(k=>` ${T[k].name} orta sahada savunma desteği bulamadı, rakip ceza sahasına kolay ulaştı.`).join(''),
-      second:demoHalf(ev.filter(e=>e.min>45),T,'İkinci yarı'),
+      first:demoHalf(ev.filter(e=>e.min<=45),T,'İlk yarı',ev)+[0,1].filter(k=>noDef[k]).map(k=>` ${T[k].name} orta sahada savunma desteği bulamadı, rakip ceza sahasına kolay ulaştı.`).join(''),
+      second:demoHalf(ev.filter(e=>e.min>45),T,'İkinci yarı',ev),
       turn:pen?`Maç ${sc[0]}-${sc[1]} bitti, penaltılarda ${T[w].name} ${pen} kazandı.`:`${T[w].name} üstünlüğünü skora yansıttı.`},
     stats:{possession:[pos,100-pos],shots,on_target:shots.map((x,k)=>Math.min(x,sc[k]+Math.round(x*.25))),corners:lam.map(l=>Math.round(l*2+Math.random()*4)),fouls:[0,1].map(()=>8+(Math.random()*8|0)),xg:lam.map(l=>Math.round(l*10)/10)},
     ratings:rat.slice(0,10),demo:!DB,db:DB};
@@ -2130,7 +2130,7 @@ function initHL(r,T){
   const cv=$('hl');if(!cv)return;
   const ev0=fillScorers(fixEvents(r),r,T);
   const seed=hashStr(JSON.stringify(ev0)+T[0].name+T[1].name);const ev=addFillers(ev0,rng(seed^0x5bd1));
-  HL={cv,T,ev,r,R:rng(seed),i:-1,playing:false,speed:1,score:[0,0],raf:0,minute:0,feed:[],trail:[],nums:T.map(t=>shirtNums(t.form))};
+  HL={cv,T,ev,r,R:rng(seed),i:-1,playing:false,speed:1,score:[0,0],gc:new Set(),raf:0,minute:0,feed:[],trail:[],nums:T.map(t=>shirtNums(t.form))};
   HL.home=T.map((t,k)=>FORMS[t.form].map(p=>W2(k,p[1]/100,.5-p[2]/200+.02)));
   HL.pos=HL.home.map(a=>a.map(p=>({x:p.x,y:p.y})));
   HL.ball={x:.5,y:.5,h:0};HL.carrier=null;HL.restart={kind:'kick',t:0};
@@ -2162,7 +2162,7 @@ function feed(t){HL.feed.unshift(t.replace('__S0__',HL.score[0]).replace('__S1__
 function nextEv(){
   HL.i++;
   if(HL.i>=HL.ev.length&&!HL.finalGap&&HL.minute<88){HL.finalGap=1;HL.cur={final:1,acts:[],k:0,o:1};startText(90);return;}
-  if(HL.i>=HL.ev.length){if(!HL.done&&HL.playing){try{SND.whistle(3,true);}catch(e){}}HL.done=true;HL.banner=null;HL.net=null;setTimeout(revealResult,600);HL.playing=false;HL.cur=null;HL.minute=90;board();
+  if(HL.i>=HL.ev.length){HL.score=[0,1].map(k=>HL.ev.filter(e=>e.team===k&&e.type==='goal').length);if(!HL.done&&HL.playing){try{SND.whistle(3,true);}catch(e){}}HL.done=true;HL.banner=null;HL.net=null;setTimeout(revealResult,600);HL.playing=false;HL.cur=null;HL.minute=90;board();
     feed('Hakem maçı bitirdi! Son skor: '+HL.score.join(' – ')+((HL.r&&HL.r.penalties)?', penaltılarda '+HL.r.penalties:'')+'.');syncBtns();return;}
   const e=HL.ev[HL.i];
   HL.cur=buildScript(e,HL.T,HL.R);HL.ai=-1;HL.phase='reset';HL.pt=0;HL.from={...HL.ball};
@@ -2252,7 +2252,8 @@ function ease(p){return p<.5?2*p*p:1-((-2*p+2)**2)/2;}
 const RESTART_PH=['regroup','kickoff','keeper','goalkick','clear'];
 const gkPh=ph=>ph==='goalkick';
 // biten anın sonucuna göre bir sonraki anın nasıl başlayacağını kaydet
-function endEvent(){const c=HL.cur;if(c&&HL.hlT0!=null&&!c.final){HL.actSum=(HL.actSum||0)+HL.tt-HL.hlT0;HL.actN=(HL.actN||0)+1;HL.hlT0=null;}if(c&&c.final){HL.cur=null;return;}if(c){const a=c.acts[c.acts.length-1];const kind=a&&a.t==='out'?a.kind:'miss';
+function hlGoal(c){if(!c||!c.e||c.e.type!=='goal'||HL.gc.has(c.e))return;HL.gc.add(c.e);HL.score[c.e.team]++;board();}
+function endEvent(){const c=HL.cur;if(c&&!c.final)hlGoal(c);if(c&&HL.hlT0!=null&&!c.final){HL.actSum=(HL.actSum||0)+HL.tt-HL.hlT0;HL.actN=(HL.actN||0)+1;HL.hlT0=null;}if(c&&c.final){HL.cur=null;return;}if(c){const a=c.acts[c.acts.length-1];const kind=a&&a.t==='out'?a.kind:'miss';
   const v=a&&a.v;HL.restart={kind:kind==='goal'?'kick':kind==='save'?'keeper':kind==='miss'?'goalkick':kind==='lost'?(v==='kesildi'?'win':'freekick'):'clear',t:c.o};}HL.cur=null;}
 const fvIdx=tk=>{const f=FORMS[HL.T[tk].form];const i=f.findIndex(p=>p[0]==='FV');return i>0?i:f.length-1;};
 const idxCode=(tk,codes)=>{const f=FORMS[HL.T[tk].form];const i=f.findIndex(p=>codes.includes(p[0]));return i>0?i:5;};
@@ -2349,7 +2350,7 @@ function tick(dt){
       else{HL.flash={x:HL.pos[c.k][a.p].x,y:HL.pos[c.k][a.p].y,t:HL.tt};HL.over[c.o+':'+a.d]={x:HL.pos[c.o][a.d].x,y:HL.pos[c.o][a.d].y+(HL.pos[c.o][0].y<.5?-.03:.03),t:.6};}
       startAct();return;}
     if(a.t==='out'){
-      if(a.kind==='goal'){HL.score[c.k]++;board();HL.net={k:c.k,x:a.w.x,t:0};HL.cele=a.shooter;}
+      if(a.kind==='goal'){hlGoal(c);HL.net={k:c.k,x:a.w.x,t:0};HL.cele=a.shooter;}
       feed(a.say);if(a.kind==='goal'&&c.e.text)feed(c.e.text);
       if(a.kind==='lost'){HL.banner=a.v==='kesildi'?null:{t:a.v==='ofsayt'?'OFSAYT':'FAUL',k:c.k,goal:false,t0:performance.now()};if(a.v!=='kesildi')try{SND.whistle(1,false);}catch(e){}HL.phase='after';HL.pt=0;return;}
       const mk=$('hlBar').children[HL.i];if(mk)mk.style.opacity=1;
