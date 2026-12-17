@@ -11,6 +11,10 @@
 <link rel="apple-touch-icon" href="/icon.svg">
 <meta name="theme-color" content="#0d3a22">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" defer></script>
+<!-- dil/bölge: Türkçe değilse İngilizce + Premier Lig sürümü (i18n.js, uk.js) -->
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+<script src="uk.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Inter:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0d3a22;--bg2:#124a2c;--card:#16573a;--line:rgba(255,255,255,.18);--ink:#f3f6ef;--mute:#bcd3c2;--a:#ff5252;--b:#4fc8ff;--chalk:#f3f6ef;--warn:#ffcf4a}
@@ -3631,6 +3635,8 @@ function accInit(){
   setInterval(()=>{if(ACC.me&&$('setup').classList.contains('on'))accLoad();},20000);
 }
 accInit();
+// İngiltere sürümü + dil düğmesi (uk.js): oyunun iç değişkenlerine erişebilsin diye bu bloğun içinde çalıştırılır
+if(typeof window.KD_UK_INIT==='function'){try{eval('('+window.KD_UK_INIT.toString()+')()');}catch(e){console.error('uk.js',e);}}
 }
 </script>
 </body>
