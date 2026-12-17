@@ -1,9 +1,6 @@
 name: Kulüp kariyerleri (Vikipedi)
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-pa8i1v]
-    paths: [scripts/build-careers.mjs]
 permissions:
   contents: write
 jobs:

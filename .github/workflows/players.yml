@@ -17,9 +17,11 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build-players.mjs
+      # Vikipedi kariyerleriyle tamamla (data/careers.json, careers.yml ile yenilenir) ve kısıt etiketlerini yeniden üret
+      - run: python3 scripts/kariyer-birlestir.py && python3 scripts/dunya-kupasi.py && python3 scripts/etiketle.py
       - name: Commit
         run: |
           git config user.name "kadro-bot"
           git config user.email "kadro-bot@users.noreply.github.com"
-          git add data/players.json
+          git add data/players.json data/tags.json data/wc.json
           git diff --cached --quiet || (git commit -m "Futbolcu veri tabanı güncellendi" && git push)
