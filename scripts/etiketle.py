@@ -28,6 +28,8 @@ FIN = {1993: ('om', 'milan'), 1994: ('milan', 'barca'), 1995: ('ajax', 'milan'),
        2017: ('real', 'juve'), 2018: ('real', 'liv'), 2019: ('liv', 'tot'), 2020: ('bayern', 'psg'), 2021: ('che', 'city'), 2022: ('real', 'liv'),
        2023: ('city', 'inter'), 2024: ('real', 'bvb'), 2025: ('psg', 'inter')}
 WIN = collections.defaultdict(set); FINAL = collections.defaultdict(set)
+# 1993 öncesi Avrupa Kupası şampiyonları (2000 sonrası da oynayanlar için)
+for y, q in {1985: 'Q1422', 1986: 'Q179658', 1987: 'Q128446', 1988: 'Q11938', 1989: 'Q1543', 1990: 'Q1543', 1991: 'Q173009', 1992: 'Q7156'}.items(): WIN[q].add(y)
 for y, (w, l) in FIN.items():
   WIN[CLQ[w]].add(y); FINAL[CLQ[w]].add(y); FINAL[CLQ[l]].add(y)
 def ymd(s):

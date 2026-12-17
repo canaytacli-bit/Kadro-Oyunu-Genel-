@@ -77,6 +77,19 @@ for r in D['p']:
       cl.append([club_index(name), s, e]); added += 1
     if cq: extra.append([pq, cq, '%d-07-01T00:00:00Z' % s if s else '', '%d-07-01T00:00:00Z' % e if e else ''])
   r[6] = [v for x in cl for v in x]
+# A milli takım dönemleri (data/milli.json, build-careers.mjs): Wikidata'da eksik olanlar eklenir
+MP = os.path.join(ROOT, 'data/milli.json')
+M = json.load(open(MP)) if os.path.exists(MP) else {}
+madd = 0
+for r in D['p']:
+  nts = M.get('Q' + str(r[0]))
+  if not nts: continue
+  have = {n(D['clubs'][r[6][i]]) for i in range(0, len(r[6]), 3)}
+  for t, s, e in nts:
+    name = nice(t)
+    if not re.search(r'national', name, re.I) or n(name) in have: continue
+    r[6] += [club_index(name), s, e]; have.add(n(name)); madd += 1
+print('milli added', madd)
 json.dump(D, open(P, 'w'), ensure_ascii=False, separators=(',', ':'))
 json.dump(extra, open(os.path.join(ROOT, 'data/stints-extra.json'), 'w'), separators=(',', ':'))
 print('added', added, 'updated', updated, 'extra stints', len(extra))

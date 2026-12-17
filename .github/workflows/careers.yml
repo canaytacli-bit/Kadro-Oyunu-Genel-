@@ -16,4 +16,4 @@ jobs:
       - run: |
           git config user.name "kadro-bot"; git config user.email "kadro-bot@users.noreply.github.com"
           git pull --rebase -q || true
-          git add data/careers.json; git commit -m "Kulüp kariyerleri (Vikipedi)" && git push
+          git add data/careers.json data/milli.json; git commit -m "Kulüp kariyerleri (Vikipedi)" && git push

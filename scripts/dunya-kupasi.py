@@ -1,4 +1,4 @@
-# Dünya Kupası kazanan kadrolar (1994-2022) -> data/wc.json {oyuncu id: yıl}. Elle yazılmış liste.
+# Dünya Kupası kazanan kadrolar (1990-2022) -> data/wc.json {oyuncu id: yıl}. Elle yazılmış liste.
 import json,unicodedata,re,sys,os
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 d=json.load(open(os.path.join(ROOT,'data','players.json')))
@@ -7,6 +7,7 @@ def n(s):
   s=''.join(c for c in unicodedata.normalize('NFD',s) if unicodedata.category(c)!='Mn')
   return re.sub(r'[^a-z0-9 ]',' ',s).split()
 W={
+'Germany|1990':"Bodo Illgner;Raimond Aumann;Andreas Kopke;Klaus Augenthaler;Andreas Brehme;Guido Buchwald;Jurgen Kohler;Stefan Reuter;Thomas Berthold;Paul Steiner;Hans Pflugler;Lothar Matthaus;Thomas Hassler;Pierre Littbarski;Andreas Moller;Olaf Thon;Uwe Bein;Gunter Hermann;Jurgen Klinsmann;Rudi Voller;Karl-Heinz Riedle;Frank Mill",
 'Brazil|1994':"Taffarel;Zetti;Gilmar Rinaldi;Jorginho|1964;Cafu;Ricardo Rocha;Aldair;Marcio Santos;Ronaldao;Branco;Leonardo|1969;Mauro Silva;Dunga;Mazinho|1966;Rai|1965;Zinho;Paulo Sergio|1969;Muller|1966;Bebeto;Romario;Viola|1969;Ronaldo|1976",
 'France|1998':"Fabien Barthez;Bernard Lama;Lionel Charbonnier;Lilian Thuram;Bixente Lizarazu;Laurent Blanc;Marcel Desailly;Frank Leboeuf;Vincent Candela;Didier Deschamps;Emmanuel Petit;Christian Karembeu;Patrick Vieira;Zinedine Zidane;Youri Djorkaeff;Alain Boghossian;Robert Pires;Thierry Henry;David Trezeguet;Christophe Dugarry;Stephane Guivarc h;Bernard Diomede",
 'Brazil|2002':"Marcos|1973;Dida|1973;Rogerio Ceni;Cafu;Belletti;Lucio|1978;Roque Junior;Edmilson|1976;Anderson Polga;Roberto Carlos|1973;Junior|1973;Gilberto Silva;Kleberson;Vampeta;Ricardinho|1976;Juninho Paulista;Kaka|1982;Rivaldo|1972;Ronaldinho;Denilson|1977;Ronaldo|1976;Edilson|1971;Luizao",

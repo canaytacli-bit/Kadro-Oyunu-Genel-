@@ -545,7 +545,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     
     <div id="invRecentBox"><div class="lbl">Son rakiplerin</div><div id="invRecent" class="chips"></div></div>
     <div class="lbl">Soru zorluğu</div>
-    <div class="seg" id="invLevel"><button data-v="kolay">Kolay</button><button data-v="orta">Orta</button><button data-v="uzman">Uzman</button><button data-v="karisik" class="on">Karışık</button></div>
+    <div class="seg" id="invLevel"><button data-v="kolay">Kolay</button><button data-v="orta">Orta</button><button data-v="karisik" class="on">Karışık</button></div>
     <div class="lbl">Kadro kurma süresi (iki taraf için de)</div>
     <div class="seg" id="invTime"><button data-v="120">2 dk</button><button data-v="180" class="on">3 dk</button><button data-v="300">5 dk</button><button data-v="0">Süresiz</button></div>
     <p style="color:var(--mute);font-size:14px">Soruyu (kısıtı) oyun seçer. Önce sen kadronu kurarsın. Rakibin soruyu ancak daveti açınca görür ve süresi o an başlar.</p>
@@ -638,7 +638,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="seg" id="lnLegs"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="custom">Özel</button></div>
     <div id="lnLegsCustom" style="display:none;margin:-4px 0 10px"><label class="lbl" for="lnLegsIn">Kaç maç? (1-10)</label><input type="number" id="lnLegsIn" min="1" max="10" step="1" value="5" inputmode="numeric"></div>
     <div class="lbl">Soru zorluğu</div>
-    <div class="seg" id="lnLevel"><button data-v="kolay">Kolay</button><button data-v="orta">Orta</button><button data-v="uzman">Uzman</button><button data-v="karisik" class="on">Karışık</button></div>
+    <div class="seg" id="lnLevel"><button data-v="kolay">Kolay</button><button data-v="orta">Orta</button><button data-v="karisik" class="on">Karışık</button></div>
     <div class="lbl">Maç başı kadro kurma süresi</div>
     <div class="seg" id="lnTime"><button data-v="300">5 dk</button><button data-v="600" class="on">10 dk</button><button data-v="1200">20 dk</button><button data-v="3600">1 saat</button></div>
     <div class="lbl">Davet edeceğin arkadaşlar (en az 2)</div>
@@ -809,42 +809,88 @@ function randKisit(){
 const ANADOLU=[["Bursaspor","Bursaspor'da"],["Kayserispor","Kayserispor'da"],["Sivasspor","Sivasspor'da"],["Konyaspor","Konyaspor'da"],["Antalyaspor","Antalyaspor'da"],
   ["Alanyaspor","Alanyaspor'da"],["Kasımpaşa","Kasımpaşa'da"],["Başakşehir","Başakşehir'de"],["Göztepe","Göztepe'de"],["Rizespor","Rizespor'da"],["Eskişehirspor","Eskişehirspor'da"],
   ["Gençlerbirliği","Gençlerbirliği'nde"],["Ankaragücü","Ankaragücü'nde"],["Denizlispor","Denizlispor'da"],["Samsunspor","Samsunspor'da"],["Kocaelispor","Kocaelispor'da"],["Malatyaspor","Malatyaspor'da"]].map(([n,loc])=>({n,loc}));
-const AVR_LIG=["Bundesliga'da","Premier Lig'de","La Liga'da","Serie A'da","Ligue 1'de"];
+// büyük lig soruları: Türkiye + İngiltere, İspanya, İtalya (kullanıcı kararı)
+const AVR_LIG=["Premier Lig'de","La Liga'da","Serie A'da"];
 const SORU_HAVUZU={
   kolay:[
-    "2000 sonrası {kulup} oynamış futbolcular",
-    "2000 sonrası {kulup} oynamış futbolcular",
     "2000 sonrası {kulup} oynamış yabancı futbolcular",
+    "2000 sonrası {kulup} oynamış yabancı futbolcular",
+    "2000 sonrası aktif oynamış, 4 büyüklerde (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) hiç oynamamış futbolcular",
+    "2000 sonrası Süper Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası Süper Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası Türkiye A Milli Takımı'nda oynamış futbolcular",
+    "2000 sonrası Premier Lig'de oynamış futbolcular",
+    "2000 sonrası {lig2} oynamış futbolcular",
+    "2000 sonrası Türkiye A Milli Takımı'nda oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az ikisinde oynamış futbolcular",
+    "2000 sonrası {kulup} oynamış futbolcular",
     "2000 sonrası {kulup} oynamış Türk futbolcular",
-    "2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az birinde oynamış futbolcular",
+    "2000 sonrası Süper Lig'de oynamış yabancı futbolcular",
     "2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az birinde oynamış yabancı futbolcular",
-    "2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az birinde oynamış Türk futbolcular",
+    "2000 sonrası aktif oynamış {ulke} futbolcular",
+    "2000 sonrası aktif oynamış {ulke} futbolcular",
   ],
   orta:[
+    "2000 sonrası Süper Lig şampiyonu olmuş takımlardan (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor, Bursaspor, Başakşehir) en az ikisinde oynamış futbolcular",
+    "2000 sonrası Premier Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası hem Süper Lig'de hem Premier Lig'de oynamış futbolcular",
+    "2000 sonrası Süper Lig'de oynamış, Portekizli ya da Portekiz liginde de oynamış futbolcular",
+    "2000 sonrası aktif oynamış, hiç Dünya Kupası kazanmamış futbolcular",
+    "2000 sonrası aktif oynamış, hiç Şampiyonlar Ligi kazanmamış futbolcular",
+    "2000 sonrası hem Süper Lig'de hem {lig2} oynamış futbolcular",
+    "2000 sonrası {lig2} oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
     "2000 sonrası hem {kulupAd} hem {kulup2} oynamış futbolcular",
-    "2000 sonrası 4 büyüklerden (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) en az ikisinde oynamış futbolcular",
-    "2000 sonrası Süper Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
-    "2000 sonrası Süper Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası {kulup} oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası Süper Lig'de oynamış {ulke2} futbolcular",
     "{donem}, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
   ],
   uzman:[
+    "2000 sonrası hem Süper Lig'de hem Premier Lig'de oynamış, adı ya da soyadı {harf} harfiyle başlayan futbolcular",
+    "2000 sonrası {kulup} oynamış ve {lig} de oynamış futbolcular",
+    "2000 sonrası Premier Lig'de oynamış Türk futbolcular",
+    "2000 sonrası Türkiye A Milli Takımı'nda oynamış ve Premier Lig, La Liga ya da Serie A'dan birinde de oynamış futbolcular",
+    "2000 sonrası Süper Lig şampiyonu olmuş takımlardan (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor, Bursaspor, Başakşehir) en az üçünde oynamış futbolcular",
+    "2000 sonrası Süper Lig'de oynamış, Şampiyonlar Ligi kazanmış futbolcular",
+    "2000 sonrası hem Premier Lig'de hem La Liga'da hem Serie A'da oynamış futbolcular",
+    "2000 sonrası Türkiye A Milli Takımı'nda oynamış ama 4 büyüklerin (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) hiçbirinde oynamamış futbolcular",
     "2000 sonrası {anadolu} oynamış futbolcular",
     "2000 sonrası hem {kulupAd} hem {anadolu} oynamış futbolcular",
-    "2000 sonrası hem Süper Lig'de hem {lig} oynamış futbolcular",
-    "2000 sonrası hem Süper Lig'de hem {lig} oynamış futbolcular",
     "2000 sonrası {kulup} oynamış, adı ya da soyadı {harf} harfiyle başlayan yabancı futbolcular",
-    "2000 sonrası {kulup} oynamış ve Avrupa'nın 5 büyük liginden (İngiltere, İspanya, İtalya, Almanya, Fransa) birinde de oynamış futbolcular",
     "2000 sonrası {kulup} oynamış Güney Amerikalı ya da Afrikalı futbolcular",
-    "2000 sonrası Türkiye A Milli Takımı'nda oynamış ama 4 büyüklerin (Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor) hiçbirinde oynamamış futbolcular",
     "2000 sonrası Real Madrid ya da Barcelona'da oynamış ama Dünya Kupası kazanmamış futbolcular",
-    "2000 sonrası Bundesliga'da oynamış ve hiç Şampiyonlar Ligi kazanmamış futbolcular",
   ]
 };
+// {ulke}: uyruk sorusu (oyuncunun vatandaşlığına bakılır)
+const ULKE=[["Brezilyalı","brazil"],["Arjantinli","argentina"],["Fransız","france"],["İspanyol","spain"],["Alman","germany"],["İtalyan","italy"],["Portekizli","portugal"],["Hollandalı","netherlands"],["İngiliz","england"]];
+// Büyük ligler: 2000-01'den bugüne o ligde en az bir sezon oynamış kulüpler (kulüp adı sadeleştirilip karşılaştırılır)
+const LG_STOP=new Set('fc cf cd ud sd rcd rc ca club de del da das do dos futbol football calcio ac as ss us ssc sc afc bc fbc cfc acf acr lr sv sad'.split(' '));
+function lgKey(name){const w=normN(name).split(/\s+/).filter(Boolean),L=w.length;
+  if(L>1&&/^[bc]$/.test(w[L-1])&&w[L-2].length>1)return ''; // B / C takımı
+  if(/national|under|youth|women|kadin|primavera|castilla|mestalla|atletic\b|academy|reserve/.test(w.join(' ')))return '';
+  return w.filter(x=>x.length>1&&!LG_STOP.has(x)&&!/^\d+$/.test(x)).join(' ');}
+const LG_CLUBS={
+  1:'arsenal|aston villa|birmingham city|blackburn rovers|blackpool|bolton wanderers|bournemouth|bradford city|brentford|brighton hove albion|brighton and hove albion|burnley|cardiff city|charlton athletic|chelsea|coventry city|crystal palace|derby county|everton|fulham|huddersfield town|hull city|ipswich town|leeds united|leicester city|liverpool|luton town|manchester city|manchester united|middlesbrough|newcastle united|norwich city|nottingham forest|portsmouth|queens park rangers|reading|sheffield united|southampton|stoke city|sunderland|swansea city|tottenham hotspur|watford|west bromwich albion|west ham united|wigan athletic|wolverhampton wanderers',
+  2:'real madrid|barcelona|atletico madrid|valencia|sevilla|villarreal|real sociedad|athletic|athletic bilbao|real betis|real betis balompie|betis|celta vigo|celta|real celta|espanyol|espanyol barcelona|deportivo la coruna|deportivo coruna|deportivo|mallorca|real mallorca|malaga|real zaragoza|zaragoza|osasuna|atletico osasuna|getafe|levante|racing santander|real racing santander|racing|real valladolid|valladolid|rayo vallecano|deportivo alaves|alaves|las palmas|union deportiva las palmas|numancia|deportivo numancia soria|real oviedo|oviedo|tenerife|recreativo huelva|recreativo|real murcia|murcia|cordoba|almeria|union deportiva almeria|granada|elche|eibar|leganes|girona|huesca|sociedad deportiva huesca|cadiz|xerez|hercules|sporting gijon|real sporting gijon|gimnastic tarragona|albacete|albacete balompie',
+  4:'inter milan|internazionale|internazionale milano|inter|milan|juventus|torino|sampdoria|fiorentina|udinese|roma|atalanta|hellas verona|verona|ascoli|salernitana|napoli|lecce|bologna|perugia|delfino pescara|pescara|chievoverona|chievo|chievo verona|venezia|bari|empoli|brescia|cagliari|lazio|palermo|cesena|vicenza|crotone|siena|robur siena|monza|reggina|cremonese|spezia|como|livorno|catania|frosinone|pisa|modena|sassuolo|benevento|novara|ancona|messina|piacenza|treviso|carpi|spal|parma|genoa'
+};
+Object.keys(LG_CLUBS).forEach(k=>LG_CLUBS[k]=new Set(LG_CLUBS[k].split('|')));
+// Portekiz kulüpleri (Portekiz liginde oynamış mı)
+const PT_CLUBS=new Set('benfica|porto|sporting cp|sporting|sporting clube portugal|sporting lisbon|braga|sporting braga|vitoria|vitoria guimaraes|vitoria setubal|boavista|maritimo|nacional|rio ave|pacos ferreira|estoril|estoril praia|gil vicente|belenenses|os belenenses|belenenses sad|moreirense|arouca|famalicao|vizela|portimonense|tondela|academica|academica coimbra|olhanense|feirense|chaves|desportivo chaves|santa clara|casa pia|leixoes|beira mar|estrela da amadora|estrela amadora|uniao leiria|leiria|associacao naval maio|naval|penafiel|farense|avs|alverca|salgueiros|varzim|campomaiorense|aves|desportivo aves|clube desportivo das aves|trofense|uniao|covilha|oliveirense|mafra|freamunde|felgueiras|gondomar|torreense'.split('|'));
+function setPlayed(P,set,y){return P.clubs.some(c=>{if(!set.has(lgKey(c.c)))return false;const e=c.e!=null?c.e:(c.s!=null?YEAR_NOW:null);return e!=null&&e>=y;});}
+function lgPlayed(P,bit){return setPlayed(P,LG_CLUBS[bit],2000);}
+function plPlayed(P){return lgPlayed(P,1);}
+// Süper Lig şampiyonu olmuş kulüpler
+const SAMP_TR=[['galatasaray'],['fenerbahce'],['besiktas'],['trabzonspor'],['bursaspor'],['basaksehir','istanbul buyuksehir']];
+function wdChampCount(P){return SAMP_TR.filter(ks=>ks.some(k=>wdPlayed(P,k,2000))).length;}
+const SAMP_TXT='(Galatasaray, Fenerbahçe, Beşiktaş, Trabzonspor, Bursaspor, Başakşehir)';
+// {ulke2}: Süper Lig'de oynamış yabancılar için uyruk
+const ULKE2=[["Brezilyalı","brazil"],["Arjantinli","argentina"],["Hollandalı","netherlands"],["Fransız","france"],["Senegalli","senegal"],["Nijeryalı","nigeria"],["Kamerunlu","cameroon"]];
+function natIs(P,key){return P.nat.some(n=>{const x=normN(n);return x===key||(key==='netherlands'&&x==='kingdom of the netherlands');});}
 const ZORLUK_AD={kolay:'Kolay',orta:'Orta',uzman:'Uzman',karisik:'Karışık'};
 function levelKisit(lv){const L=SORU_HAVUZU[lv];if(!L)return randKisit();
   const c=pick(BIG),d=pick(BIG.filter(x=>x!==c)),a=pick(ANADOLU);
   return pick(L).replace('{kulupAd}',c.n).replace('{kulup}',c.loc).replace('{kulup2}',d.loc).replace('{anadolu}',a.loc)
-    .replace('{harf}',pick(LETTERS)).replace('{donem}',pick(ERAS)).replace('{lig}',pick(AVR_LIG));}
+    .replace('{harf}',pick(LETTERS)).replace('{donem}',pick(ERAS)).replace('{lig}',pick(AVR_LIG)).replace('{lig2}',pick(["La Liga'da","Serie A'da"])).replace('{ulke2}',pick(ULKE2)[0]).replace('{ulke}',pick(ULKE)[0]);}
 // Süper Lig kulüpleri (Wikidata kulüp adlarında aranır)
 const TR_KEYS=['galatasaray','fenerbahce','besiktas','trabzonspor','bursaspor','kayserispor','sivasspor','konyaspor','antalyaspor','alanyaspor','kasimpasa','basaksehir','goztepe','rizespor','eskisehirspor','genclerbirligi','ankaragucu','denizlispor','samsunspor','kocaelispor','malatyaspor','gaziantep','hatayspor','adana demirspor','istanbulspor','karagumruk','pendikspor','giresunspor','erzurumspor','manisaspor','orduspor','mersin idman','akhisar','elazigspor','karabukspor','adanaspor','altay','sakaryaspor','diyarbakirspor','umraniyespor','bodrumspor','eyupspor','istanbul buyuksehir','kardemir','ankaraspor','osmanlispor','erciyesspor','bucaspor','balikesirspor','sebatspor','yozgatspor','siirt','fatih karagumruk','genclerbirligi'];
 function wdTR(P,y){return TR_KEYS.some(k=>wdPlayed(P,k,y));}
@@ -855,7 +901,7 @@ const AFR=new Set(['algeria','angola','benin','botswana','burkina faso','burundi
 // uyruk kıtası: true/false, uyruk bilinmiyorsa null
 function wdNatIn(P,set){if(!P.nat.length)return null;return P.nat.some(n=>set.has(normN(n)));}
 // ligde oynamış mı: kulübün ligi kayıtlıysa true; o ülkede hiç kulübü yoksa false; diğer durumlar null
-function wdLg(P,bit){const t=P.tg;if(!t)return null;return t[0]&bit?true:(t[5]&bit?null:false);}
+function wdLg(P,bit){if(LG_CLUBS[bit])return lgPlayed(P,bit);const t=P.tg;if(!t)return null;return t[0]&bit?true:(t[5]&bit?null:false);}
 const and3=(...a)=>a.some(x=>x===false)?false:a.every(x=>x===true)?true:null;
 function wdRuleX(P,typed){const k=S.kisit,t=P.tg;let m;if(!t)return undefined;
   if(/^2000 sonrası Süper Lig'de en az bir sezon oynamış yabancı/.test(k))return and3(wdTR(P,2000),P.nat.length?!wdTurk(P):null);
@@ -874,6 +920,26 @@ function wdRuleX(P,typed){const k=S.kisit,t=P.tg;let m;if(!t)return undefined;
     if(/Güney Amerikalı ya da Afrikalı/.test(k)){const a=wdNatIn(P,SAM),b=wdNatIn(P,AFR);return and3(pl,a===null?null:(a||b));}}
   return undefined;}
 function wdRuleLv(P,typed){const k=S.kisit;let m;
+  // Kolay: kesin kontroller
+  if(/^2000 sonrası 4 büyüklerde \(.*?\) oynamamış futbolcular$/.test(k))return wdBigCount(P,2000)>0?false:wdActive(P,2000);
+  if(/^2000 sonrası aktif oynamış, 4 büyüklerde \(.*?\) hiç oynamamış futbolcular$/.test(k))return wdBigCount(P,0)>0?false:wdActive(P,2000);
+  if(/^2000 sonrası Türkiye A Milli Takımı'nda oynamış futbolcular$/.test(k))return wdNatTeam(P,'turkey',2000);
+  if((m=k.match(/^2000 sonrası (Premier Lig'de|La Liga'da|Serie A'da) oynamış futbolcular$/)))return lgPlayed(P,LGBIT[m[1]]);
+  if((m=k.match(/^2000 sonrası Türkiye A Milli Takımı'nda oynamış, adı ya da soyadı (\S) harfiyle başlayan futbolcular$/)))return wdLetter(P,typed,m[1])&&wdNatTeam(P,'turkey',2000);
+  if(/^2000 sonrası Türkiye A Milli Takımı'nda oynamış ve Premier Lig, La Liga ya da Serie A'dan birinde de oynamış/.test(k))return wdNatTeam(P,'turkey',2000)&&(lgPlayed(P,1)||lgPlayed(P,2)||lgPlayed(P,4));
+  if((m=k.match(/^2000 sonrası (\S+?)'(?:da|de|ta|te) oynamış, adı ya da soyadı (\S) harfiyle başlayan futbolcular$/))){const c=BIG.find(x=>x.n===m[1]);if(c)return wdLetter(P,typed,m[2])&&wdPlayed(P,c.n,2000);}
+  if(/^2000 sonrası Süper Lig'de oynamış yabancı futbolcular$/.test(k)){if(!wdTR(P,2000))return false;return P.nat.length?!wdTurk(P):null;}
+  if((m=k.match(/^2000 sonrası Süper Lig şampiyonu olmuş takımlardan \(.*?\) en az (ikisinde|üçünde) oynamış futbolcular$/)))return wdChampCount(P)>=(m[1]==='ikisinde'?2:3);
+  if((m=k.match(/^2000 sonrası (Premier Lig'de|La Liga'da|Serie A'da) oynamış, adı ya da soyadı (\S) harfiyle başlayan futbolcular$/)))return wdLetter(P,typed,m[2])&&lgPlayed(P,LGBIT[m[1]]);
+  if(/^2000 sonrası Süper Lig'de oynamış, Portekizli ya da Portekiz liginde de oynamış/.test(k)){if(!wdTR(P,2000))return false;return natIs(P,'portugal')||setPlayed(P,PT_CLUBS,0);}
+  if(/^2000 sonrası aktif oynamış, hiç Dünya Kupası kazanmamış/.test(k))return wdActive(P,2000)&&!P.tg[6];
+  if(/^2000 sonrası aktif oynamış, hiç Şampiyonlar Ligi kazanmamış/.test(k))return wdActive(P,2000)&&!P.tg[2];
+  if((m=k.match(/^2000 sonrası Süper Lig'de oynamış (\S+) futbolcular$/))){const u=ULKE2.find(x=>x[0]===m[1]);if(u){if(!wdTR(P,2000))return false;if(!P.nat.length)return null;return natIs(P,u[1]);}}
+  if((m=k.match(/^2000 sonrası (\S+?)'(?:da|de|ta|te) oynamış ve (Premier Lig'de|La Liga'da|Serie A'da) de oynamış futbolcular$/))){const c=BIG.find(x=>x.n===m[1]);if(c)return wdPlayed(P,c.n,2000)&&lgPlayed(P,LGBIT[m[2]]);}
+  if(/^2000 sonrası Premier Lig'de oynamış Türk futbolcular$/.test(k)){if(!plPlayed(P))return false;return P.nat.length?wdTurk(P):null;}
+  if(/^2000 sonrası Süper Lig'de oynamış, Şampiyonlar Ligi kazanmış/.test(k))return wdTR(P,2000)&&!!P.tg[2];
+  if(/^2000 sonrası hem Premier Lig'de hem La Liga'da hem Serie A'da oynamış/.test(k))return lgPlayed(P,1)&&lgPlayed(P,2)&&lgPlayed(P,4);
+  if((m=k.match(/^2000 sonrası aktif oynamış (\S+) futbolcular$/))){const u=ULKE.find(x=>x[0]===m[1]);if(u){if(!wdActive(P,2000))return false;if(!P.nat.length)return null;return natIs(P,u[1]);}}
   {const r=wdRuleX(P,typed);if(r!==undefined)return r;}
   if((m=k.match(/^2000 sonrası 4 büyüklerden \(.*?\) en az birinde oynamış( yabancı| Türk)? futbolcular$/))){const n=wdBigCount(P,2000);if(!n)return false;
     if(!m[1])return true;if(!P.nat.length)return null;return m[1]===' Türk'?wdTurk(P):!wdTurk(P);}
