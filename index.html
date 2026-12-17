@@ -629,13 +629,14 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
       <div id="lnPrize"></div>
       <div class="przBar"><button class="sm ghost" id="przAdd">＋ Sıra ekle</button><button class="sm ghost" id="przDel">− Sıra çıkar</button><button class="sm ghost" id="przSug">Önerilen dağılım</button></div>
     </div>
-    <div class="lbl">Herkes herkesle kaç kez oynasın?</div>
-    <div class="seg" id="lnLegs"><button data-v="1" class="on">1 kez</button><button data-v="2">2 kez</button><button data-v="3">3 kez</button><button data-v="4">4 kez</button></div>
     <div class="lbl">Maç sıklığı: kaç saatte bir yeni seans açılsın?</div>
     <div class="seg" id="lnSess"><button data-v="12">12 saatte 1</button><button data-v="24" class="on">24 saatte 1</button><button data-v="custom">Özel</button></div>
     <div id="lnSessCustom" style="display:none;margin:-4px 0 10px"><label class="lbl" for="lnSessIn">Kaç saatte bir? (1-72)</label><input type="number" id="lnSessIn" min="1" max="72" step="1" value="6" inputmode="numeric"></div>
     <div class="lbl">Her seansta her oyuncu kaç maç yapsın?</div>
     <div class="seg" id="lnPer"><button data-v="1" class="on">1 maç</button><button data-v="all">Herkesle 1'er maç</button></div>
+    <div class="lbl">Herkes herkesle kaç maç oynasın?</div>
+    <div class="seg" id="lnLegs"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="custom">Özel</button></div>
+    <div id="lnLegsCustom" style="display:none;margin:-4px 0 10px"><label class="lbl" for="lnLegsIn">Kaç maç? (1-10)</label><input type="number" id="lnLegsIn" min="1" max="10" step="1" value="5" inputmode="numeric"></div>
     <div class="lbl">Soru zorluğu</div>
     <div class="seg" id="lnLevel"><button data-v="kolay">Kolay</button><button data-v="orta">Orta</button><button data-v="uzman">Uzman</button><button data-v="karisik" class="on">Karışık</button></div>
     <div class="lbl">Maç başı kadro kurma süresi</div>
@@ -3260,7 +3261,7 @@ function lgInit(){
   $('przAdd').onclick=()=>{const F=LG.f;if(F.prize.length>=Math.min(20,LG.sel.size+1))return;F.prize.push(1);F.przEdited=true;lnRender();};
   $('przDel').onclick=()=>{const F=LG.f;if(F.prize.length<=1)return;F.prize.pop();F.przEdited=true;lnRender();};
   $('przSug').onclick=()=>{LG.f.prize=przSuggest(LG.sel.size+1);LG.f.przEdited=false;lnRender();};
-  seg($('lnLegs'),v=>{LG.f.legs=+v;lnRender();});seg($('lnSess'),v=>{$('lnSessCustom').style.display=v==='custom'?'':'none';LG.f.sess=v==='custom'?lnSessVal():+v;LG.f.sessCustom=v==='custom';lnRender();});$('lnSessIn').addEventListener('input',()=>{LG.f.sess=lnSessVal();lnRender();});seg($('lnPer'),v=>{LG.f.per=v;lnRender();});seg($('lnTime'),v=>{LG.f.time=+v;lnRender();});seg($('lnLevel'),v=>{LG.f.level=v;});
+  const lnLegsVal=()=>Math.min(10,Math.max(1,Math.round(+$('lnLegsIn').value||1)));seg($('lnLegs'),v=>{$('lnLegsCustom').style.display=v==='custom'?'':'none';LG.f.legs=v==='custom'?lnLegsVal():+v;lnRender();});$('lnLegsIn').addEventListener('input',()=>{LG.f.legs=lnLegsVal();lnRender();});seg($('lnSess'),v=>{$('lnSessCustom').style.display=v==='custom'?'':'none';LG.f.sess=v==='custom'?lnSessVal():+v;LG.f.sessCustom=v==='custom';lnRender();});$('lnSessIn').addEventListener('input',()=>{LG.f.sess=lnSessVal();lnRender();});seg($('lnPer'),v=>{LG.f.per=v;lnRender();});seg($('lnTime'),v=>{LG.f.time=+v;lnRender();});seg($('lnLevel'),v=>{LG.f.level=v;});
   $('frGo').onclick=frAdd;$('frUser').addEventListener('input',frSearch);$('frUser').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();frAdd();}});
   $('frBack').onclick=()=>{if(FR.back==='lgNew'){show('lgNew');frLoad();}else{show('setup');renderSetup();}};
 }

@@ -1605,7 +1605,7 @@ begin
   if me is null then raise exception 'Oturum bitti, tekrar giriş yap.'; end if;
   if length(btrim(coalesce(p_name, ''))) < 2 or length(p_name) > 40 then raise exception 'Lig adı 2-40 harf olmalı.'; end if;
   if p_mode not in ('pool', 'fun') or (p_tempo not in ('gun1', 'gunhep', 'gun2', 'hafta') and (p_tempo !~ '^s[0-9]{1,2}_(1|all)$' or substring(p_tempo from '^s([0-9]+)_')::int not between 1 and 72)) then raise exception 'Seçenekler hatalı.'; end if;
-  if p_legs not between 1 and 4 then raise exception 'Devre sayısı 1-4 olmalı.'; end if;
+  if p_legs not between 1 and 10 then raise exception 'Herkes herkesle 1-10 maç oynayabilir.'; end if;
   if p_time not in (300, 600, 1200, 3600) then raise exception 'Kadro süresi hatalı.'; end if;
   if jsonb_typeof(p_members) <> 'array' or jsonb_array_length(p_members) < 2 then raise exception 'En az 2 arkadaşını seçmelisin (sen dahil en az 3 kişi).'; end if;
   if jsonb_array_length(p_members) > 19 then raise exception 'Bir ligde en fazla 20 kişi olabilir.'; end if;
