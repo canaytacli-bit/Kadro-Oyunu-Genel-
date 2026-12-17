@@ -56,11 +56,12 @@ function career(wt) {
 }
 const titles = [...title.keys()];
 const out = {}; let done = 0, found = 0;
+let errs = 0;
 async function api(params) {
-  const u = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', redirects: '1', maxlag: '5', ...params });
-  for (let i = 0; i < 5; i++) {
-    try { const r = await fetch(u, { headers: { 'user-agent': UA } }); if (!r.ok) throw new Error('' + r.status); const j = await r.json(); if (j.error) throw new Error(j.error.code); return j; }
-    catch (e) { await new Promise(r => setTimeout(r, 5000 * (i + 1))); }
+  const body = new URLSearchParams({ format: 'json', formatversion: '2', redirects: '1', maxlag: '5', ...params });
+  for (let i = 0; i < 4; i++) {
+    try { const r = await fetch('https://en.wikipedia.org/w/api.php', { method: 'POST', body, headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' } }); if (!r.ok) throw new Error('' + r.status); const j = await r.json(); if (j.error) throw new Error(j.error.code); return j; }
+    catch (e) { if (errs++ < 20) console.log('api error', e.message); await new Promise(r => setTimeout(r, 3000 * (i + 1))); }
   }
   return null;
 }
@@ -77,10 +78,24 @@ async function batch(ts) {
 const B = 50, C = 3; let k = 0;
 async function worker(list, fn) { while (k < list.length) { const s = list.slice(k, k += B); await fn(s); done += s.length; if (done % 5000 < B) console.log(done, found); } }
 await Promise.all(Array.from({ length: C }, () => worker(titles, batch)));
-// kulüp sayfa adı -> Wikidata Q
-const ct = [...new Set(Object.values(out).flatMap(c => c.map(x => x[0])))];
-console.log('club titles', ct.length);
+fs.writeFileSync('data/careers.json', JSON.stringify(Object.fromEntries(Object.entries(out).map(([q, c]) => [q, c.map(([t, s, e]) => ['', t, s, e])]))));
+// kulüp sayfa adı -> Wikidata Q: önce QLever'den tüm İngilizce Vikipedi kulüp sayfaları, kalanlar için Vikipedi API
 const cq = {};
+{ const qb = `PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX schema: <http://schema.org/>
+SELECT ?c ?t WHERE { ?c wdt:P31/wdt:P279* wd:Q476028 . ?a schema:about ?c ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }`;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(QL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/tab-separated-values', 'user-agent': UA }, body: new URLSearchParams({ query: qb }) });
+      const t = await r.text(); if (!r.ok) throw new Error(r.status + t.slice(0, 200));
+      for (const l of t.split('\n').slice(1)) { const [c, n] = l.split('\t'); const q = ((c || '').match(/(Q\d+)>/) || [])[1], tt = ((n || '').match(/^"(.*)"@en$/) || [])[1]; if (q && tt) cq[tt.replace(/\\"/g, '"')] = q; }
+      break;
+    } catch (e) { console.log('ql clubs', e.message); await new Promise(r => setTimeout(r, 15000)); }
+  }
+  console.log('clubs from qlever', Object.keys(cq).length); }
+const ct = [...new Set(Object.values(out).flatMap(c => c.map(x => x[0])))].filter(t => !cq[t]);
+console.log('club titles left', ct.length);
 async function cbatch(ts) {
   const j = await api({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', titles: ts.join('|') });
   if (!j) return;
