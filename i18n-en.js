@@ -1091,5 +1091,8 @@ window.KD_EN_PAIRS=[
 ["Zorluk hatalı.", "Invalid difficulty."],
 ["Ödül dağılımı hatalı (en az 1, en fazla oyuncu sayısı kadar sıra).", "Invalid prize split (at least 1 place, at most as many as players)."],
 ["Şifre en az 4 karakter olmalı.", "Password must be at least 4 characters."],
-["İnternet bağlantısı yok gibi görünüyor.", "You seem to have no internet connection."]
+["İnternet bağlantısı yok gibi görünüyor.", "You seem to have no internet connection."],
+["{0} Pas {1}'den.", "{0} Pass from {1}."],
+["{0} Asist {1}.", "{0} Assist: {1}."],
+["Pas {0}'den.", "Pass from {0}."]
 ];
