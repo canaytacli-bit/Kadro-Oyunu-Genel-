@@ -85,6 +85,7 @@ async function batch(ts) {
   for (const pg of j.query.pages || []) {
     let t = pg.title; while (!title.has(t) && red.has(t)) t = red.get(t);
     const q = title.get(t); const wt = pg.revisions && pg.revisions[0].slots.main.content;
+    if (q && wt && /^(Arda Turan|Barış Alper Yılmaz|Uğurcan Çakır)$/.test(pg.title)) console.log('DBG', pg.title, JSON.stringify(wt.split('\n').filter(l => /national/i.test(l)).slice(0, 30)), JSON.stringify(national(wt)));
     if (q && wt) { const c = career(wt); if (c.length) { out[q] = c; found++; } const nt = national(wt); if (nt.length) milli[q] = nt; }
   }
 }
