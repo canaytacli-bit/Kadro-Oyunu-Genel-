@@ -1,20 +1,22 @@
 # Kadro Düellosu
 
-Arkadaş grubuyla telefondan oynanan futbol kadro kurma oyunu. Her turda bir kısıt çıkar, oyuncular kısıta uyan futbolcuları 4-4-2, 4-3-3 ya da 4-5-1 dizilişine yazar, yapay zeka hakem maçı oynatır ve sonucu belirler.
+Arkadaş grubuyla telefondan oynanan futbol kadro kurma oyunu. Her turda bir kısıt çıkar, oyuncular kısıta uyan futbolcuları 4-4-2, 4-3-3 ya da 4-5-1 dizilişine yazar, maç, oyuncu veritabanındaki puanlarla sunucuda oynatılır.
 
 ## Parçalar
 - `index.html`: oyunun kendisi (telefonda "Ana ekrana ekle" ile uygulama gibi açılır)
-- `api/ai.js`: yapay zeka hakem (Google Gemini). Anahtar sadece sunucuda durur
+- `api/judge.js` + `lib/hakem.mjs`: sunucu hakemi. Gerçek maçların sonucu sunucuda hesaplanır ve veritabanına yalnızca buradan (gizli kodla) yazılır; telefon sonucu kendisi yazamaz. Oyunun kendi kodu (index.html + uk.js) sunucuda ekransız çalıştırılır, yani isim kontrolü ve maç formülü telefondakiyle aynıdır.
+- `api/wd.js`: oyuncu veritabanı araması (data/*.json)
+- `gizlilik.html`: gizlilik politikası ve KVKK aydınlatma metni (TR + EN)
+- `supabase/guvenlik-kurulum.sql`: yayın öncesi güvenlik kurulumu (sonuç yazma, satın alma kapatma, hesap silme, oturum süresi)
 - `api/config.js`: telefona Supabase adresini verir
 - Canlı odalar: Supabase Realtime (tablo gerekmez)
 
 ## Vercel ortam değişkenleri
 | Ad | Ne |
 |---|---|
-| `GEMINI_API_KEY` | Google AI Studio'dan alınan ücretsiz anahtar (gizli) |
+| `JUDGE_SECRET` | Sunucu hakeminin gizli kodu: `supabase/guvenlik-kurulum.sql` çalışınca en sonda gösterilir (gizli) |
 | `SUPABASE_URL` | Supabase proje adresi |
 | `SUPABASE_ANON_KEY` | Supabase "anon public" anahtarı (herkese açık olabilir) |
-| `GEMINI_MODEL` | İsteğe bağlı. Varsayılan `gemini-flash-latest` |
 
 ## İngilizce / Premier Lig sürümü
 - `i18n.js`: Türkiye'de olan kullanıcı Türkiye sürümünü, Türkiye dışındaki kullanıcı İngilizce ve Premier Lig odaklı sürümü görür (ilk açılışta telefonun saat dilimi + `api/geo.js` ile IP ülkesi; karar kaydedilir). Uygulama içinde sürüm değiştirme düğmesi yok; test için `?lang=en` / `?lang=tr` (kaydedilmez).

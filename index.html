@@ -482,11 +482,13 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
   <details class="card">
     <summary>Nasıl oynanır?</summary>
     <p>Bu oyun bir futbol bilgi yarışmasıdır. Puanı futbolcuları bilmek getirir; maç da bilgi yarışmasının sonucunu eğlenceli şekilde göstermek için oynanır.</p>
-    <p>1. Bir soru (kısıt) çıkar, mesela "2000 sonrası Beşiktaş'ta oynamış futbolcular" ya da "4 büyüklerden en az ikisinde oynamış futbolcular".</p>
-    <p>2. 4-4-2, 4-3-3 veya 4-2-3-1 dizilişlerinden birini seç ve her mevkiye bir futbolcu yaz.</p>
-    <p>3. Her ismi yazıp bir sonrakine geçtiğinde yapay zeka hemen kontrol eder: oyuncu gerçek mi, kısıta uyuyor mu, o mevkide oynamış mı? Uymayan isim kadroya yazılmaz. Yanlış yazdıysan doğrusunu önerir.</p>
-    <p>4. Süre bitince kadro olduğu gibi kilitlenir. Boş bırakılan mevkilere hepsi aynı seviyede, zayıf amatör oyuncular konur. Yani ne kadar çok boş bırakırsan o kadar zayıf olursun ama maç yine oynanır.</p>
-    <p>5. Yapay zeka hakem iki kadroyu karşılaştırır, mevkilere uygunluğa ve oyuncu kalitesine bakar, skoru ve maçın hikayesini söyler.</p>
+    <p>1. Her maçta bir soru çıkar, örneğin "2000 sonrası Beşiktaş'ta oynamış futbolcular".</p>
+    <p>2. 4-4-2, 4-3-3 ya da 4-2-3-1 dizilişini seç ve her mevkiye soruya uyan bir futbolcu yaz.</p>
+    <p>3. Yazdığın her isim oyuncu veritabanından anında kontrol edilir. Soruya uymayan isim kadroya girmez; yanlış yazdıysan doğrusu önerilir.</p>
+    <p>4. Oyuncuyu kendi mevkisi dışında oynatabilirsin ama gücü düşer. Boş bıraktığın mevkiye zayıf bir amatör oyuncu girer.</p>
+    <p>5. İki kadro da bitince maç, oyuncuların gücüne ve kadronun dengesine göre oynanır. Sonucu sunucu hesaplar, kimse değiştiremez.</p>
+    <p>6. Maç oynamak token ister. Her gün hediye token gelir, video izleyerek de token kazanabilirsin.</p>
+    <p><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
   </details>
 </section>
 
@@ -518,8 +520,9 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="lbl">Kullanıcı adı</div>
     <input type="text" id="accUser" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ör. mustafa10">
     <div class="lbl">Şifre</div>
-    <input type="password" id="accPass" maxlength="60" autocomplete="current-password" placeholder="en az 4 karakter">
-    <div id="accEmailBox" style="display:none"><div class="lbl">E-posta (isteğe bağlı, şifreni unutursan diye)</div><input type="email" id="accEmail" maxlength="80" autocomplete="email"></div>
+    <input type="password" id="accPass" maxlength="60" autocomplete="current-password" placeholder="en az 6 karakter">
+    <div id="accEmailBox" style="display:none"><div class="lbl">E-posta (isteğe bağlı, şifreni unutursan diye)</div><input type="email" id="accEmail" maxlength="80" autocomplete="email">
+      <p class="tokNote">Hesap oluşturursan gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a></p></div>
     <div id="accMsg" class="lbl"></div>
     <button id="accGo" style="width:100%;margin-top:10px">Giriş yap</button>
     <button class="ghost" id="accBack" style="width:100%;margin-top:8px">Misafir olarak devam et</button>
@@ -539,6 +542,8 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <button id="profSave" style="width:100%;margin-top:10px">Kaydet</button>
     <button class="ghost" id="profBack" style="width:100%;margin-top:8px">Geri</button>
     <button class="ghost" id="profOut" style="width:100%;margin-top:8px">Çıkış yap</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
+    <button class="ghost" id="profDel" style="width:100%;margin-top:4px;color:#ff8a80;border-color:rgba(255,138,128,.4)">Hesabımı sil</button>
   </div>
 </section>
 
@@ -630,8 +635,8 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <h2 style="text-align:center;margin-bottom:8px">Yeni lig kur</h2>
     <div class="lbl">Lig adı</div>
     <input type="text" id="lnName" maxlength="40" placeholder="Örn. Cuma Ligi">
-    <div class="lbl">Lig türü</div>
-    <div class="seg" id="lnMode"><button data-v="fun" class="on">Eğlencesine</button><button data-v="pool">Ödül havuzlu</button></div>
+    <!-- Ödül havuzlu lig kapalı (satın alınabilen tokenle ödül = Google Play kumar kuralı riski). Ligler yalnızca eğlencesine. -->
+    <div class="seg" id="lnMode" style="display:none"><button data-v="fun" class="on">Eğlencesine</button></div>
     <div id="lnPoolBox" style="display:none">
       <div class="lbl">Giriş ücreti (kişi başı token, havuza girer)</div>
       <input type="number" id="lnEntryIn" min="1" max="1000" value="10" inputmode="numeric">
@@ -1392,9 +1397,9 @@ async function dbDecide(it){
   if(!isEx(P))return {slot:it.slot,status:'typo',name:P.name,kisa,msg:'Bunu mu demek istedin?'};
   let codes=rtCodes(P.rt);
   if(!codes){const W=Object.keys(POSNAME).filter(c=>wdPos(P,c)===true);codes=W.length&&W.length<Object.keys(POSNAME).length?W:null;}
-  if(!codes||codes.includes(it.code))return {slot:it.slot,status:'ok',name:nm,kisa,msg:'Uygun',src:'db'};
-  if(MIRROR[it.code]&&codes.includes(MIRROR[it.code]))return {slot:it.slot,status:'ok',name:nm,kisa,pen:5,nat:MIRROR[it.code],msg:'Ters tarafta oynuyor. Gücü %5 düşük.',src:'db'};
-  return {slot:it.slot,status:'position',name:nm,kisa,alt:codes,msg:'',src:'db'};
+  if(!codes||codes.includes(it.code))return {slot:it.slot,status:'ok',name:nm,kisa,id:P.id,msg:'Uygun',src:'db'};
+  if(MIRROR[it.code]&&codes.includes(MIRROR[it.code]))return {slot:it.slot,status:'ok',name:nm,kisa,id:P.id,pen:5,nat:MIRROR[it.code],msg:'Ters tarafta oynuyor. Gücü %5 düşük.',src:'db'};
+  return {slot:it.slot,status:'position',name:nm,kisa,id:P.id,alt:codes,msg:'',src:'db'};
 }
 async function checkItems(items){
   if(isDemo())return demoCheck(items);
@@ -1470,12 +1475,12 @@ async function runQueue(t){
         else if(r.status==='ok'){
           const nm=knownNm(r,it.typed);
           if(dupOf(i,nm)){t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};}
-          else{t.players[i]=nm;t.chk[i]=r.pen?{v:nm,st:'ok',pen:r.pen,nat:r.nat||'',msg:String(r.msg)}:{v:nm,st:'ok',msg:String(r.msg||'Uygun')};}
+          else{t.players[i]=nm;t.chk[i]=r.pen?{v:nm,st:'ok',pen:r.pen,nat:r.nat||'',msg:String(r.msg),id:r.id||''}:{v:nm,st:'ok',msg:String(r.msg||'Uygun'),id:r.id||''};}
         }
         else if(r.status==='typo')t.chk[i]={v:it.typed,st:'typo',fix:r.name?knownNm(r,''):'',fixMsg:String(r.msg||'')};
         else if(r.status==='position'&&r.name){const nm=knownNm(r,it.typed),q=posPen(it.code,Array.isArray(r.alt)?r.alt.map(String):[]);
           if(dupOf(i,nm))t.chk[i]={v:it.typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};
-          else{t.players[i]=nm;t.chk[i]=q.p?{v:nm,st:'ok',pen:q.p,nat:q.nat,msg:penTxt(q)}:{v:nm,st:'ok',msg:'Uygun'};}}
+          else{t.players[i]=nm;t.chk[i]=q.p?{v:nm,st:'ok',pen:q.p,nat:q.nat,msg:penTxt(q),id:r.id||''}:{v:nm,st:'ok',msg:'Uygun',id:r.id||''};}}
         else{t.chk[i]={v:it.typed,st:'bad',msg:String(r.msg||'kurala uymuyor.'),alt:Array.isArray(r.alt)?r.alt.map(String):[],ok:r.status==='position'?knownNm(r,it.typed):''};}
         if(t===curTeam()&&$('build').classList.contains('on')){drawChk(i);if(i===sel&&edOpen()&&t.chk[i].st==='ok'){setSlotText(i,t.players[i]);closeEditor();}}
       }
@@ -1759,13 +1764,12 @@ Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
 "stats":{"possession":[55,45],"shots":[12,8],"on_target":[5,3],"corners":[6,2],"fouls":[10,13],"xg":[1.8,0.9]},
 "ratings":[{"team":0,"name":"oyuncu","score":8.4,"note":"kısa yorum"}]}
 "events" maçın 10-14 önemli anıdır (iki yarıya da yayılsın), dakika sırasıyla. Her takımın "goal" sayısı skordaki golüyle birebir aynı olmalı (penaltı atışları hariç). Kalan anlar kurtarış (save), az farkla kaçan şut (miss) ya da direk (post) olsun. "how" atağın nasıl geliştiğidir: orta (merkezden paslarla), kanat (kanattan orta), kontra (hızlı hücum), uzak (ceza sahası dışından şut), duran (korner), penalti. Atak tipini oyuncuların özelliklerine göre seç (ör. kafası iyi santrfor için kanat ortası, hızlı forvet için kontra). "story", "events" ile ve skorla tutarlı olsun, oyuncu adlarını kullan. "ratings" her takımdan en iyi 3 oyuncu (toplam 6), 10 üzerinden. "stats" skorla ve maçın gidişatıyla mantıklı olsun. Oyuncular o takımın kadrosundan olsun.`;
-    const r=await demoJudge(); // demo ve gerçek maç: yapay zekâsız formül
-    keepNames(r);
+    const r=S.mode==='async'?await srvJudge():await demoJudge(); // gerçek (hesaplı) maç: sonuç sunucuda hesaplanır; demo: telefonda
+    if(!r.server)keepNames(r);
     S.result=r;
     const w=r.winner===1?1:r.winner===0?0:(r.score&&r.score[1]>r.score[0]?1:0);
     r.winner=w;S.tally[w]++;
     if(S.mode==='online')netPublishResult(r);
-    if(S.mode==='async'){const sv=await asyncSave(r);if(sv)S.result=sv;}
     renderResult();
   }catch(e){
     S.result=null;
@@ -3039,7 +3043,8 @@ function accTabRender(){const r=accTab==='reg';$('accEmailBox').style.display=r?
 async function accSubmit(){
   const u=$('accUser').value.trim(),p=$('accPass').value;
   if(u.length<3){accMsg('accMsg','Kullanıcı adı en az 3 harf olmalı.',1);return;}
-  if(p.length<4){accMsg('accMsg','Şifre en az 4 karakter olmalı.',1);return;}
+  if(accTab==='reg'&&p.length<6){accMsg('accMsg','Şifre en az 6 karakter olmalı.',1);return;}
+  if(!p){accMsg('accMsg','Şifreni yaz.',1);return;}
   $('accGo').disabled=true;accMsg('accMsg','Bekle...');
   try{
     const j=accTab==='reg'?await rpc('kd_register',{p_username:u,p_password:p,p_email:$('accEmail').value.trim()||null}):await rpc('kd_login',{p_username:u,p_password:p});
@@ -3134,7 +3139,7 @@ function startInviteeBuild(m){
   clearInterval(draftT);draftT=setInterval(()=>{if(S.mode!=='async'||!S.asy||S.asy.role!=='invitee'||!$('build').classList.contains('on')){clearInterval(draftT);return;}
     const t=S.teams[1];LS.set(DRAFT(m.id),JSON.stringify({form:t.form,players:t.players}));},1500);
 }
-const teamJSON=t=>({name:t.name,form:t.form,players:t.players.map(x=>String(x||'').trim()),pen:t.players.map((_,i)=>penOf(t,i)||0)});
+const teamJSON=t=>({name:t.name,form:t.form,players:t.players.map(x=>String(x||'').trim()),pen:t.players.map((_,i)=>penOf(t,i)||0),ids:t.players.map((_,i)=>{const c=t.chk&&t.chk[i];return c&&c.st==='ok'&&c.id?String(c.id):'';})});
 function asyTeam(tj,name){const t=newTeam(name);if(tj&&FORMS[tj.form])t.form=tj.form;const P=(tj&&Array.isArray(tj.players)?tj.players:[]).map(x=>String(x||''));t.players=P.concat(Array(11).fill('')).slice(0,11);t.chk=null;t.pen=Array.isArray(tj&&tj.pen)?tj.pen.slice(0,11):[];return t;}
 function matchTeams(m){const inv=m.role==='inviter'?m.me:m.opponent,ee=m.role==='inviter'?m.opponent:m.me;
   S.teams=[asyTeam(m.inviter_team,inv.username),asyTeam(m.invitee_team,ee.username)];setTeamLook(inv,ee);}
@@ -3517,9 +3522,17 @@ var oppPollT=0;
 function oppPoll(m){clearInterval(oppPollT);if(!m||!m.random||m.opponent)return;
   oppPollT=setInterval(async()=>{if(!$('build').classList.contains('on')||!S.asy||!S.asy.view||S.asy.view.id!==m.id){clearInterval(oppPollT);return;}
     try{const v=await rpc('kd_get_match',{p_token:ACC.token,p_id:m.id});if(v&&v.opponent){clearInterval(oppPollT);S.asy.view.opponent=v.opponent;S.teams[0].name=v.opponent.username;toastMsg('Rakibin bulundu: '+v.opponent.username+'. O da aynı soruyla kuruyor.');}}catch(e){}},8000);}
-async function asyncSave(r){
-  const m=S.asy&&S.asy.view;if(!m)return null;
-  try{const v=await rpc('kd_save_result',{p_token:ACC.token,p_id:m.id,p_result:r});S.asy.view=v;if(v&&v.status==='done')await rpc('kd_mark_seen',{p_token:ACC.token,p_id:m.id}).catch(()=>{});accLoad();return v&&v.result?v.result:null;}catch(e){return null;}
+// hesaplı maçın sonucu sunucuda hesaplanır ve kaydedilir (api/judge.js); telefon sonucu kendisi yazamaz
+async function srvJudge(){
+  const m=S.asy&&S.asy.view;if(!m)throw new Error('Maç bulunamadı.');
+  let r,j={};
+  for(let k=0;k<2;k++){try{r=await fetch('/api/judge',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:ACC.token,id:m.id})});j=await r.json().catch(()=>({}));}
+    catch(e){throw new Error('İnternet bağlantısı yok gibi görünüyor.');}
+    if(r.ok||r.status<500)break;await new Promise(x=>setTimeout(x,1500));}
+  if(!r.ok)throw new Error(j.error||('Sunucu hatası '+r.status));
+  const v=j.view;if(!v||!v.result)throw new Error('Sonuç henüz hazır değil, biraz sonra tekrar dene.');
+  S.asy.view=v;rpc('kd_mark_seen',{p_token:ACC.token,p_id:m.id}).catch(()=>{});accLoad();
+  return JSON.parse(JSON.stringify(v.result));
 }
 function watchMatch(m){markSeen(m.id);S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S.tally=[0,0,0];matchTeams(m);S.result=m.result;renderResult();}
 // =====================================================================
@@ -3547,7 +3560,10 @@ function premRender(){const el=$('mktPrem');if(!el)return;const u=premUntil();
   el.innerHTML=(u?`<div class="mrow"><span class="ico">⭐</span><div><b>Premium aktif</b><small>Bitiş: ${d}</small></div></div>`:'')+
     PREMIUM.plans.map(pl=>`<div class="mrow"><span class="ico">⭐</span><div><b>Premium · ${pl.ad}</b><small>${u?'Süren üstüne eklenir':`Her gün ${PREMIUM.gift} hediye token (normalde ${PREMIUM.normal})`}</small></div><button class="sm" data-prem="${pl.id}">${premPrice(pl)}</button></div>`).join('');
   el.querySelectorAll('[data-prem]').forEach(b=>b.onclick=()=>buyPremium(b.dataset.prem));}
-function buyPremium(id){const pl=PREMIUM.plans.find(x=>x.id===id);if(!pl)return;
+// Gerçek ödeme (Google Play Faturalandırma) bağlanana kadar satın alma kapalı: eski deneme satın alma bedava token/premium veriyordu.
+const PAY_ON=false;
+function paySoon(ic){ovl(`<div style="font-size:48px">${ic}</div><h2>Çok yakında</h2><p style="color:var(--mute)">Satın alma, oyun Google Play'e çıkınca açılacak.<br>Şimdilik video izleyerek token kazanabilirsin.</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;}
+function buyPremium(id){const pl=PREMIUM.plans.find(x=>x.id===id);if(!pl)return;if(!PAY_ON){paySoon('⭐');return;}
   ovl(`<div style="font-size:48px">⭐</div><h2>Premium · ${pl.ad} · ${premPrice(pl)}</h2><p style="color:var(--mute)">${pl.sure} boyunca her gün <b>${PREMIUM.gift} hediye token</b>.<br>Bugünkü hediyen de hemen ${PREMIUM.gift}'ye tamamlanır.</p><p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
   $('buyNo').onclick=ovlClose;
   $('buyOk').onclick=async()=>{$('buyOk').disabled=true;$('buyOk').textContent='Bekle...';
@@ -3621,7 +3637,7 @@ async function watchAd(done){
 }
 // token paketi satın alma (DENEME: gerçek para çekilmez)
 function buyPack(id){
-  const it=mktList().flatMap(g=>g.items).find(x=>x.id===id);if(!it)return;
+  const it=mktList().flatMap(g=>g.items).find(x=>x.id===id);if(!it)return;if(!PAY_ON){paySoon('<i class="tok"></i>');return;}
   ovl(`<div style="font-size:48px"><i class="tok"></i></div><h2>${it.tok} token · ${priceTxt(it)}</h2>${it.bonus?`<p><span class="bonusTag">+${it.bonus} bonus</span></p>`:''}<p style="color:var(--mute)"><span class="demoTag">DENEME</span><br>Bu bir deneme satın almadır, <b>gerçek para çekilmez</b>. Oyun Google Play'e çıkınca burada gerçek ödeme ekranı açılacak.</p><button id="buyOk" style="width:100%">Satın al (deneme)</button><button class="ghost" id="buyNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
   $('buyNo').onclick=ovlClose;
   $('buyOk').onclick=async()=>{$('buyOk').disabled=true;$('buyOk').textContent='Bekle...';
@@ -3684,7 +3700,7 @@ function jkGo(){
     t.jk=jkUsed(t)+1;{const k=jkKey();if(k)LS.set(k,String(t.jk));}
     rtSave(z.P,[z.nm,z.P.name]);
     t.players[i]=z.nm;
-    t.chk[i]=z.p?{v:z.nm,st:'ok',pen:z.p,nat:z.nat,msg:'🃏 Joker. Ters tarafta oynuyor. Gücü %5 düşük.',jk:1}:{v:z.nm,st:'ok',msg:'🃏 Joker ile eklendi',jk:1};
+    t.chk[i]=z.p?{v:z.nm,st:'ok',pen:z.p,nat:z.nat,msg:'🃏 Joker. Ters tarafta oynuyor. Gücü %5 düşük.',jk:1,id:z.P.id||''}:{v:z.nm,st:'ok',msg:'🃏 Joker ile eklendi',jk:1,id:z.P.id||''};
     ovlClose();
     if(t===curTeam()&&$('build').classList.contains('on')){setSlotText(i,z.nm);drawChk(i);closeEditor();renderBuildPitch();}
     if(typeof kdSaveDraft==='function')kdSaveDraft();
@@ -3706,6 +3722,18 @@ function accInit(){
   ['accUser','accPass','accEmail'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accSubmit();}}));
   seg($('kitSeg'),v=>{PROF.kit=v+'_'+parseKit(PROF.kit).c2n;profRender();});
   $('profSave').onclick=profSave;$('profBack').onclick=()=>{show('setup');renderSetup();};
+  // Hesabımı sil (Google Play kuralı): kullanıcı adını yazarak onaylar; ad, e-posta, şifre, oturumlar ve arkadaşlıklar silinir
+  $('profDel').onclick=()=>{if(!ACC.me)return;
+    ovl(`<div style="font-size:46px">🗑️</div><h2>Hesabını sil</h2><div class="warnBox">• Kullanıcı adın, e-postan, şifren, arkadaşlıkların ve tokenlerin silinir. Bu işlem <b>geri alınamaz</b>.<br>• Eski maçlarda adın yerine "silinmiş oyuncu" görünür.<br>• Premium süren varsa iade edilmez.</div>
+      <div class="lbl">Onaylamak için kullanıcı adını yaz: <b>${esc(ACC.me.username)}</b></div><input type="text" id="delIn" maxlength="20" autocapitalize="off" spellcheck="false"><div id="delMsg" class="lbl"></div>
+      <button id="delOk" style="width:100%;margin-top:8px;background:#c62828">Hesabımı kalıcı olarak sil</button><button class="ghost" id="delNo" style="width:100%;margin-top:8px">Vazgeç</button>`);
+    $('delNo').onclick=ovlClose;
+    $('delOk').onclick=async()=>{const b=$('delOk');b.disabled=true;
+      try{await rpc('kd_delete_account',{p_token:ACC.token,p_confirm:$('delIn').value});}
+      catch(e){b.disabled=false;$('delMsg').innerHTML=`<span style="color:#ff8a80">${esc(e.message)}</span>`;return;}
+      ACC.token='';ACC.me=null;WAL=null;ACC.list=[];LS.set('kd-tok','');
+      ovl(`<div style="font-size:50px">👋</div><h2>Hesabın silindi</h2><p style="color:var(--mute)">İstersen misafir olarak oynamaya devam edebilirsin.</p><button id="ovX" style="width:100%">Tamam</button>`);
+      $('ovX').onclick=()=>{ovlClose();show('setup');renderSetup();accRender();};};};
   $('profOut').onclick=async()=>{try{await rpc('kd_logout',{p_token:ACC.token});}catch(e){}ACC.token='';ACC.me=null;WAL=null;ACC.list=[];LS.set('kd-tok','');show('setup');renderSetup();};
   $('invUser').addEventListener('input',invSearch);
   seg($('invTime'),v=>{INV.time=+v;});
@@ -3728,6 +3756,52 @@ function accInit(){
   setInterval(()=>{if(ACC.me&&$('setup').classList.contains('on'))accLoad();},20000);
 }
 accInit();
+// ilk açılışta kısa "nasıl oynanır" (bir kez gösterilir; menüdeki "Nasıl oynanır?" bölümünde hep durur)
+if(!LS.get('kd-intro1'))setTimeout(()=>{if(LS.get('kd-intro1')||$('ovl').classList.contains('on')||!$('setup').classList.contains('on'))return;LS.set('kd-intro1','1');
+  ovl(`<div style="font-size:50px">⚽</div><h2>Hoş geldin!</h2><div style="text-align:left;color:var(--mute);font-size:14px">
+    <p>⚽ Her maçta bir soru çıkar, örneğin "2000 sonrası Beşiktaş'ta oynamış futbolcular".</p>
+    <p>📝 4-4-2, 4-3-3 ya da 4-2-3-1 dizilişini seç ve her mevkiye soruya uyan bir futbolcu yaz.</p>
+    <p>🏆 İki kadro da bitince maç, oyuncuların gücüne ve kadronun dengesine göre oynanır. Sonucu sunucu hesaplar, kimse değiştiremez.</p></div>
+    <p style="color:var(--mute);font-size:13px">İlk maçın için "Demo" ile bilgisayara karşı ücretsiz dene.</p>
+    <button id="ovX" style="width:100%">Başla</button><p style="margin-top:10px;font-size:12px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>`);
+  $('ovX').onclick=ovlClose;},1400);
+// ---- SUNUCU HAKEMİ (lib/hakem.mjs bu bloğu sunucuda ekransız çalıştırır)
+// Gerçek maçların sonucu artık telefonda değil sunucuda hesaplanır; telefonun gönderdiği kontrol sonuçlarına güvenilmez:
+// her isim soruya ve mevkiye göre sunucuda yeniden kontrol edilir, sonra aynı maç formülü (demoJudge) çalışır.
+async function srvSlot(code,typed,id){
+  if(id){const L=await wdGet(bareNm(typed));if(L===null)throw new Error('Oyuncu verisine ulaşılamadı.');const P=L.find(x=>x&&x.id===id);
+    if(P){const Lt=kisitLetter(S.kisit);
+      if((Lt&&!wdLetter(P,'',Lt))||wdRule(P,typed)===false)return {v:typed,st:'bad',msg:'Kariyer kaydına göre bu kısıta uymuyor.'};
+      rtSave(P,[typed,P.name]);
+      let codes=rtCodes(P.rt);if(!codes){const W=Object.keys(POSNAME).filter(c=>wdPos(P,c)===true);codes=W.length&&W.length<Object.keys(POSNAME).length?W:null;}
+      if(!codes||codes.includes(code))return {v:typed,st:'ok',msg:'Uygun',id};
+      if(MIRROR[code]&&codes.includes(MIRROR[code]))return {v:typed,st:'ok',pen:5,nat:MIRROR[code],msg:'Ters tarafta oynuyor. Gücü %5 düşük.',id};
+      const q=posPen(code,codes);return q.p?{v:typed,st:'ok',pen:q.p,nat:q.nat,msg:penTxt(q),id}:{v:typed,st:'ok',msg:'Uygun',id};}}
+  const r=await dbDecide({slot:0,code,typed});
+  if(r.status==='err')throw new Error('Oyuncu verisine ulaşılamadı.');
+  if(r.status==='ok'&&r.name&&(sameName(typed,String(r.name))||(r.kisa&&sameName(typed,String(r.kisa))))){const nm=knownNm(r,typed);
+    return r.pen?{v:nm,st:'ok',pen:r.pen,nat:r.nat||'',msg:String(r.msg)}:{v:nm,st:'ok',msg:'Uygun'};}
+  if(r.status==='position'&&r.name){const nm=knownNm(r,typed),q=posPen(code,Array.isArray(r.alt)?r.alt.map(String):[]);
+    return q.p?{v:nm,st:'ok',pen:q.p,nat:q.nat,msg:penTxt(q)}:{v:nm,st:'ok',msg:'Uygun'};}
+  return {v:typed,st:'bad',msg:String(r.msg||'kurala uymuyor.')};
+}
+async function serverJudge(m){
+  S.mode='async';S.asy={role:'inviter',random:!!m.random,view:{id:m.id,random:!!m.random}};S.kisit=String(m.kisit||'');S.tally=[0,0,0];
+  const T=[asyTeam(m.inviter_team,m.inviter_name||'Takım 1'),asyTeam(m.invitee_team,m.invitee_name||'Takım 2')];
+  for(let k=0;k<2;k++){const t=T[k],tj=k?m.invitee_team:m.inviter_team,ids=Array.isArray(tj&&tj.ids)?tj.ids:[];
+    t.chk=Array(11).fill(null);t.pen=[];const seen=new Set();
+    for(let i=0;i<11;i++){const typed=String(t.players[i]||'').trim().slice(0,80);if(!typed){t.players[i]='';continue;}
+      let c=await srvSlot(FORMS[t.form][i][0],typed,String(ids[i]||''));
+      if(c.st==='ok'){const n=normN(bareNm(c.v));if(seen.has(n))c={v:typed,st:'bad',msg:'bu oyuncu kadronda zaten var.'};else{seen.add(n);t.players[i]=c.v;}}
+      t.chk[i]=c;}
+    FORMS[t.form].forEach((_,i)=>pivFix(t,i));}
+  S.teams=T;
+  const r=await demoJudge();keepNames(r);
+  r.winner=r.winner===1?1:r.winner===0?0:(r.score&&r.score[1]>r.score[0]?1:0);
+  r.server=1;r.checks=T.map(t=>t.chk.map(c=>c?{st:c.st,pen:c.pen||0,msg:c.st==='ok'?'':c.msg}:null));
+  return r;
+}
+window.KD_ENGINE=()=>({serverJudge});
 // İngiltere sürümü + dil düğmesi (uk.js): oyunun iç değişkenlerine erişebilsin diye bu bloğun içinde çalıştırılır
 if(typeof window.KD_UK_INIT==='function'){try{eval('('+window.KD_UK_INIT.toString()+')()');}catch(e){console.error('uk.js',e);}}
 }
