@@ -333,6 +333,14 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .przRow input{text-align:center;padding:8px}
 .przBar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 #lnEntryIn{width:100%;text-align:center}
+.supWrap{margin:6px 0 14px}
+.faq details{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin:8px 0}
+.faq summary{cursor:pointer;font-weight:700}
+.faq details p{margin:8px 0 2px;color:var(--mute);font-size:14px;line-height:1.5}
+#supMsg{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
+.refCode{text-align:center;background:linear-gradient(135deg,rgba(242,201,76,.16),rgba(242,201,76,.04));border:1.5px dashed rgba(242,201,76,.6);border-radius:14px;padding:12px;margin:10px 0}
+.refCode b{display:block;font:800 30px/1.1 'Saira Condensed',sans-serif;letter-spacing:.04em;color:#f2c94c;word-break:break-all}
+.refStat{display:flex;gap:8px;margin:10px 0}.refStat div{flex:1;text-align:center;background:var(--bg2);border-radius:12px;padding:8px}.refStat b{display:block;font-size:22px}.refStat small{color:var(--mute)}
 .warnBox{background:rgba(255,183,77,.1);border:1px solid rgba(255,183,77,.45);border-radius:12px;padding:10px 12px;font-size:14px;text-align:left;margin:10px 0}
 
 #notifBox:empty{display:none}
@@ -479,6 +487,8 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
   </div>
 
 
+  <div class="lgWrap supWrap"><button id="refBtn" class="lgBtn">🎁 Davet et, token kazan</button><button id="supBtn" class="lgBtn alt">💬 Destek</button></div>
+
   <details class="card">
     <summary>Nasıl oynanır?</summary>
     <p>Bu oyun bir futbol bilgi yarışmasıdır. Puanı futbolcuları bilmek getirir; maç da bilgi yarışmasının sonucunu eğlenceli şekilde göstermek için oynanır.</p>
@@ -542,8 +552,46 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <button id="profSave" style="width:100%;margin-top:10px">Kaydet</button>
     <button class="ghost" id="profBack" style="width:100%;margin-top:8px">Geri</button>
     <button class="ghost" id="profOut" style="width:100%;margin-top:8px">Çıkış yap</button>
+    <button class="ghost" id="profSup" style="width:100%;margin-top:8px">💬 Destek</button>
     <p style="text-align:center;margin-top:14px;font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
     <button class="ghost" id="profDel" style="width:100%;margin-top:4px;color:#ff8a80;border-color:rgba(255,138,128,.4)">Hesabımı sil</button>
+  </div>
+</section>
+
+<!-- JETON ÖDÜLLÜ DAVET -->
+<section id="ref" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:4px">🎁 Arkadaşını davet et</h2>
+    <p class="lbl" style="text-align:center;margin-top:0">Arkadaşların oyuna gelsin, ikiniz de token kazanın.</p>
+    <div id="refBody"><p class="lbl">Yükleniyor...</p></div>
+    <button class="ghost" id="refBack" style="width:100%;margin-top:12px">Geri</button>
+  </div>
+</section>
+
+<!-- DESTEK -->
+<section id="sup" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:6px">💬 Destek</h2>
+    <div class="lbl">Sık sorulan sorular</div>
+    <div id="supFaq" class="faq"></div>
+  </div>
+  <div class="card" id="supFormCard">
+    <h3>Bize yaz</h3>
+    <p class="tokNote" style="margin-top:4px">Bir hata mı buldun, bir fikrin mi var? Mesajını oyunun ekibi okur.</p>
+    <div class="lbl">Konu</div>
+    <div class="seg" id="supKind"><button data-v="hata" class="on">🐞 Hata</button><button data-v="oneri">💡 Öneri</button><button data-v="soru">❓ Soru</button><button data-v="diger">Diğer</button></div>
+    <div class="lbl">Mesajın</div>
+    <textarea id="supMsg" maxlength="2000" rows="5" placeholder="Ne oldu, nerede oldu? Ne kadar ayrıntı yazarsan o kadar hızlı çözeriz."></textarea>
+    <div class="lbl">Sana dönmemizi istersen e-posta adresin (isteğe bağlı)</div>
+    <input type="email" id="supContact" maxlength="120" autocomplete="email">
+    <div id="supOut" class="lbl"></div>
+    <button id="supSend" style="width:100%;margin-top:10px">Gönder</button>
+  </div>
+  <div class="card">
+    <h3>Bize ulaş</h3>
+    <p id="supMailP" style="margin-top:6px">E-posta: <span id="supMail"></span></p>
+    <p style="font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
+    <button class="ghost" id="supBack" style="width:100%;margin-top:8px">Geri</button>
   </div>
 </section>
 
@@ -589,6 +637,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div id="mktWal"></div>
     <div class="lbl" style="margin-top:16px">Ücretsiz token</div>
     <div class="mrow"><span class="ico">🎬</span><div><b>Video izle, 2 token kazan</b><small id="mktAdInfo">Video tokenleri kalıcıdır, ertesi güne geçer.</small></div><button class="sm" id="mktAd">İzle</button></div>
+    <div class="mrow" id="mktRefRow" style="margin-top:8px"><span class="ico">🎁</span><div><b>Arkadaşını davet et, 10 token kazan</b><small>Arkadaşın ilk maçını oynayınca token hesabına geçer.</small></div><button class="sm" id="mktRef">Davet et</button></div>
     <div class="lbl" style="margin-top:16px">Premium <span class="demoTag">DENEME</span></div>
     <div id="mktPrem" class="mlist"></div>
     <div class="lbl" style="margin-top:16px">Token paketleri <span class="demoTag">DENEME</span></div>
@@ -2727,7 +2776,7 @@ $('againBtn').onclick=()=>S.mode==='online'?hostRound():startRound();
 
 // ---- ÜST ÇUBUK: her ekranda görünür Geri / Ana menü
 const NAVMAP={acc:['accBack'],prof:['profBack'],inv:['invBack'],invOpen:['ioBack'],lig:['ligBack'],lgs:['lgsBack'],bitti:['dnBack'],sent:['sentHome'],
-  mkt:['mktBack','← Geri'],frd:['frBack','← Geri'],lgNew:['lnBack','← Liglerim'],lgV:['lgVBack','← Liglerim'],lobby:['lobLeave','← Odadan çık',1],result:['homeBtn'],handoff:[null]};
+  mkt:['mktBack','← Geri'],frd:['frBack','← Geri'],ref:['refBack','← Geri'],sup:['supBack','← Geri'],lgNew:['lnBack','← Liglerim'],lgV:['lgVBack','← Liglerim'],lobby:['lobLeave','← Odadan çık',1],result:['homeBtn'],handoff:[null]};
 function navHome(){const cur=(document.querySelector('.screen.on')||{}).id;
   if(cur==='result'){$('homeBtn').click();return;}if(cur==='lobby'){$('lobLeave').click();return;}
   show('setup');renderSetup();try{if(typeof accLoad==='function'&&ACC&&ACC.me)accLoad();}catch(e){}}
@@ -3029,7 +3078,7 @@ function renderAsyncBox(){
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));
 }
 async function accLoad(){
-  if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();
+  if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();refAuto();
   try{ACC.list=kdMergeSeen(await rpc('kd_my_matches',{p_token:ACC.token})||[]);ACC.err='';kdInvCheck();kdBellListen();setTimeout(kdSettle,1500);
     // açılışta sıra bizdeyse doğrudan davetli maç bölümünü göster
     if(!ACC.shownOnce){ACC.shownOnce=1;const TL=myTurnList();if(TL.length&&$('setup').classList.contains('on')&&S.mode!=='async'&&S.mode!=='random'){selectMode(TL.some(m=>!m.random)?'async':'random');}}}
@@ -3717,7 +3766,7 @@ function homeMode(){return S.mode==='random'||isRnd()?'random':'async';}
 
 // ---- başlangıç
 function accInit(){
-  lgInit();
+  lgInit();refSupInit();
   if(!HAS_ACC){accRender();return;}
   $('accBack').onclick=()=>{show('setup');renderSetup();};
   seg($('accSeg'),v=>{accTab=v;accTabRender();accMsg('accMsg','');});
@@ -3757,6 +3806,103 @@ function accInit(){
   else if(ACC.pendingOpen){selectMode(homeMode());openAcc('login');}
   accRender();
 }
+// =====================================================================
+// JETON ÖDÜLLÜ DAVET + DESTEK
+// - Davet kodu = kullanıcı adı. Link: <site>/?davet=<kullanıcı adı>. Linkle gelenin kodu telefona not edilir
+//   (kd-ref) ve hesabına giriş yapınca otomatik kaydedilir; ayrıca ilk 3 gün içinde elle girilebilir.
+// - Ödül sunucuda verilir (supabase/destek-davet-kurulum.sql): yeni oyuncu ilk gerçek maçını bitirince
+//   davet eden +10, yeni gelen +5 kalıcı token. Rakamlar SQL'deki kd_ref_rules'ta.
+// - Destek: sık sorulan sorular + "Bize yaz" formu (kd_feedback tablosuna kaydedilir).
+// =====================================================================
+var DESTEK_EPOSTA=''; // destek e-postası belli olunca buraya yazılacak (ör. 'destek@ornek.com')
+var REF={back:'setup',info:null,auto:0,busy:0};
+var SUP={back:'setup',kind:'hata'};
+function refLink(code){return location.origin+'/?davet='+encodeURIComponent(code);}
+function refSupInit(){
+  // davet linkiyle gelindiyse kodu not et, adres çubuğundan sil
+  try{const q=new URLSearchParams(location.search),d=q.get('davet');
+    if(d!==null){const c=d.trim().replace(/^@/,'');
+      if(/^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,20}$/.test(c)){LS.set('kd-ref',c);
+        if(HAS_ACC&&!LS.get('kd-tok'))setTimeout(()=>{if(!ACC.me&&typeof toastMsg==='function')toastMsg(kdT(`🎁 ${c} seni davet etti! Kayıt olup ilk maçını oynayınca 5 token hediye.`));},1500);}
+      q.delete('davet');const rest=q.toString();history.replaceState(null,'',location.pathname+(rest?'?'+rest:''));}}catch(e){}
+  $('supBtn').onclick=()=>supOpen('setup');
+  $('supBack').onclick=()=>{const b=SUP.back;if(b==='prof'){openProfile();return;}show('setup');renderSetup();};
+  $('profSup').onclick=()=>supOpen('prof');
+  seg($('supKind'),v=>{SUP.kind=v;});
+  $('supSend').onclick=supSend;
+  if(HAS_ACC){$('refBtn').onclick=()=>refOpen('setup');$('mktRef').onclick=()=>refOpen('mkt');
+    $('refBack').onclick=()=>{if(REF.back==='mkt'){openMarket(MKT.back||'setup');return;}show('setup');renderSetup();};}
+  else{$('refBtn').remove();const r=$('mktRefRow');if(r)r.remove();}
+}
+// ---- davet ekranı
+async function refOpen(back){REF.back=back||'setup';show('ref');
+  if(!ACC.me){$('refBody').innerHTML=`<div class="warnBox">Arkadaşını davet etmek için bir hesabın olmalı.</div><p style="color:var(--mute)">Arkadaşın senin linkinle gelip kayıt olur ve ilk maçını oynarsa sen 10 token, o 5 token kazanır.</p><button id="refIn" style="width:100%">Giriş yap / Kayıt ol</button>`;
+    $('refIn').onclick=()=>openAcc('reg');return;}
+  if(!REF.info)$('refBody').innerHTML='<p class="lbl">Yükleniyor...</p>';else refRender();
+  try{REF.info=await rpc('kd_ref_info',{p_token:ACC.token});refSeen(REF.info);refRender();}
+  catch(e){$('refBody').innerHTML=`<p class="lbl" style="color:#ff8a80">${esc(e.message)}</p>`;}
+}
+function refRender(){const I=REF.info;if(!I||!$('ref').classList.contains('on'))return;const R=I.rules||{inviter:10,newcomer:5,daily:3,total:30,days:3};
+  const st=x=>x.status==='odendi'?`<span style="color:#3fcf6b">+${R.inviter} token ✓</span>`:x.status==='bekliyor'?'İlk maçını bekliyor':
+    x.reason==='ayni_ag'?'Ödül yok (aynı internet bağlantısı)':x.reason==='toplam_sinir'?'Ödül yok (sınıra ulaştın)':'Ödül yok';
+  let h=`<div class="refCode"><small class="lbl" style="margin:0">Davet kodun</small><b>${esc(I.code)}</b></div>
+    <div class="row" style="gap:8px"><button id="refShare" style="flex:1">📤 Linki paylaş</button><button id="refWa" class="ghost" style="flex:1">WhatsApp</button></div>
+    <button id="refCopy" class="ghost" style="width:100%;margin-top:8px">📋 Linki kopyala</button><div id="refMsg" class="lbl"></div>
+    <div class="refStat"><div><b>${I.paid}</b><small>Gelen arkadaş</small></div><div><b>${I.earned}</b><small>Kazandığın token</small></div></div>
+    <p class="tokNote">• Arkadaşın senin linkinle gelip kayıt olur ya da kayıt olduktan sonraki ${R.days} gün içinde kodunu girer.<br>• Arkadaşın ilk maçını bitirince sen ${R.inviter} token, o ${R.newcomer} token kazanır. Bu tokenler kalıcıdır.<br>• Günde en çok ${R.daily}, toplamda en çok ${R.total} arkadaş ödül getirir.<br>• Aynı internet bağlantısından açılan hesaplar ödül getirmez.</p>`;
+  if(I.list&&I.list.length)h+=`<div class="lbl" style="margin-top:12px">Davet ettiklerin</div><div class="mlist">`+I.list.map(x=>`<div class="mrow">${shirtSVG(x,30)}<div><b>${esc(x.username)}</b></div><small>${st(x)}</small></div>`).join('')+`</div>`;
+  if(I.mine)h+=`<p class="tokNote" style="margin-top:12px">${esc(`🤝 Seni ${I.mine.username} davet etti.`)}<br>${I.mine.status==='odendi'?'Hoş geldin hediyen verildi ✓':I.mine.status==='bekliyor'?`İlk maçını bitirince ${R.newcomer} token kazanacaksın.`:''}</p>`;
+  else if(I.can_claim)h+=`<div class="lbl" style="margin-top:14px">Seni biri mi davet etti? Kodunu yaz</div><div class="frAdd"><input type="text" id="refIn2" maxlength="21" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Arkadaşının kullanıcı adı"><button id="refClaim" class="sm">Kullan</button></div><div id="refCMsg" class="lbl"></div>`;
+  $('refBody').innerHTML=h;
+  const url=refLink(I.code),txt=kdT(`⚽ Kadro Düellosu'nu dene! Futbol bilgini konuştur, kadronu kur, maçı kazan. Bu linkle kayıt olup ilk maçını oynarsan 5 token hediye: ${url}`);
+  $('refWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(`⚽ Kadro Düellosu'nu dene! Futbol bilgini konuştur, kadronu kur, maçı kazan. Bu linkle kayıt olup ilk maçını oynarsan 5 token hediye: ${url}`),'_blank');
+  const copy=async()=>{try{await navigator.clipboard.writeText(txt);accMsg('refMsg','Kopyalandı ✓ Arkadaşına yapıştırıp gönder.');}catch(e){accMsg('refMsg',url);}};
+  $('refCopy').onclick=copy;
+  $('refShare').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Kadro Düellosu',text:txt});}catch(e){}}else copy();};
+  if($('refClaim')){const go=async()=>{const c=$('refIn2').value.trim();if(!c){accMsg('refCMsg','Davet kodunu yaz.',1);return;}$('refClaim').disabled=true;
+      try{REF.info=await rpc('kd_ref_claim',{p_token:ACC.token,p_code:c});LS.set('kd-ref','');refRender();toastMsg(kdT(`Davet kodu kaydedildi ✓ İlk maçını bitirince ${R.newcomer} token kazanacaksın.`));}
+      catch(e){accMsg('refCMsg',e.message,1);$('refClaim').disabled=false;}};
+    $('refClaim').onclick=go;$('refIn2').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go();}});}
+}
+// yeni ödül geldiyse bir kez haber ver
+function refSeen(I){if(!I||!ACC.me)return;const k='kd-ref-paid-'+ACC.me.id,old=+(LS.get(k)||0);LS.set(k,String(I.paid));
+  if(I.paid>old&&LS.get(k+'-init')){const n=I.paid-old,t=n*((I.rules&&I.rules.inviter)||10);toastMsg(kdT(`🎁 Davet ettiğin ${n} arkadaşın ilk maçını oynadı: +${t} token!`));walLoad();}
+  LS.set(k+'-init','1');}
+// girişten sonra: linkle gelinmişse kodu kaydet; davet ödülü geldiyse haber ver (uygulama açılışında bir kez)
+async function refAuto(){if(!HAS_ACC||!ACC.me||REF.auto===ACC.me.id)return;REF.auto=ACC.me.id;
+  const c=LS.get('kd-ref');
+  if(c){LS.set('kd-ref','');if(normN(c)!==normN(ACC.me.username)){
+    try{REF.info=await rpc('kd_ref_claim',{p_token:ACC.token,p_code:c});
+      toastMsg(kdT(`🤝 ${c} seni davet etti. İlk maçını bitirince ${(REF.info.rules&&REF.info.rules.newcomer)||5} token kazanacaksın.`));return;}catch(e){}}}
+  try{const I=await rpc('kd_ref_info',{p_token:ACC.token});REF.info=I;refSeen(I);}catch(e){}
+}
+// ---- destek ekranı
+function supFaqList(){const uk=window.KD_REGION==='uk';return [
+  ['Oyun nasıl oynanır?','Her maçta bir soru çıkar. Dizilişini seçer, her mevkiye soruya uyan bir futbolcu yazarsın. İki kadro da bitince maç oynanır; futbolcuları daha iyi bilen ve kadrosunu daha dengeli kuran kazanır.'],
+  ['Token nedir, nasıl kazanırım?','Maç oynamak token ister. Her gün 10 hediye token gelir; kullanılmayan hediye tokenler gece 00:00\'da yenilenir. Video izleyerek ve arkadaşlarını davet ederek kalıcı token kazanabilirsin. Maç daveti göndermek 2, Tek Kişilik maç 1 token; gelen daveti kabul etmek ücretsiz.'],
+  ['Arkadaşımı davet edince ne kazanırım?','Ana menüdeki "Davet et, token kazan" bölümünden linkini paylaş. Arkadaşın linkle kayıt olup ilk maçını bitirince sen 10, o 5 token kazanır.'],
+  ['Maçın sonucunu kim belirliyor?','Sonucu sunucumuz hesaplar, kimse değiştiremez. Oyuncuların gücü, mevkilerine uygunluğu ve kadronun dengesi belirleyicidir; küçük bir şans payı da vardır.'],
+  ['Yazdığım futbolcu neden kabul edilmedi?','Her isim oyuncu veritabanında soruya göre kontrol edilir. Futbolcu soruya uymuyorsa kadroya girmez; yanlış yazdıysan doğrusu önerilir. Haklı olduğunu düşünüyorsan aşağıdan "Hata" seçip futbolcunun adını ve soruyu yaz, kontrol edelim.'],
+  ['Bir futbolcunun gücü yanlış görünüyor.','Puanlar büyük bir futbolcu veritabanından hesaplanır, bazen hata olabilir. Aşağıdan bize futbolcunun adını ve olması gereken puanı yaz, düzeltelim.'],
+  ['Puanım (rating) nasıl değişir?','Tek Kişilik maçlarda kazanınca puanın artar, kaybedince düşer. Güçlü rakibi yenmek daha çok puan getirir. Herkes 1000 puanla başlar.'],
+  ['Ligde maçımı oynamazsam ne olur?','Lig maçının süresi içinde kadronu kurmazsan maçı 3-0 hükmen kaybedersin. Rakibin de kurmazsa ikiniz de puan alamazsınız.'],
+  [uk?'Neden sadece İngiltere sürümünü görüyorum?':'Neden Türkiye sürümünü görüyorum?','Oyunun sürümü bulunduğun ülkeye göre otomatik seçilir. Türkiye ve İngiltere sürümlerindeki oyuncular birbiriyle eşleşmez.'],
+  ['Şifremi unuttum, ne yapmalıyım?','Aşağıdan "Soru" seçip kullanıcı adını ve hesabına yazdığın e-postayı bize yaz, yardımcı olalım.'],
+  ['Hesabımı nasıl silerim?','Profil ekranının en altındaki "Hesabımı sil" düğmesiyle hesabını kalıcı olarak silebilirsin.']];}
+function supOpen(back){SUP.back=back||'setup';
+  $('supFaq').innerHTML=supFaqList().map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  $('supFormCard').style.display=HAS_ACC?'':'none';
+  $('supMail').innerHTML=DESTEK_EPOSTA?`<a href="mailto:${esc(DESTEK_EPOSTA)}" style="color:inherit"><b>${esc(DESTEK_EPOSTA)}</b></a>`:'<span style="color:var(--mute)">Yakında eklenecek. Şimdilik "Bize yaz" bölümünü kullan.</span>';
+  if(ACC.me&&ACC.me.email&&!$('supContact').value)$('supContact').value=ACC.me.email;
+  {const t=$('supMsg');t.placeholder=kdT(t.getAttribute('placeholder'));}
+  accMsg('supOut','');show('sup');}
+async function supSend(){const m=$('supMsg').value.trim();
+  if(m.length<5){accMsg('supOut','Mesajını biraz daha açık yazar mısın?',1);return;}
+  const b=$('supSend');b.disabled=true;accMsg('supOut','Gönderiliyor...');
+  const info=[window.KD_REGION||'tr',ACC.me?ACC.me.username:'misafir',(navigator.userAgent||'').slice(0,200)].join(' | ');
+  try{await rpc('kd_send_feedback',{p_token:ACC.token||null,p_kind:SUP.kind,p_message:m,p_contact:$('supContact').value.trim()||null,p_info:info});
+    $('supMsg').value='';accMsg('supOut','Mesajın bize ulaştı ✓ Teşekkürler!');}
+  catch(e){accMsg('supOut',e.message,1);}finally{b.disabled=false;}}
 // =====================================================================
 // CANLI DAVET VE BİLDİRİM
 // - İzlediğin maçlar telefonda da not edilir (kd-seen): sunucuya "izlendi" bilgisi geç ulaşsa bile
