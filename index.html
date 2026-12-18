@@ -589,7 +589,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="lbl" style="margin-top:16px">Token paketleri <span class="demoTag">DENEME</span></div>
     <div id="mktPacks" class="mlist"></div>
     <div id="mktMsg" class="lbl"></div>
-    <p class="tokNote">• Maç daveti göndermek <b>2 token</b>.<br>• Her gün <b>10 hediye token</b> verilir. Kullanmadığın hediye tokenler gece 00:00'da silinir, yerine 10 yenisi gelir.<br>• ⭐ <b>Premium</b> (aylık ya da yıllık): her gün <b>50 hediye token</b>. Premium üyeler de video izleyip token kazanabilir.<br>• Video ve marketten aldığın tokenler <b>kalıcıdır</b>, ertesi güne geçer.<br>• Token harcarken önce hediye tokenlerin kullanılır.<br>• Tek Kişilik maç <b>1 token</b>.<br>• Arkadaşının davetini kabul etmek ücretsiz.<br>• 🃏 <b>Joker</b>: kadro kurarken boş bir mevkiye soruya uyan en makul futbolcuyu yazar. Aynı kadroda 1. joker 1 token, 2. joker 2 token, 3. joker 3 token...</p>
+    <p class="tokNote">• Maç daveti göndermek <b>2 token</b>.<br>• Her gün <b>10 hediye token</b> verilir. Kullanmadığın hediye tokenler gece 00:00'da silinir, yerine 10 yenisi gelir.<br>• ⭐ <b>Premium</b> (aylık ya da yıllık): her gün <b>50 hediye token</b>. Premium üyeler de video izleyip token kazanabilir.<br>• Video ve marketten aldığın tokenler <b>kalıcıdır</b>, ertesi güne geçer.<br>• Token harcarken önce hediye tokenlerin kullanılır.<br>• Tek Kişilik maç <b>1 token</b>.<br>• Arkadaşının davetini kabul etmek ücretsiz.<span class="jkNote" hidden><br>• 🃏 <b>Joker</b>: kadro kurarken boş bir mevkiye soruya uyan en makul futbolcuyu yazar. Aynı kadroda 1. joker 1 token, 2. joker 2 token, 3. joker 3 token...</span></p>
     <button class="ghost" id="mktBack" style="width:100%;margin-top:8px">Geri</button>
   </div>
 </section>
@@ -3633,7 +3633,10 @@ function buyPack(id){
 // Aynı kadroda 1. joker 1 token, 2. joker 2 token, 3. joker 3 token... (kullanıcı kuralı, 17 Ara).
 // Aday havuzu sunucudan gelir (/api/wd?jk=soru&pos=mevki); kesin karar isim kontrolündeki kurallarla (wdRule) burada verilir.
 // Önce oyuncu bulunur, sonra token harcanır: uygun oyuncu yoksa token gitmez. Demo modunda joker yok.
-function jkOn(){return HAS_ACC&&!!ACC.me&&!isDemo()&&S.mode!=='online';}
+// Joker şimdilik PASİF (kullanıcı, 18 Ara): APK aşamasında JOKER_AKTIF=true yapılarak geri açılacak. Kod duruyor.
+const JOKER_AKTIF=false;
+if(JOKER_AKTIF)document.querySelectorAll('.jkNote').forEach(e=>e.hidden=false);
+function jkOn(){return JOKER_AKTIF&&HAS_ACC&&!!ACC.me&&!isDemo()&&S.mode!=='online';}
 function jkKey(){const v=S.asy&&S.asy.view;return v&&v.id?'kd-jk-'+v.id:'';}
 function jkUsed(t){const k=jkKey();return Math.max(t.jk||0,k?(+LS.get(k)||0):0);}
 function jkCost(t){return jkUsed(t)+1;}
