@@ -1280,4 +1280,18 @@ window.KD_EN_PAIRS=[
 ["Aşağıdan \"Soru\" seçip kullanıcı adını ve hesabına yazdığın e-postayı bize yaz, yardımcı olalım.", "Choose \"Question\" below and send us your username and the email on your account, and we'll help."],
 ["Hesabımı nasıl silerim?", "How do I delete my account?"],
 ["Profil ekranının en altındaki \"Hesabımı sil\" düğmesiyle hesabını kalıcı olarak silebilirsin.", "Use the \"Delete my account\" button at the bottom of your Profile to delete your account permanently."],
+// Ödüllü reklam (AdMob)
+["Reklam yükleniyor...", "Loading ad..."],
+["Videoyu sonuna kadar izlersen 2 token kazanırsın.", "Watch the whole video to earn 2 tokens."],
+["Video sadece uygulamada", "Videos are in the app only"],
+["Video izleyerek token kazanmak Android uygulamasında var. Uygulamayı Google Play'den indirip aynı Google hesabıyla girersen tokenlerin orada da görünür.", "Earning tokens by watching videos is available in the Android app. Download it from Google Play and sign in with the same Google account to see your tokens there too."],
+["Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.", "No ad available right now. Try again in a moment."],
+["Reklam izni verilmedi.", "Ad consent was not given."],
+["Video yarıda kaldı, token eklenmedi.", "The video was closed early, so no tokens were added."],
+["Token ekleniyor...", "Adding tokens..."],
+["Google videoyu onaylıyor, birkaç saniye sürer.", "Google is confirming the video, this takes a few seconds."],
+["Token yolda", "Tokens on the way"],
+["Google onayı biraz gecikti. 2 token birkaç dakika içinde hesabına eklenecek.", "Google's confirmation is a bit slow. Your 2 tokens will be added within a few minutes."],
+["Reklam gizlilik ayarları", "Ad privacy settings"],
+["Gizlilik ayarları açılamadı.", "Couldn't open privacy settings."],
 ];

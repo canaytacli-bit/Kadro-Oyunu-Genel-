@@ -22,6 +22,9 @@
             </intent-filter>
         </activity>
 
+        <!-- AdMob uygulama kimliği (ödüllü reklamlar) -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7334539276966440~1319239809" />
+
         <!-- telefon bildirimleri: küçük simge, renk ve varsayılan kanal -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_notify" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/kd_gold" />

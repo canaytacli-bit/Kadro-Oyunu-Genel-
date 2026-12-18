@@ -8,8 +8,9 @@ import config from './api/config.js';
 import geo from './api/geo.js';
 import google from './api/google.js';
 import push from './api/push.js';
+import reklam from './api/reklam.js';
 
-const ROUTES = { '/api/wd': wd, '/api/judge': judge, '/api/config': config, '/api/geo': geo, '/api/google': google, '/api/push': push };
+const ROUTES = { '/api/wd': wd, '/api/judge': judge, '/api/config': config, '/api/geo': geo, '/api/google': google, '/api/push': push, '/api/reklam': reklam };
 
 // Vercel'in req/res biçimini taklit eden küçük yardımcı
 function wrap(res) {

@@ -21,6 +21,11 @@ public class MainActivity extends BridgeActivity {
             getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
         hideBars();
+        // Deneme (debug) paketinde oyun sayfası test reklamı ister (gerçek reklama tıklayıp hesabı riske atmamak için)
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            android.webkit.WebSettings ws = getBridge().getWebView().getSettings();
+            ws.setUserAgentString(ws.getUserAgentString() + " KDDebug");
+        }
     }
 
     @Override
