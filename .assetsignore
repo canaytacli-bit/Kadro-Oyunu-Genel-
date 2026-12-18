@@ -16,3 +16,4 @@ wrangler.jsonc
 vercel.json
 package.json
 README.md
+cloudbuild.yaml

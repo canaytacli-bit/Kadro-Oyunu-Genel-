@@ -1,0 +1,14 @@
+# Google Cloud Build: her main güncellemesinde sunucuyu (server.mjs) derleyip Cloud Run'a (kadro-api) yükler.
+# Depo adı "-" ile bittiği için otomatik ayar geçersiz bir imaj adı üretiyordu; ad burada sabit.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ['build', '-t', 'europe-west1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/kadro-api:$COMMIT_SHA', '.']
+  - name: gcr.io/cloud-builders/docker
+    args: ['push', 'europe-west1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/kadro-api:$COMMIT_SHA']
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ['run', 'deploy', 'kadro-api', '--image=europe-west1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/kadro-api:$COMMIT_SHA', '--region=europe-west1', '--memory=1Gi', '--allow-unauthenticated', '--quiet']
+images:
+  - europe-west1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/kadro-api:$COMMIT_SHA
+options:
+  logging: CLOUD_LOGGING_ONLY
