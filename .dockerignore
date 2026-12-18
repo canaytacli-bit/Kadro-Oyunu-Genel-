@@ -1,0 +1,9 @@
+.git
+node_modules
+data/careers.json
+data/positions.json
+data/milli.json
+data/raw-extra.json.gz
+data/stints-extra.json
+scripts
+supabase
