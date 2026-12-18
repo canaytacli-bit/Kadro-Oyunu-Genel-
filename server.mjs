@@ -6,8 +6,10 @@ import wd from './api/wd.js';
 import judge from './api/judge.js';
 import config from './api/config.js';
 import geo from './api/geo.js';
+import google from './api/google.js';
+import push from './api/push.js';
 
-const ROUTES = { '/api/wd': wd, '/api/judge': judge, '/api/config': config, '/api/geo': geo };
+const ROUTES = { '/api/wd': wd, '/api/judge': judge, '/api/config': config, '/api/geo': geo, '/api/google': google, '/api/push': push };
 
 // Vercel'in req/res biçimini taklit eden küçük yardımcı
 function wrap(res) {

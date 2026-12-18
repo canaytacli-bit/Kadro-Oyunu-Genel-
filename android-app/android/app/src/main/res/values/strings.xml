@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kadro Düellosu</string>
+    <string name="title_activity_main">Kadro Düellosu</string>
+    <string name="package_name">com.kadroduellosu.app</string>
+    <string name="custom_url_scheme">com.kadroduellosu.app</string>
+</resources>

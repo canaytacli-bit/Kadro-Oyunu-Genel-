@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "231929521174",
+    "project_id": "kadro-duellosu-518115",
+    "storage_bucket": "kadro-duellosu-518115.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:231929521174:android:7f9173c3a9d7dacca80137",
+        "android_client_info": {
+          "package_name": "com.kadroduellosu.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "231929521174-nvgbp3qv9poqb3b67mvptq0r2sjgnod4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzUDSSzhBX_JD7PEeUpSA7EjBUJLZjvGA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "231929521174-nvgbp3qv9poqb3b67mvptq0r2sjgnod4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

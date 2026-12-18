@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- bildirim çubuğundaki küçük beyaz simge (saha) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M5,2h14a1,1 0,0 1,1 1v18a1,1 0,0 1,-1 1H5a1,1 0,0 1,-1 -1V3a1,1 0,0 1,1 -1zM6,4v7h3.1a3,3 0,0 1,5.8 0H18V4zM6,13v7h12v-7h-3.1a3,3 0,0 1,-5.8 0zM12,10.5a1.5,1.5 0,1 0,0 3a1.5,1.5 0,1 0,0 -3z"/>
+</vector>
