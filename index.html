@@ -3776,7 +3776,7 @@ async function extAdApp(id){
 // İngiltere/AB'deki oyunculara reklamdan önce Google'ın izin (gizlilik) formu gösterilir (UMP).
 const ADMOB_UNIT='ca-app-pub-7334539276966440/9722500123';
 const AD_TEST=/KDDebug/.test(navigator.userAgent);
-var ADM={ready:null,privacy:false};
+var ADM={ready:null,privacy:false,err:''};
 function admobReady(){
   if(!IS_APP)return Promise.resolve(false);
   if(ADM.ready)return ADM.ready;
@@ -3785,10 +3785,10 @@ function admobReady(){
     let ci=await C.nativePromise('AdMob','requestConsentInfo',{});
     if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await C.nativePromise('AdMob','showConsentForm',{});
     ADM.privacy=!!(ci&&ci.privacyOptionsRequirementStatus==='REQUIRED');adPrivBtn();
-    if(!ci||!ci.canRequestAds){ADM.ready=null;return false;}
+    if(!ci||!ci.canRequestAds){ADM.ready=null;ADM.err='izin yok ('+(ci&&ci.status)+')';return false;}
     await C.nativePromise('AdMob','initialize',{});
     return true;
-  })().catch(e=>{ADM.ready=null;return false;});
+  })().catch(e=>{ADM.ready=null;ADM.err='başlatma: '+((e&&(e.code||''))+' '+(e&&e.message||e));return false;});
   return ADM.ready;
 }
 // profilde "Reklam gizlilik ayarları" düğmesi (sadece izin formu gereken ülkelerde)
@@ -3797,7 +3797,7 @@ async function adPrivOpen(){try{const ci=await window.Capacitor.nativePromise('A
 // reklamı yükle ve göster. true: video sonuna kadar izlendi, false: yarıda kapatıldı. Yüklenemezse hata atar.
 async function nativeAd(nonce){
   const C=window.Capacitor;
-  if(!await admobReady())throw new Error('Reklam izni verilmedi.');
+  if(!await admobReady())throw new Error(ADM.err||'Reklam izni verilmedi.');
   const o={adId:ADMOB_UNIT,isTesting:AD_TEST,immersiveMode:true};
   if(nonce)o.ssv={customData:nonce};
   await C.nativePromise('AdMob','prepareRewardVideoAd',o);
@@ -3805,6 +3805,9 @@ async function nativeAd(nonce){
   catch(e){if(/CANCELLED|dismissed/i.test(String(e&&(e.code||'')+' '+(e&&e.message||''))))return false;throw e;}
 }
 if(IS_APP)setTimeout(()=>admobReady(),2500);
+// hata ayrıntısı (küçük gri yazı): reklam neden açılmadı, sorun ararken işe yarar
+function adErrNote(e){const t=String((e&&e.code?e.code+' ':'')+(e&&e.message||e||'')).slice(0,160);const b=$('ovX');if(!t||!b)return;
+  const d=document.createElement('p');d.style.cssText='color:var(--mute);font-size:11px;opacity:.7;word-break:break-word';d.textContent=t;b.parentNode.insertBefore(d,b);}
 async function watchAd(done){
   if(MKT.busy)return;
   if(!IS_APP){ovl(`<div style="font-size:50px">📱</div><h3>Video sadece uygulamada</h3><p style="color:var(--mute)">Video izleyerek token kazanmak Android uygulamasında var. Uygulamayı Google Play'den indirip aynı Google hesabıyla girersen tokenlerin orada da görünür.</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;return;}
@@ -3814,7 +3817,7 @@ async function watchAd(done){
   try{w0=await rpc('kd_ad_start',{p_token:ACC.token});WAL=w0;}catch(e){fail(e.message);return;}
   ovl(`<div style="font-size:44px">📺</div><h3>Reklam yükleniyor...</h3><p style="color:var(--mute)">Videoyu sonuna kadar izlersen 2 token kazanırsın.</p>`);
   let got=false;
-  try{got=await nativeAd(w0.ad_nonce);}catch(e){fail('Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.');return;}
+  try{got=await nativeAd(w0.ad_nonce);}catch(e){fail('Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.');adErrNote(e);return;}
   if(!got){MKT.busy=false;ovlClose();toastMsg('Video yarıda kaldı, token eklenmedi.');return;}
   ovl(`<div style="font-size:44px"><i class="tok"></i></div><h3>Token ekleniyor...</h3><p style="color:var(--mute)">Google videoyu onaylıyor, birkaç saniye sürer.</p>`);
   // Google'ın sunucumuza haber vermesini bekle (genelde 1-5 saniye)
