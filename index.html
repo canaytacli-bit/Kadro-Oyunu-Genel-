@@ -3078,7 +3078,7 @@ function renderAsyncBox(){
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));
 }
 async function accLoad(){
-  if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();refAuto();
+  if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();
   try{ACC.list=kdMergeSeen(await rpc('kd_my_matches',{p_token:ACC.token})||[]);ACC.err='';kdInvCheck();kdBellListen();setTimeout(kdSettle,1500);
     // açılışta sıra bizdeyse doğrudan davetli maç bölümünü göster
     if(!ACC.shownOnce){ACC.shownOnce=1;const TL=myTurnList();if(TL.length&&$('setup').classList.contains('on')&&S.mode!=='async'&&S.mode!=='random'){selectMode(TL.some(m=>!m.random)?'async':'random');}}}
@@ -3876,6 +3876,8 @@ async function refAuto(){if(!HAS_ACC||!ACC.me||REF.auto===ACC.me.id)return;REF.a
       toastMsg(kdT(`🤝 ${c} seni davet etti. İlk maçını bitirince ${(REF.info.rules&&REF.info.rules.newcomer)||5} token kazanacaksın.`));return;}catch(e){}}}
   try{const I=await rpc('kd_ref_info',{p_token:ACC.token});REF.info=I;refSeen(I);}catch(e){}
 }
+// accLoad her girişten sonra çalışır: davet kodunu da o an kontrol et
+{const _al=accLoad;accLoad=function(){refAuto();return _al.apply(this,arguments);};}
 // ---- destek ekranı
 function supFaqList(){const uk=window.KD_REGION==='uk';return [
   ['Oyun nasıl oynanır?','Her maçta bir soru çıkar. Dizilişini seçer, her mevkiye soruya uyan bir futbolcu yazarsın. İki kadro da bitince maç oynanır; futbolcuları daha iyi bilen ve kadrosunu daha dengeli kuran kazanır.'],
