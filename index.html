@@ -3002,7 +3002,7 @@ function accRender(){setTimeout(()=>{try{heroStad();}catch(e){}},0);
   if(a)renderAsyncBox();
   if(typeof renderNotif==='function')renderNotif();if(typeof dnBadge==='function')dnBadge();if($('bitti')&&$('bitti').classList.contains('on'))dnRender();
 }
-function myTurnList(){return (ACC.list||[]).filter(m=>(m.status==='pending'&&!m.my_done&&(m.role==='invitee'||m.my_opened_at))||(m.status==='judging'&&!m.score));}
+function myTurnList(){return (ACC.list||[]).filter(m=>(m.status==='pending'&&!m.my_done&&(m.role==='invitee'||m.my_opened_at))||(m.status==='judging'&&!m.score&&!m.watched));}
 function renderAsyncBox(){
   const box=$('asyncBox');
   const RM=S.mode==='random';
@@ -3013,7 +3013,7 @@ function renderAsyncBox(){
   const L=(ACC.list||[]).filter(m=>!!m.random===RM),mine=m=>m.role==='inviter'?0:1,OPP=m=>m.opponent||{username:'Rakip aranıyor',color:'#5f7468',kit:'duz'};
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
-  const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>m.status==='pending'&&m.my_done),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
+  const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>(m.status==='pending'&&m.my_done)||(m.status==='judging'&&!m.score&&m.watched)),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
   let h=RM?`<p class="modeDesc">Tanımadığın, gerçek bir rakiple oyna. Puanı sana yakın biriyle eşleşirsin.</p><p class="tokNote" style="margin:6px 0 12px">⏱️ Kadro kurma süresi herkes için <b>5 dakika</b>. Süren biterse bir reklam izleyip <b>+2 dakika</b> alabilirsin (maç başına 1 kez).</p><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div><div id="rkBox" style="margin-top:14px"></div>`
     :`<button id="abNew" style="width:100%">＋ Yeni maç daveti gönder · 2 <i class="tok"></i></button><button id="abFr" class="ghost" style="width:100%;margin-top:8px">${frBtnTxt()}</button>`;
   if(ACC.loading&&!L.length)h+=`<p class="lbl">Yükleniyor...</p>`;
@@ -3021,7 +3021,7 @@ function renderAsyncBox(){
   if(turn.length)h+=`<div class="lbl" style="margin-top:14px">Sıra sende</div><div class="mlist">`+turn.map(m=>row(m,`<button class="sm" data-open="${m.id}">${m.status==='judging'?'Sonucu gör':m.my_opened_at?'Devam et':'Aç'}</button>`,
       m.status==='judging'?'Kadrolar tamam, hakem bekleniyor':(m.my_opened_at?'Kadronu kuruyorsun · ':'Seni maça davet etti · ')+dk(m))).join('')+`</div>`;
   if(wait.length)h+=`<div class="lbl" style="margin-top:14px">Rakibin sırası</div><div class="mlist">`+wait.map(m=>row(m,`<span class="lbl">⏳</span>`,
-      (!m.opponent?'Kadron hazır, rakip bekleniyor':m.role==='invitee'?'Rakibin kadrosunu kuruyor':m.opened_at?'Kadrosunu kuruyor':'Daveti henüz açmadı')+' · '+dk(m))).join('')+`</div>`;
+      (m.status==='judging'?'Sonuç hesaplanıyor':!m.opponent?'Kadron hazır, rakip bekleniyor':m.role==='invitee'?'Rakibin kadrosunu kuruyor':m.opened_at?'Kadrosunu kuruyor':'Daveti henüz açmadı')+' · '+dk(m))).join('')+`</div>`;
   if(!ACC.loading&&!L.length)h+=`<p style="color:var(--mute);margin-top:12px">${RM?'Henüz tek kişilik maçın yok. "Oyun bul"a bas.':'Henüz maçın yok. Bir arkadaşına davet at, o da hesabını açsın.'}</p>`;
   box.innerHTML=h;
   if($('abNew'))$('abNew').onclick=()=>openInvite('');if($('abFr')){$('abFr').onclick=()=>openFriends('setup');if(!FR.data)frLoad();}
@@ -3030,7 +3030,7 @@ function renderAsyncBox(){
 }
 async function accLoad(){
   if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();
-  try{ACC.list=await rpc('kd_my_matches',{p_token:ACC.token})||[];ACC.err='';
+  try{ACC.list=kdMergeSeen(await rpc('kd_my_matches',{p_token:ACC.token})||[]);ACC.err='';kdInvCheck();kdBellListen();setTimeout(kdSettle,1500);
     // açılışta sıra bizdeyse doğrudan davetli maç bölümünü göster
     if(!ACC.shownOnce){ACC.shownOnce=1;const TL=myTurnList();if(TL.length&&$('setup').classList.contains('on')&&S.mode!=='async'&&S.mode!=='random'){selectMode(TL.some(m=>!m.random)?'async':'random');}}}
   catch(e){ACC.err=e.message;}finally{ACC.loading=false;}
@@ -3097,7 +3097,7 @@ async function invGo(){
   INV.dupOk=0;
   S.mode='async';S.custom='';S.level=INV.level;freshKisit();S.level=null;$('invGo').disabled=true;accMsg('invMsg','Maç açılıyor...');
   try{const j=await rpc('kd_create_invite',{p_token:ACC.token,p_opponent:opp,p_time:INV.time,p_kisit:S.kisit});if(j.wallet){WAL=j.wallet;walRender();}
-    accMsg('invMsg','');startInviteeBuild(j.match);toastMsg(`Davet gönderildi, ${INVITE_COST} token harcandı. ${opp} de bu soruyla kuracak.`);accLoad();}
+    accMsg('invMsg','');kdDing(opp);startInviteeBuild(j.match);toastMsg(`Davet gönderildi, ${INVITE_COST} token harcandı. ${opp} de bu soruyla kuracak.`);accLoad();}
   catch(e){accMsg('invMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('invMsg',null,'inv',INVITE_COST);}finally{$('invGo').disabled=false;}
 }
 function asyncRematch(){const m=S.asy&&S.asy.view;openInvite(m?m.opponent.username:'');}
@@ -3150,14 +3150,14 @@ async function asyncFinish(){
     if(a.role==='inviter'){
       const j=a.random?await rpc('kd_random_create',{p_token:ACC.token,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])})
         :await rpc('kd_create_invite',{p_token:ACC.token,p_opponent:a.opp,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])});
-      a.id=j.id;if(j.wallet)WAL=j.wallet;
+      a.id=j.id;if(j.wallet)WAL=j.wallet;if(!a.random)kdDing(a.opp);
       $('sentInfo').innerHTML=`<b>${esc(a.opp)}</b> daveti açıp kadrosunu kurunca maç oynanacak. Sonucu "Davetli maç" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br><i class="tok"></i> ${INVITE_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       $('sent').querySelector('h2').textContent=a.random?'Kadron hazır ✅':'Davet gönderildi ✅';$('sentWa').style.display=a.random?'none':'';
       if(a.random)$('sentInfo').innerHTML=`Maçın açıldı. "Oyun bul" diyen ilk oyuncu bu soruyla kendi kadrosunu kuracak, sonra maç oynanacak. Sonucu "Tek Kişilik" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       show('sent');accLoad();
     }else{
       const m=await rpc('kd_submit_team',{p_token:ACC.token,p_id:a.view.id,p_team:teamJSON(S.teams[1])});
-      LS.set(DRAFT(a.view.id),'');if(m.status!=='judging'){afterSubmit(m);return;}runJudge(m);
+      LS.set(DRAFT(a.view.id),'');kdDing(m.opponent&&m.opponent.username);if(m.status!=='judging'){afterSubmit(m);return;}runJudge(m);
     }
   }catch(e){
     $('judgeTitle').textContent='Gönderilemedi';$('judgeLine').innerHTML=`${esc(e.message)}<br><br><button id="afRetry">Tekrar dene</button>`;
@@ -3166,7 +3166,7 @@ async function asyncFinish(){
   }
 }
 // iki kadro hazır: hakem maçı oynatır, sonuç kaydedilir (önce kaydeden geçerli)
-function runJudge(m){S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S.tally=[0,0,0];matchTeams(m);judge();}
+function runJudge(m){KDSEEN.add(m.id,'kd-watch');S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S.tally=[0,0,0];matchTeams(m);judge();}
 
 // ---- TEK KİŞİLİK PUANI VE LİG
 var RT_TIMES=[[300,'5 dk'],[1200,'20 dk'],[3600,'1 saat'],[0,'Fark Etmez']],LIG=null;
@@ -3399,20 +3399,20 @@ function renderNotif(){const box=$('notifBox');if(!box)return;if(!HAS_ACC||!ACC.
   const inv=(ACC.list||[]).filter(m=>m.role==='invitee'&&m.status==='pending'&&!m.random&&!m.my_opened_at);
   if(inv.length)it.push({ic:'📩',t:inv.length===1?`${esc(inv[0].opponent.username)} seni maça davet etti`:`${inv.length} maç davetin var`,s:'Arkadaşınla Oyna bölümünde',b:inv.length===1?`<button class="sm" data-nopen="${inv[0].id}">Aç</button>`:`<button class="sm" data-ngo="async">Gör</button>`});
   const nu=unseenN();if(nu)it.push({ic:'🆕',t:nu===1?'1 yeni maç sonucun var':`${nu} yeni maç sonucun var`,s:'Henüz izlemedin',b:`<button class="sm" data-dn="1">İzle</button>`});
-  const jud=(ACC.list||[]).filter(m=>m.status==='judging'&&!m.score);
+  const jud=(ACC.list||[]).filter(m=>m.status==='judging'&&!m.score&&!m.watched);
   if(jud.length)it.push({ic:'⚽',t:'Maçın oynanmaya hazır',s:'İki kadro da tamam',b:`<button class="sm" data-nopen="${jud[0].id}">Maçı izle</button>`});
   ((FR.data&&FR.data.incoming)||[]).forEach(u=>it.push({ic:'👥',t:`${esc(u.username)} seni arkadaş eklemek istiyor`,s:'Arkadaşlık isteği',b:`<button class="sm" data-facc="${esc(u.username)}">Kabul</button><button class="sm ghost" data-frej="${esc(u.username)}">✕</button>`}));
   const li=(LG.list||[]).filter(l=>l.my_status==='invited'),lt=(LG.list||[]).reduce((a,l)=>a+(+l.todo||0),0);
   li.forEach(l=>it.push({c:'gold',ic:'🏟️',t:`${esc(l.owner)} seni "${esc(l.name)}" ligine davet etti`,s:'Lig daveti',b:`<button class="sm" data-lopen="${l.id}">Gör</button>`}));
   if(lt&&!ligBoxHTML())it.push({c:'gold',ic:'🏟️',t:`${lt} lig maçın oynanmaya hazır`,s:'Liglerim bölümünde',b:`<button class="sm" data-lgs="1">Gör</button>`});
-  box.innerHTML=devamHTML()+ligBoxHTML()+it.map(x=>`<div class="ntf ${x.c||''}"><span class="ic">${x.ic}</span><div><b>${x.t}</b><small>${x.s}</small></div><div class="btns">${x.b}</div></div>`).join('');
+  box.innerHTML=devamHTML()+ligBoxHTML()+kdNtfCard()+it.map(x=>`<div class="ntf ${x.c||''}"><span class="ic">${x.ic}</span><div><b>${x.t}</b><small>${x.s}</small></div><div class="btns">${x.b}</div></div>`).join('');
   box.querySelectorAll('[data-nopen]').forEach(b=>b.onclick=()=>openMatch(b.dataset.nopen));
   box.querySelectorAll('[data-ngo]').forEach(b=>b.onclick=()=>{selectMode(b.dataset.ngo);setTimeout(()=>$('asyncBox').scrollIntoView({behavior:'smooth',block:'start'}),50);});
   box.querySelectorAll('[data-facc]').forEach(b=>b.onclick=async()=>{try{FR.data=await rpc('kd_friend_answer',{p_token:ACC.token,p_username:b.dataset.facc,p_accept:true});toastMsg(b.dataset.facc+' artık arkadaşın ✓');}catch(e){toastMsg(e.message);}renderNotif();});
   box.querySelectorAll('[data-frej]').forEach(b=>b.onclick=async()=>{try{FR.data=await rpc('kd_friend_answer',{p_token:ACC.token,p_username:b.dataset.frej,p_accept:false});}catch(e){}renderNotif();});
   box.querySelectorAll('[data-lopen]').forEach(b=>b.onclick=()=>openLeague(b.dataset.lopen));
   box.querySelectorAll('[data-lgs]').forEach(b=>b.onclick=openLeagues);lgTokBind(box,()=>renderNotif());
-  box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=openDone);
+  box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=openDone);kdNtfBind(box);
 }
 // kadro teslim edildi, rakip henüz bitirmedi
 function afterSubmit(m){
@@ -3437,7 +3437,7 @@ function dnRender(){const el=$('dnList');if(!el)return;const L=doneList().filter
     return `<div class="dnRow seen">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small><span class="${w?'win':'lose'}">${w?'Kazandın':'Kaybettin'}</span> ${esc(s[me])}–${esc(s[1-me])}${m.elo!=null?' '+eloTag(m.elo):''} · ${typ} · İzlendi ✓</small></div><button class="sm ghost" data-open="${m.id}">Tekrar izle</button></div>`;}).join('')
     :'<p style="color:var(--mute);text-align:center">Henüz biten maçın yok.</p>';
   el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));}
-function markSeen(id){if(!HAS_ACC||!ACC.me||!id)return;const m=(ACC.list||[]).find(x=>x.id===id);if(m)m.seen=true;rpc('kd_mark_seen',{p_token:ACC.token,p_id:id}).catch(()=>{});dnBadge();}
+function markSeen(id){if(!HAS_ACC||!ACC.me||!id)return;KDSEEN.add(id);const m=(ACC.list||[]).find(x=>x.id===id);if(m)m.seen=true;rpc('kd_mark_seen',{p_token:ACC.token,p_id:id}).catch(()=>{});dnBadge();}
 function dnBadge(){const b=$('dnMenuBtn');if(!b)return;const n=unseenN();b.innerHTML='📋 Biten maçlar'+(n?`<span class="badge">${n}</span>`:'');}
 // ---- TEK KİŞİLİK: 15 sn ara (geri sayım yok); bilet hemen görünür, sonra kadro kurarken de katılınabilir
 // 10. saniyede hâlâ rakip yoksa, oyuncu bugün Doruk'la oynamadıysa maçı Doruk (zor seviye bot) alır.
@@ -3531,7 +3531,7 @@ async function srvJudge(){
     if(r.ok||r.status<500)break;await new Promise(x=>setTimeout(x,1500));}
   if(!r.ok)throw new Error(j.error||('Sunucu hatası '+r.status));
   const v=j.view;if(!v||!v.result)throw new Error('Sonuç henüz hazır değil, biraz sonra tekrar dene.');
-  S.asy.view=v;rpc('kd_mark_seen',{p_token:ACC.token,p_id:m.id}).catch(()=>{});accLoad();
+  S.asy.view=v;markSeen(m.id);accLoad();
   return JSON.parse(JSON.stringify(v.result));
 }
 function watchMatch(m){markSeen(m.id);S.mode='async';S.asy={role:m.role,view:m};S.kisit=m.kisit;S.tally=[0,0,0];matchTeams(m);S.result=m.result;renderResult();}
@@ -3753,8 +3753,88 @@ function accInit(){
     .catch(()=>{ACC.token='';LS.set('kd-tok','');accRender();if(ACC.pendingOpen)openAcc('login');});}
   else if(ACC.pendingOpen){selectMode(homeMode());openAcc('login');}
   accRender();
-  setInterval(()=>{if(ACC.me&&$('setup').classList.contains('on'))accLoad();},20000);
 }
+// =====================================================================
+// CANLI DAVET VE BİLDİRİM
+// - İzlediğin maçlar telefonda da not edilir (kd-seen): sunucuya "izlendi" bilgisi geç ulaşsa bile
+//   maç bir daha "oynanmaya hazır" ya da "yeni sonuç" diye görünmez.
+// - Kadrolar tamamlanıp kimse izlemediği için bekleyen maçların sonucu arka planda sunucuya hesaplatılır.
+// - Gelen davetler sayfa yenilemeden gelir: rakip davet atınca "zil" (Supabase Realtime yayını) çalar,
+//   ayrıca her 15 sn'de bir ve uygulamaya geri dönünce liste yenilenir.
+// - Yeni davet gelince: ses, titreşim, üstte "Aç" düğmeli uyarı, sekme başlığında sayı;
+//   izin verildiyse ve oyun arka plandaysa tarayıcı bildirimi.
+// Gerçek telefon bildirimi (uygulama kapalıyken) APK aşamasında Firebase ile eklenecek.
+// =====================================================================
+// kd-seen: sonucu izlenen maçlar · kd-watch: hakem ekranı açılan (sonuç kaydedilemese bile) maçlar
+const KDSEEN={get(k){try{return JSON.parse(LS.get(k||'kd-seen')||'[]');}catch(e){return [];}},
+  add(id,k){if(!id)return;k=k||'kd-seen';const a=this.get(k).filter(x=>x!==id);a.push(id);LS.set(k,JSON.stringify(a.slice(-300)));}};
+// sunucudan gelen listeye telefondaki "izlendi" notlarını uygula; sunucuya ulaşmamış olanı tekrar gönder
+function kdMergeSeen(L){const s=KDSEEN.get(),w=KDSEEN.get('kd-watch');(L||[]).forEach(m=>{if(w.includes(m.id))m.watched=true;if(!s.includes(m.id))return;m.watched=true;
+  if(m.status==='done'&&!m.seen){m.seen=true;if(!kdMergeSeen.sent[m.id]){kdMergeSeen.sent[m.id]=1;rpc('kd_mark_seen',{p_token:ACC.token,p_id:m.id}).catch(()=>{});}}});return L;}
+kdMergeSeen.sent={};
+// iki kadro da hazır ama sonucu kaydedilmemiş maçlar: sonucu sunucu hesaplasın (izleyince gizli sonuç açılır)
+const KDSETTLE={};
+async function kdSettle(){const L=(ACC.list||[]).filter(m=>m.status==='judging'&&!m.score&&!KDSETTLE[m.id]);
+  const cur=S.asy&&S.asy.view&&S.asy.view.id,busy=['judging','result'].some(id=>$(id)&&$(id).classList.contains('on'));
+  let changed=false;
+  for(const m of L.slice(0,3)){if(busy&&m.id===cur)continue;KDSETTLE[m.id]=1;
+    try{const r=await fetch('/api/judge',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:ACC.token,id:m.id})});
+      const j=await r.json().catch(()=>({}));if(r.ok&&j.view&&j.view.result)changed=true;else KDSETTLE[m.id]=0;}catch(e){KDSETTLE[m.id]=0;}}
+  if(changed)setTimeout(accLoad,300);}
+// yeni gelen davetleri bul ve haber ver
+function kdInvList(){return (ACC.list||[]).filter(m=>m.role==='invitee'&&m.status==='pending'&&!m.random&&!m.my_opened_at&&m.opponent);}
+function kdInvCheck(){const L=kdInvList(),ids=L.map(m=>m.id);
+  if(!ACC.knownInv){ACC.knownInv=new Set(ids);kdTitle();return;}
+  const fresh=L.filter(m=>!ACC.knownInv.has(m.id));ids.forEach(id=>ACC.knownInv.add(id));
+  if(fresh.length)kdAlert(fresh[fresh.length-1],fresh.length);kdTitle();}
+const KD_TITLE=document.title;
+function kdTitle(){const n=kdInvList().length;document.title=(n?`(${n}) `:'')+KD_TITLE;}
+function kdDingSound(){try{SND.init();if(!SND.ctx||!SND.on)return;const c=SND.ctx,t=c.currentTime;
+  [[880,0],[1320,.14]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.5);});}catch(e){}}
+function kdAlert(m,n){const who=m.opponent.username,txt=n>1?`${n} yeni maç davetin var`:`${who} seni maça davet etti!`;
+  kdDingSound();try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}
+  let el=$('kdInvToast');if(!el){el=document.createElement('div');el.id='kdInvToast';
+    el.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:100;background:#1f2b25;border:1px solid #ffd54a;color:#fff;padding:10px 12px;border-radius:14px;font-size:15px;width:min(92vw,420px);display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.5)';
+    document.body.appendChild(el);}
+  el.innerHTML=`<span style="font-size:26px">📩</span><b style="flex:1">${esc(txt)}</b><button class="sm" id="kdInvOpen">Aç</button><button class="sm ghost" id="kdInvX">✕</button>`;el.style.display='flex';
+  const hide=()=>{el.style.display='none';clearTimeout(el._t);};
+  $('kdInvOpen').onclick=()=>{hide();if(n>1){show('setup');selectMode('async');}else openMatch(m.id);};$('kdInvX').onclick=hide;
+  clearTimeout(el._t);el._t=setTimeout(hide,15000);
+  if(document.visibilityState==='hidden')kdBrowserNotify(txt,m.id);
+  if($('setup').classList.contains('on'))accRender();}
+// tarayıcı bildirimi (oyun açık ama başka sekmede ya da arka plandayken)
+function kdNtfOK(){return 'Notification' in window&&'serviceWorker' in navigator&&window.isSecureContext;}
+async function kdBrowserNotify(txt,id){if(!kdNtfOK()||Notification.permission!=='granted')return;
+  const body=window.kdT?kdT('Kadronu kur, maç oynansın.'):'Kadronu kur, maç oynansın.',title=window.kdT?kdT(txt):txt;
+  try{const reg=await navigator.serviceWorker.register('/sw.js');await reg.showNotification(title,{body,icon:'/icon.svg',tag:'kd-inv',renotify:true,data:{url:'/?m='+id}});}
+  catch(e){try{new Notification(title,{body,icon:'/icon.svg'});}catch(x){}}}
+function kdNtfCard(){if(!kdNtfOK()||Notification.permission!=='default'||LS.get('kd-ntf-ask')==='x')return '';
+  return `<div class="ntf"><span class="ic">🔔</span><div><b>Davet gelince haber verelim mi?</b><small>Oyun açıkken başka bir şeye baksan bile bildirim gelir.</small></div><div class="btns"><button class="sm" id="kdNtfYes">Aç</button><button class="sm ghost" id="kdNtfNo">✕</button></div></div>`;}
+function kdNtfBind(box){const y=box.querySelector('#kdNtfYes'),n=box.querySelector('#kdNtfNo');
+  if(n)n.onclick=()=>{LS.set('kd-ntf-ask','x');renderNotif();};
+  if(y)y.onclick=async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){await navigator.serviceWorker.register('/sw.js');toastMsg('Bildirimler açık ✓ Davet gelince haber vereceğiz.');}else LS.set('kd-ntf-ask','x');}catch(e){LS.set('kd-ntf-ask','x');}renderNotif();};}
+// ---- zil: rakibe "listeni yenile" sinyali (Supabase Realtime yayını, veritabanı tablosu gerekmez)
+function kdBellTopic(u){let h=5381;const s='kd|'+normN(u);for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return 'kdu-'+h.toString(36);}
+var KDBELL={ch:null,user:'',last:0};
+async function kdBellListen(){if(!ACC.me||KDBELL.user===ACC.me.username)return;KDBELL.user=ACC.me.username;
+  try{const sb=await getSB();if(KDBELL.ch)try{sb.removeChannel(KDBELL.ch);}catch(e){}
+    const ch=KDBELL.ch=sb.channel(kdBellTopic(ACC.me.username),{config:{broadcast:{self:false}}});
+    ch.on('broadcast',{event:'ding'},()=>{const now=Date.now();if(now-KDBELL.last<3000)return;KDBELL.last=now;setTimeout(kdQuick,600);});
+    ch.subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){KDBELL.user='';setTimeout(kdBellListen,15000);}});}
+  catch(e){KDBELL.user='';}}
+async function kdDing(u){if(!u||!ACC.me||normN(u)===normN(ACC.me.username))return;
+  try{const sb=await getSB(),ch=sb.channel(kdBellTopic(u));
+    ch.subscribe(st=>{if(st!=='SUBSCRIBED')return;ch.send({type:'broadcast',event:'ding',payload:{}}).catch(()=>{}).finally(()=>setTimeout(()=>{try{sb.removeChannel(ch);}catch(e){}},1500));});
+    setTimeout(()=>{try{sb.removeChannel(ch);}catch(e){}},10000);}catch(e){}}
+// hızlı yenileme: ana ekrandaysan her şey, başka ekrandaysan sadece maç listesi
+var KDQ=0;
+async function kdQuick(){if(!HAS_ACC||!ACC.me||KDQ)return;
+  if($('setup').classList.contains('on')){accLoad();return;}
+  KDQ=1;try{const L=await rpc('kd_my_matches',{p_token:ACC.token});if(Array.isArray(L)){ACC.list=kdMergeSeen(L);kdInvCheck();if(typeof dnBadge==='function')dnBadge();if($('bitti')&&$('bitti').classList.contains('on'))dnRender();}}catch(e){}finally{KDQ=0;}}
+setInterval(()=>{if(document.visibilityState==='visible')kdQuick();},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kdQuick();});
+window.addEventListener('focus',()=>kdQuick());
 accInit();
 // ilk açılışta kısa "nasıl oynanır" (bir kez gösterilir; menüdeki "Nasıl oynanır?" bölümünde hep durur)
 if(!LS.get('kd-intro1'))setTimeout(()=>{if(LS.get('kd-intro1')||$('ovl').classList.contains('on')||!$('setup').classList.contains('on'))return;LS.set('kd-intro1','1');

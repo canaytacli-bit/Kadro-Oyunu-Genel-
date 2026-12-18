@@ -1,6 +1,14 @@
 // İngilizce sözlük: [Türkçe metin, İngilizce karşılığı]. {0} {1} {kulup} gibi yer tutucular değişen parçalardır.
 // Yeni bir ekran metni eklerseniz buraya da ekleyin (bkz. i18n.js).
 window.KD_EN_PAIRS=[
+// canlı davet ve bildirim
+["{0} seni maça davet etti!", "{0} invited you to a match!"],
+["{0} yeni maç davetin var", "You have {0} new match invites"],
+["Kadronu kur, maç oynansın.", "Build your lineup and the match will be played."],
+["Davet gelince haber verelim mi?", "Get notified when you're invited?"],
+["Oyun açıkken başka bir şeye baksan bile bildirim gelir.", "You'll get a notification even while you're looking at something else."],
+["Bildirimler açık ✓ Davet gelince haber vereceğiz.", "Notifications on ✓ We'll let you know when you're invited."],
+["Sonuç hesaplanıyor", "Calculating the result"],
 // yayın öncesi güvenlik / gizlilik / tanıtım metinleri
 ["1. Her maçta bir soru çıkar, örneğin \"2000 sonrası Beşiktaş'ta oynamış futbolcular\".", "1. Each match has a question, e.g. \"Players who played for Chelsea after 2000\"."],
 ["2. 4-4-2, 4-3-3 ya da 4-2-3-1 dizilişini seç ve her mevkiye soruya uyan bir futbolcu yaz.", "2. Pick a 4-4-2, 4-3-3 or 4-2-3-1 formation and type a player who fits the question into every position."],
