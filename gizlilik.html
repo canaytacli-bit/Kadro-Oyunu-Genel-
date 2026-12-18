@@ -27,7 +27,8 @@ hr{border:0;border-top:1px solid #2c6a45;margin:40px 0}
 
 <h2>2. Hangi verileri topluyoruz?</h2>
 <ul>
-<li><b>Hesap bilgileri:</b> kullanıcı adı, şifre (yalnızca geri çevrilemez şekilde şifrelenmiş hali saklanır), isteğe bağlı e-posta adresi, forma rengi ve deseni.</li>
+<li><b>Hesap bilgileri:</b> Google ile giriş yaptığında Google hesabının kimlik numarası ve e-posta adresi (adın yalnızca kullanıcı adı önermek için bir kez kullanılır, saklanmaz), seçtiğin kullanıcı adı, forma rengi ve deseni. Google şifreni hiçbir zaman görmeyiz.</li>
+<li><b>Bildirimler (Android uygulamasında):</b> maç daveti ve sonuç bildirimi gönderebilmek için telefonunun bildirim adresi (Firebase Cloud Messaging). Bildirim iznini telefonun ayarlarından istediğin zaman kapatabilirsin.</li>
 <li><b>Oyun verileri:</b> kurduğun kadrolar, maçlar ve sonuçları, puanın, arkadaş listen, ligler, token hareketleri, premium süresi.</li>
 <li><b>Teknik veriler:</b> uygulamanın hangi sürümünün (Türkiye / İngiltere) açılacağını seçmek için IP adresinden bulunan ülke bilgisi; barındırma hizmetlerinin güvenlik amacıyla tuttuğu IP adresi ve tarayıcı/cihaz bilgisi kayıtları.</li>
 <li><b>Cihazında saklananlar:</b> giriş bilgin (oturum anahtarı), ayarların ve yarım kalan kadroların telefonunun hafızasında tutulur.</li>
@@ -44,10 +45,10 @@ hr{border:0;border-top:1px solid #2c6a45;margin:40px 0}
 </ul>
 
 <h2>4. Verileri kimlerle paylaşıyoruz?</h2>
-<p>Verilerini satmıyoruz. Oyunun çalışması için şu hizmet sağlayıcıları kullanıyoruz: Supabase (veritabanı), Vercel (web sunucusu), Google (Google Play satın alma ve AdMob reklamları). Bu şirketlerin sunucuları yurt dışında (AB ve/veya ABD) bulunabilir; verilerin bu nedenle yurt dışına aktarılır. Diğer oyuncular yalnızca kullanıcı adını, formanı, puanını, kadrolarını ve maç sonuçlarını görür.</p>
+<p>Verilerini satmıyoruz. Oyunun çalışması için şu hizmet sağlayıcıları kullanıyoruz: Supabase (veritabanı), Cloudflare ve Google Cloud (web sunucusu), Google (Google ile giriş, Firebase bildirimleri, Google Play satın alma ve AdMob reklamları). Bu şirketlerin sunucuları yurt dışında (AB ve/veya ABD) bulunabilir; verilerin bu nedenle yurt dışına aktarılır. Diğer oyuncular yalnızca kullanıcı adını, formanı, puanını, kadrolarını ve maç sonuçlarını görür.</p>
 
 <h2>5. Ne kadar süre saklıyoruz?</h2>
-<p>Hesabın açık olduğu sürece. Oturum anahtarları en fazla 60 gün geçerlidir. Hesabını sildiğinde kullanıcı adın, e-postan, şifren, arkadaşlıkların ve oturumların hemen silinir; geçmiş maçlarda adın yerine "silinmiş oyuncu" görünür. Yasal olarak saklamamız gereken satın alma kayıtları yasal süre boyunca tutulur.</p>
+<p>Hesabın açık olduğu sürece. Oturum anahtarları en fazla 60 gün geçerlidir. Hesabını sildiğinde kullanıcı adın, e-postan, Google hesabı bağlantın, bildirim adreslerin, arkadaşlıkların ve oturumların hemen silinir; geçmiş maçlarda adın yerine "silinmiş oyuncu" görünür. Yasal olarak saklamamız gereken satın alma kayıtları yasal süre boyunca tutulur.</p>
 
 <h2>6. Hesabını nasıl silersin?</h2>
 <p>Oyunda <b>Profil &gt; Hesabımı sil</b> düğmesiyle hesabını hemen silebilirsin. Uygulamaya giremiyorsan <a href="mailto:[iletişim e-postası]">[iletişim e-postası]</a> adresine kullanıcı adınla yaz, en geç 30 gün içinde sileriz.</p>
@@ -76,7 +77,8 @@ hr{border:0;border-top:1px solid #2c6a45;margin:40px 0}
 
 <h2>2. What we collect</h2>
 <ul>
-<li><b>Account data:</b> username, password (stored only as a one-way hash), optional email address, kit colour and pattern.</li>
+<li><b>Account data:</b> when you sign in with Google, your Google account ID and email address (your name is used once to suggest a username and is not stored), the username you choose, kit colour and pattern. We never see your Google password.</li>
+<li><b>Notifications (Android app):</b> your phone's notification address (Firebase Cloud Messaging), so we can tell you about match invites and results. You can turn notifications off in your phone settings at any time.</li>
 <li><b>Game data:</b> your lineups, matches and results, rating, friends list, leagues, token history and Premium period.</li>
 <li><b>Technical data:</b> the country derived from your IP address (to choose the Turkish or English version), and security logs (IP address, browser/device info) kept by our hosting providers.</li>
 <li><b>Stored on your device:</b> your session key, settings and unfinished lineups.</li>
@@ -93,10 +95,10 @@ hr{border:0;border-top:1px solid #2c6a45;margin:40px 0}
 </ul>
 
 <h2>4. Who we share it with</h2>
-<p>We do not sell your data. We use these service providers: Supabase (database), Vercel (web hosting) and Google (Google Play billing and AdMob ads). Their servers may be located outside your country (EU and/or US), so your data may be transferred internationally under appropriate safeguards. Other players only see your username, kit, rating, lineups and match results.</p>
+<p>We do not sell your data. We use these service providers: Supabase (database), Cloudflare and Google Cloud (web hosting) and Google (Google sign-in, Firebase notifications, Google Play billing and AdMob ads). Their servers may be located outside your country (EU and/or US), so your data may be transferred internationally under appropriate safeguards. Other players only see your username, kit, rating, lineups and match results.</p>
 
 <h2>5. How long we keep it</h2>
-<p>For as long as your account exists. Session keys expire after at most 60 days. When you delete your account, your username, email, password, friends and sessions are deleted immediately; past matches show "deleted player" instead of your name. Purchase records we are legally required to keep are kept for the legal period.</p>
+<p>For as long as your account exists. Session keys expire after at most 60 days. When you delete your account, your username, email, Google account link, notification addresses, friends and sessions are deleted immediately; past matches show "deleted player" instead of your name. Purchase records we are legally required to keep are kept for the legal period.</p>
 
 <h2>6. Deleting your account</h2>
 <p>Use <b>Profile &gt; Delete my account</b> in the Game to delete your account immediately. If you cannot sign in, email <a href="mailto:[contact email]">[contact email]</a> with your username and we will delete it within 30 days.</p>

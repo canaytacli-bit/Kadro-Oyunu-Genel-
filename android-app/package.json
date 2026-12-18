@@ -1,0 +1,20 @@
+{
+  "name": "kadro-duellosu-android",
+  "private": true,
+  "description": "Kadro Düellosu Android uygulaması (Capacitor). Oyun sayfası internetten (Cloudflare) açılır, bu yüzden oyun güncellemeleri için yeni APK gerekmez.",
+  "scripts": {
+    "sync": "cap sync android",
+    "icons": "capacitor-assets generate --android --iconBackgroundColor '#0d3a22' --iconBackgroundColorDark '#0d3a22' --splashBackgroundColor '#0d3a22' --splashBackgroundColorDark '#0d3a22'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.0",
+    "@capgo/capacitor-social-login": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "appId": "com.kadroduellosu.app",
+  "appName": "Kadro Düellosu",
+  "webDir": "www",
+  "server": {
+    "url": "https://kadroduellosu.canaytacli.workers.dev",
+    "errorPath": "offline.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0d3a22",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#0d3a22",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "apple": false,
+        "facebook": false,
+        "twitter": false
+      },
+      "logLevel": 1
+    }
+  }
+}

@@ -1,6 +1,24 @@
 // İngilizce sözlük: [Türkçe metin, İngilizce karşılığı]. {0} {1} {kulup} gibi yer tutucular değişen parçalardır.
 // Yeni bir ekran metni eklerseniz buraya da ekleyin (bkz. i18n.js).
 window.KD_EN_PAIRS=[
+// Google ile giriş ve telefon bildirimi
+["Google hesabınla tek dokunuşla gir. Şifre yok, hesabın her telefonda seninle.", "Sign in with your Google account in one tap. No password, and your account follows you to any phone."],
+["Kullanıcı adını seç (oyunda herkes bu adı görür)", "Choose your username (everyone in the game sees it)"],
+["Devam et", "Continue"],
+["Giriş yaparsan gizlilik politikamızı kabul etmiş olursun:", "By signing in you accept our privacy policy:"],
+["Google ile giriş yap", "Sign in with Google"],
+["Google girişi henüz kurulmadı.", "Google sign-in isn't set up yet."],
+["Google düğmesi yüklenemedi. İnternetini kontrol et.", "Couldn't load the Google button. Check your internet connection."],
+["Google hesabın açılıyor...", "Opening your Google account..."],
+["Giriş iptal edildi.", "Sign-in cancelled."],
+["Google girişi olmadı: {0}", "Google sign-in failed: {0}"],
+["Giriş yapılıyor...", "Signing in..."],
+["Hoş geldin! Son adım: kullanıcı adını seç.", "Welcome! Last step: choose your username."],
+["Kullanıcı adı 3-20 harf/rakam olmalı (boşluk yok).", "Username must be 3-20 letters/digits (no spaces)."],
+["Önce Google ile giriş yap.", "Sign in with Google first."],
+["Bu kullanıcı adı alınmış.", "That username is taken."],
+["Google girişinin süresi doldu, tekrar dene.", "Google sign-in expired, please try again."],
+["Bunun için bir hesap gerekiyor: Google hesabınla tek dokunuşla girersin.", "This needs an account: sign in with your Google account in one tap."],
 // canlı davet ve bildirim
 ["{0} seni maça davet etti!", "{0} invited you to a match!"],
 ["{0} yeni maç davetin var", "You have {0} new match invites"],

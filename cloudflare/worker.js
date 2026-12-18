@@ -1,7 +1,7 @@
 // CLOUDFLARE: oyun sayfası (index.html vb.) Cloudflare'den, ücretsiz ve hızlı verilir.
 // /api/config ve /api/geo burada cevaplanır; isim kontrolü (/api/wd) ve sunucu hakemi (/api/judge)
 // ağır olduğu için Google Cloud Run'daki sunucuya (API_URL) iletilir. Telefon tarafında hiçbir şey değişmez.
-const pass = new Set(['/api/wd', '/api/judge']);
+const pass = new Set(['/api/wd', '/api/judge', '/api/google', '/api/push']);
 const json = (b, extra) => new Response(JSON.stringify(b), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(extra || {}) } });
 function base(u) { u = String(u || '').trim(); if (!u) return ''; try { return new URL(u.includes('://') ? u : 'https://' + u).origin; } catch (e) { return u.replace(/\/+$/, ''); } }
 

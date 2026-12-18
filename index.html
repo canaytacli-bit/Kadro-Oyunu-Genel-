@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Kadro Düellosu – Futbol Bilgi Yarışması</title>
 <meta name="description" content="Arkadaşlarla oynanan bir futbol bilgi yarışması. Her turda bir soru (kısıt) çıkar; oyuncular bu kurala uyan futbolcuları bilip 4-4-2, 4-3-3 veya 4-2-3-1 dizilişine yazar. Kim daha çok ve daha doğru futbolcu bilirse onun kadrosu güçlenir, yapay zeka hakem kazananı belirler.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,9 @@
 <style>
 :root{color-scheme:dark;--bg:#0d3a22;--bg2:#124a2c;--card:#16573a;--line:rgba(255,255,255,.18);--ink:#f3f6ef;--mute:#bcd3c2;--a:#ff5252;--b:#4fc8ff;--chalk:#f3f6ef;--warn:#ffcf4a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.gBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:600}
+.gBtn svg{flex:none}
 h1,h2,h3{font-family:"Saira Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
 h1{font-size:clamp(38px,10vw,56px)}
 h2{font-size:clamp(28px,7vw,40px)}
@@ -516,6 +518,18 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 <section id="acc" class="screen">
   <div class="card">
     <h2 style="margin-bottom:12px">Hesabın</h2>
+    <div id="accG">
+      <p style="color:var(--mute);margin:0 0 14px">Google hesabınla tek dokunuşla gir. Şifre yok, hesabın her telefonda seninle.</p>
+      <div id="gBtnBox" style="min-height:44px;display:flex;justify-content:center"></div>
+      <div id="gNameBox" style="display:none;margin-top:6px">
+        <div class="lbl">Kullanıcı adını seç (oyunda herkes bu adı görür)</div>
+        <input type="text" id="gName" maxlength="20" autocapitalize="off" spellcheck="false" placeholder="ör. mustafa10">
+        <button id="gNameGo" style="width:100%;margin-top:10px">Devam et</button>
+      </div>
+      <div id="gMsg" class="lbl"></div>
+      <p class="tokNote">Giriş yaparsan gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a></p>
+    </div>
+    <div id="accOld" style="display:none">
     <div class="seg" id="accSeg"><button data-v="login" class="on">Giriş yap</button><button data-v="reg">Kayıt ol</button></div>
     <div class="lbl">Kullanıcı adı</div>
     <input type="text" id="accUser" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ör. mustafa10">
@@ -525,6 +539,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
       <p class="tokNote">Hesap oluşturursan gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a></p></div>
     <div id="accMsg" class="lbl"></div>
     <button id="accGo" style="width:100%;margin-top:10px">Giriş yap</button>
+    </div>
     <button class="ghost" id="accBack" style="width:100%;margin-top:8px">Misafir olarak devam et</button>
   </div>
 </section>
@@ -2988,7 +3003,7 @@ function accRender(){setTimeout(()=>{try{heroStad();}catch(e){}},0);
   document.querySelectorAll('.noAccMode').forEach(b=>b.remove());
   const bar=$('accBar');bar.style.display='';
   bar.innerHTML=ACC.me?`<button class="ghost sm walBtn" id="walBtn" title="Tokenlerin ve market"><i class="tok"></i> <b>${WAL?WAL.total:'…'}</b></button>${shirtSVG(ACC.me,28)}<b>${esc(ACC.me.username)}</b><button class="ghost sm frTop" id="frTop" title="Arkadaşlarım">${frTopTxt()}</button><button class="ghost sm" id="accProf">Profil</button>`
-    :`<span>👤 Misafir olarak oynuyorsun</span><button class="ghost sm" id="accIn">Giriş yap / Kayıt ol</button>`;
+    :`<span>👤 Misafir olarak oynuyorsun</span><button class="ghost sm" id="accIn">Giriş yap</button>`;
   if($('accProf'))$('accProf').onclick=openProfile;if($('frTop'))$('frTop').onclick=()=>openFriends('setup');
   if($('walBtn'))$('walBtn').onclick=()=>openMarket('setup');
   if($('accIn'))$('accIn').onclick=()=>openAcc('login');
@@ -3006,9 +3021,9 @@ function myTurnList(){return (ACC.list||[]).filter(m=>(m.status==='pending'&&!m.
 function renderAsyncBox(){
   const box=$('asyncBox');
   const RM=S.mode==='random';
-  if(!ACC.me&&RM){box.innerHTML=`<h3>Tek Kişilik</h3><p style="color:var(--mute)">Tanımadığın, gerçek bir rakiple oynarsın. "Oyun bul"a basınca bekleyen bir maç varsa ona katılırsın; yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider. Maç ücreti 1 token.</p><p style="color:var(--mute)">Bunun için bir hesap gerekiyor: sadece kullanıcı adı ve şifre.</p><button id="abIn" style="width:100%">Giriş yap / Kayıt ol</button>`;
+  if(!ACC.me&&RM){box.innerHTML=`<h3>Tek Kişilik</h3><p style="color:var(--mute)">Tanımadığın, gerçek bir rakiple oynarsın. "Oyun bul"a basınca bekleyen bir maç varsa ona katılırsın; yoksa sen kadronu kurarsın ve maçın sıradaki oyuncuya gider. Maç ücreti 1 token.</p><p style="color:var(--mute)">Bunun için bir hesap gerekiyor: Google hesabınla tek dokunuşla girersin.</p><button id="abIn" style="width:100%">Google ile giriş yap</button>`;
     $('abIn').onclick=()=>openAcc('reg');return;}
-  if(!ACC.me){box.innerHTML=`<h3>Arkadaşınla Oyna</h3><p style="color:var(--mute)">Arkadaşına maç daveti atarsın. Aynı anda online olmanız gerekmez: sen kadronu kurarsın, o istediği zaman kendi kadrosunu kurar ve maç oynanır. Sonucu ikiniz de istediğiniz zaman izlersiniz.</p><p style="color:var(--mute)">Bunun için bir hesap gerekiyor: sadece kullanıcı adı ve şifre.</p><button id="abIn" style="width:100%">Giriş yap / Kayıt ol</button>`;
+  if(!ACC.me){box.innerHTML=`<h3>Arkadaşınla Oyna</h3><p style="color:var(--mute)">Arkadaşına maç daveti atarsın. Aynı anda online olmanız gerekmez: sen kadronu kurarsın, o istediği zaman kendi kadrosunu kurar ve maç oynanır. Sonucu ikiniz de istediğiniz zaman izlersiniz.</p><p style="color:var(--mute)">Bunun için bir hesap gerekiyor: Google hesabınla tek dokunuşla girersin.</p><button id="abIn" style="width:100%">Google ile giriş yap</button>`;
     $('abIn').onclick=()=>openAcc('reg');return;}
   const L=(ACC.list||[]).filter(m=>!!m.random===RM),mine=m=>m.role==='inviter'?0:1,OPP=m=>m.opponent||{username:'Rakip aranıyor',color:'#5f7468',kit:'duz'};
   const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
@@ -3029,7 +3044,7 @@ function renderAsyncBox(){
   box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMatch(b.dataset.open));
 }
 async function accLoad(){
-  if(!HAS_ACC||!ACC.me)return;lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();
+  if(!HAS_ACC||!ACC.me)return;pushInit();lgLoad();frLoad();buildLoad();ACC.loading=true;walLoad();
   try{ACC.list=kdMergeSeen(await rpc('kd_my_matches',{p_token:ACC.token})||[]);ACC.err='';kdInvCheck();kdBellListen();setTimeout(kdSettle,1500);
     // açılışta sıra bizdeyse doğrudan davetli maç bölümünü göster
     if(!ACC.shownOnce){ACC.shownOnce=1;const TL=myTurnList();if(TL.length&&$('setup').classList.contains('on')&&S.mode!=='async'&&S.mode!=='random'){selectMode(TL.some(m=>!m.random)?'async':'random');}}}
@@ -3038,7 +3053,7 @@ async function accLoad(){
 }
 // ---- giriş / kayıt
 var accTab='login';
-function openAcc(tab){accTab=tab||'login';document.querySelectorAll('#accSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===accTab));accTabRender();accMsg('accMsg','');show('acc');setTimeout(()=>$('accUser').focus(),100);}
+function openAcc(tab){accTab=tab||'login';document.querySelectorAll('#accSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===accTab));accTabRender();accMsg('accMsg','');show('acc');gInit();}
 function accTabRender(){const r=accTab==='reg';$('accEmailBox').style.display=r?'':'none';$('accGo').textContent=r?'Hesap oluştur':'Giriş yap';$('accPass').autocomplete=r?'new-password':'current-password';}
 async function accSubmit(){
   const u=$('accUser').value.trim(),p=$('accPass').value;
@@ -3048,12 +3063,78 @@ async function accSubmit(){
   $('accGo').disabled=true;accMsg('accMsg','Bekle...');
   try{
     const j=accTab==='reg'?await rpc('kd_register',{p_username:u,p_password:p,p_email:$('accEmail').value.trim()||null}):await rpc('kd_login',{p_username:u,p_password:p});
-    ACC.token=j.token;ACC.me=j.user;setTimeout(pingStart,300);LS.set('kd-tok',j.token);$('accPass').value='';
-    if($('nameA').value==='Benim Takımım')$('nameA').value=ACC.me.username;
-    show('setup');selectMode(homeMode());accLoad();
-    if(ACC.pendingOpen){const id=ACC.pendingOpen;ACC.pendingOpen='';openMatch(id);}
+    $('accPass').value='';accDone(j);
   }catch(e){accMsg('accMsg',e.message,1);}finally{$('accGo').disabled=false;}
 }
+function accDone(j){
+  ACC.token=j.token;ACC.me=j.user;setTimeout(pingStart,300);LS.set('kd-tok',j.token);
+  if($('nameA').value==='Benim Takımım')$('nameA').value=ACC.me.username;
+  show('setup');selectMode(homeMode());accLoad();
+  if(ACC.pendingOpen){const id=ACC.pendingOpen;ACC.pendingOpen='';openMatch(id);}
+}
+// ---- GOOGLE İLE GİRİŞ
+// Web'de Google'ın kendi düğmesi, Android uygulamasında telefonun Google hesap seçicisi açılır.
+// Google'dan gelen kimlik kartı sunucuda (/api/google) doğrulanır. İlk girişte kullanıcı adı seçilir.
+// GOOGLE_CLIENT_ID: Google Cloud'daki "Web uygulaması" OAuth istemci kimliği (lib/gauth.mjs'deki ile aynı).
+const GOOGLE_CLIENT_ID='';
+const IS_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const GSVG='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+var GA={cred:'',busy:0,web:0};
+function gMsg(t,bad){accMsg('gMsg',t,bad);}
+function gInit(){
+  $('accOld').style.display=/[?&]eski=1\b/.test(location.search)?'':'none';
+  $('gNameBox').style.display='none';gMsg('');GA.cred='';
+  if(!GOOGLE_CLIENT_ID){$('gBtnBox').innerHTML='';gMsg('Google girişi henüz kurulmadı.',1);return;}
+  if(IS_APP){$('gBtnBox').innerHTML=`<button class="gBtn" id="gNative">${GSVG}<span>Google ile giriş yap</span></button>`;$('gNative').onclick=gNativeLogin;return;}
+  const draw=()=>{try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>gSend(r.credential),ux_mode:'popup',use_fedcm_for_button:true});
+    $('gBtnBox').innerHTML='';google.accounts.id.renderButton($('gBtnBox'),{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',locale:(window.KD_LANG==='en'?'en':'tr'),width:Math.min(360,($('gBtnBox').clientWidth||320))});}
+    catch(e){gMsg('Google düğmesi yüklenemedi. İnternetini kontrol et.',1);}};
+  if(window.google&&google.accounts&&google.accounts.id){draw();return;}
+  $('gBtnBox').innerHTML='<span class="lbl">Yükleniyor...</span>';
+  if(!GA.web){GA.web=1;const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=draw;sc.onerror=()=>{GA.web=0;gMsg('Google düğmesi yüklenemedi. İnternetini kontrol et.',1);};document.head.appendChild(sc);}
+  else setTimeout(()=>{if(window.google&&google.accounts)draw();},1500);
+}
+async function gNativeLogin(){
+  const C=window.Capacitor;gMsg('Google hesabın açılıyor...');
+  try{
+    if(!GA.inited){await C.nativePromise('SocialLogin','initialize',{google:{webClientId:GOOGLE_CLIENT_ID,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});GA.inited=1;}
+    const r=await C.nativePromise('SocialLogin','login',{provider:'google',options:{}});
+    const t=r&&r.result&&r.result.idToken;if(!t)throw new Error('Google girişi tamamlanmadı.');
+    gSend(t);
+  }catch(e){const m=String(e&&e.message||e);gMsg(/cancel|iptal|16:|canceled/i.test(m)?'Giriş iptal edildi.':'Google girişi olmadı: '+m,1);}
+}
+async function gSend(cred,username){
+  if(GA.busy)return;GA.busy=1;GA.cred=cred;gMsg('Giriş yapılıyor...');if($('gNameGo'))$('gNameGo').disabled=true;
+  try{
+    const r=await fetch(apiUrl('/api/google'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({credential:cred,username:username||''})});
+    let j={};try{j=await r.json();}catch(e){}
+    if(!r.ok)throw new Error(j.error||('hata '+r.status));
+    if(j.need_username){$('gNameBox').style.display='';if(!$('gName').value)$('gName').value=j.suggest||'';gMsg('Hoş geldin! Son adım: kullanıcı adını seç.');setTimeout(()=>$('gName').focus(),100);return;}
+    gMsg('');$('gNameBox').style.display='none';$('gName').value='';
+    accDone(j);
+  }catch(e){gMsg(/Failed to fetch|NetworkError/.test(e.message)?'İnternet bağlantısı yok gibi görünüyor.':e.message,1);}
+  finally{GA.busy=0;if($('gNameGo'))$('gNameGo').disabled=false;}
+}
+function gNameSubmit(){const u=$('gName').value.trim();
+  if(!/^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,20}$/.test(u)){gMsg('Kullanıcı adı 3-20 harf/rakam olmalı (boşluk yok).',1);return;}
+  if(!GA.cred){gMsg('Önce Google ile giriş yap.',1);return;}
+  gSend(GA.cred,u);}
+// ---- TELEFON BİLDİRİMİ (sadece Android uygulamasında): uygulama kapalıyken de maç daveti bildirimi gelir
+const apiUrl=p=>p;
+var PUSH={fcm:LS.get('kd-fcm')||'',on:0};
+function kdPush(id){if(!ACC.token||!id)return;fetch(apiUrl('/api/push'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:ACC.token,id})}).catch(()=>{});}
+async function pushInit(){
+  if(!IS_APP||!ACC.token||PUSH.on)return;PUSH.on=1;const C=window.Capacitor;
+  try{
+    C.addListener('PushNotifications','registration',t=>{const v=t&&t.value;if(!v)return;PUSH.fcm=v;LS.set('kd-fcm',v);if(ACC.token)rpc('kd_push_register',{p_token:ACC.token,p_fcm:v,p_on:true}).catch(()=>{});});
+    C.addListener('PushNotifications','pushNotificationActionPerformed',a=>{const d=a&&a.notification&&a.notification.data;if(d&&d.match){if(ACC.me)openMatch(d.match);else ACC.pendingOpen=d.match;}});
+    try{await C.nativePromise('PushNotifications','createChannel',{id:'davet',name:'Maç davetleri',description:'Maç daveti ve sonuç bildirimleri',importance:5,visibility:1,vibration:true});}catch(e){}
+    let p=await C.nativePromise('PushNotifications','checkPermissions',{});
+    if(p&&p.receive==='prompt')p=await C.nativePromise('PushNotifications','requestPermissions',{});
+    if(p&&p.receive==='granted')await C.nativePromise('PushNotifications','register',{});
+  }catch(e){PUSH.on=0;}
+}
+function pushOff(){if(PUSH.fcm)rpc('kd_push_register',{p_token:'',p_fcm:PUSH.fcm,p_on:false}).catch(()=>{});PUSH.on=0;}
 // ---- profil
 var PROF={color:'',kit:''};
 function openProfile(){if(!ACC.me){openAcc('login');return;}PROF={color:ACC.me.color,kit:ACC.me.kit};$('profName').textContent=ACC.me.username;$('profEmail').value=ACC.me.email||'';accMsg('profMsg','');profRender();show('prof');}
@@ -3097,7 +3178,7 @@ async function invGo(){
   INV.dupOk=0;
   S.mode='async';S.custom='';S.level=INV.level;freshKisit();S.level=null;$('invGo').disabled=true;accMsg('invMsg','Maç açılıyor...');
   try{const j=await rpc('kd_create_invite',{p_token:ACC.token,p_opponent:opp,p_time:INV.time,p_kisit:S.kisit});if(j.wallet){WAL=j.wallet;walRender();}
-    accMsg('invMsg','');kdDing(opp);startInviteeBuild(j.match);toastMsg(`Davet gönderildi, ${INVITE_COST} token harcandı. ${opp} de bu soruyla kuracak.`);accLoad();}
+    accMsg('invMsg','');kdDing(opp);kdPush(j.match&&j.match.id);startInviteeBuild(j.match);toastMsg(`Davet gönderildi, ${INVITE_COST} token harcandı. ${opp} de bu soruyla kuracak.`);accLoad();}
   catch(e){accMsg('invMsg',e.message,1);if(/Yeterli tokenin yok/.test(e.message))noTokenBox('invMsg',null,'inv',INVITE_COST);}finally{$('invGo').disabled=false;}
 }
 function asyncRematch(){const m=S.asy&&S.asy.view;openInvite(m?m.opponent.username:'');}
@@ -3150,14 +3231,14 @@ async function asyncFinish(){
     if(a.role==='inviter'){
       const j=a.random?await rpc('kd_random_create',{p_token:ACC.token,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])})
         :await rpc('kd_create_invite',{p_token:ACC.token,p_opponent:a.opp,p_time:a.time,p_kisit:S.kisit,p_team:teamJSON(S.teams[0])});
-      a.id=j.id;if(j.wallet)WAL=j.wallet;if(!a.random)kdDing(a.opp);
+      a.id=j.id;if(j.wallet)WAL=j.wallet;if(!a.random){kdDing(a.opp);kdPush(j.id);}
       $('sentInfo').innerHTML=`<b>${esc(a.opp)}</b> daveti açıp kadrosunu kurunca maç oynanacak. Sonucu "Davetli maç" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br><i class="tok"></i> ${INVITE_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       $('sent').querySelector('h2').textContent=a.random?'Kadron hazır ✅':'Davet gönderildi ✅';$('sentWa').style.display=a.random?'none':'';
       if(a.random)$('sentInfo').innerHTML=`Maçın açıldı. "Oyun bul" diyen ilk oyuncu bu soruyla kendi kadrosunu kuracak, sonra maç oynanacak. Sonucu "Tek Kişilik" bölümünde göreceksin.<br><br>Senin sorun: <i>${esc(S.kisit)}</i>`+(WAL?`<br><br><i class="tok"></i> ${RANDOM_COST} token harcandı. Kalan: <b>${WAL.total}</b>`:'');
       show('sent');accLoad();
     }else{
       const m=await rpc('kd_submit_team',{p_token:ACC.token,p_id:a.view.id,p_team:teamJSON(S.teams[1])});
-      LS.set(DRAFT(a.view.id),'');kdDing(m.opponent&&m.opponent.username);if(m.status!=='judging'){afterSubmit(m);return;}runJudge(m);
+      LS.set(DRAFT(a.view.id),'');kdDing(m.opponent&&m.opponent.username);kdPush(a.view.id);if(m.status!=='judging'){afterSubmit(m);return;}runJudge(m);
     }
   }catch(e){
     $('judgeTitle').textContent='Gönderilemedi';$('judgeLine').innerHTML=`${esc(e.message)}<br><br><button id="afRetry">Tekrar dene</button>`;
@@ -3649,8 +3730,8 @@ function buyPack(id){
 // Aynı kadroda 1. joker 1 token, 2. joker 2 token, 3. joker 3 token... (kullanıcı kuralı, 17 Ara).
 // Aday havuzu sunucudan gelir (/api/wd?jk=soru&pos=mevki); kesin karar isim kontrolündeki kurallarla (wdRule) burada verilir.
 // Önce oyuncu bulunur, sonra token harcanır: uygun oyuncu yoksa token gitmez. Demo modunda joker yok.
-// Joker şimdilik PASİF (kullanıcı, 18 Ara): APK aşamasında JOKER_AKTIF=true yapılarak geri açılacak. Kod duruyor.
-const JOKER_AKTIF=false;
+// Joker 18 Ara'da durdurulmuştu; APK aşamasında (kullanıcının planıyla) yeniden AÇILDI. Kapatmak için false yap.
+const JOKER_AKTIF=true;
 if(JOKER_AKTIF)document.querySelectorAll('.jkNote').forEach(e=>e.hidden=false);
 function jkOn(){return JOKER_AKTIF&&HAS_ACC&&!!ACC.me&&!isDemo()&&S.mode!=='online';}
 function jkKey(){const v=S.asy&&S.asy.view;return v&&v.id?'kd-jk-'+v.id:'';}
@@ -3722,6 +3803,7 @@ function accInit(){
   $('accBack').onclick=()=>{show('setup');renderSetup();};
   seg($('accSeg'),v=>{accTab=v;accTabRender();accMsg('accMsg','');});
   $('accGo').onclick=accSubmit;
+  $('gNameGo').onclick=gNameSubmit;$('gName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();gNameSubmit();}});
   ['accUser','accPass','accEmail'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accSubmit();}}));
   seg($('kitSeg'),v=>{PROF.kit=v+'_'+parseKit(PROF.kit).c2n;profRender();});
   $('profSave').onclick=profSave;$('profBack').onclick=()=>{show('setup');renderSetup();};
@@ -3737,7 +3819,7 @@ function accInit(){
       ACC.token='';ACC.me=null;WAL=null;ACC.list=[];LS.set('kd-tok','');
       ovl(`<div style="font-size:50px">👋</div><h2>Hesabın silindi</h2><p style="color:var(--mute)">İstersen misafir olarak oynamaya devam edebilirsin.</p><button id="ovX" style="width:100%">Tamam</button>`);
       $('ovX').onclick=()=>{ovlClose();show('setup');renderSetup();accRender();};};};
-  $('profOut').onclick=async()=>{try{await rpc('kd_logout',{p_token:ACC.token});}catch(e){}ACC.token='';ACC.me=null;WAL=null;ACC.list=[];LS.set('kd-tok','');show('setup');renderSetup();};
+  $('profOut').onclick=async()=>{pushOff();try{await rpc('kd_logout',{p_token:ACC.token});}catch(e){}ACC.token='';ACC.me=null;WAL=null;ACC.list=[];LS.set('kd-tok','');show('setup');renderSetup();};
   $('invUser').addEventListener('input',invSearch);
   seg($('invTime'),v=>{INV.time=+v;});
   $('invGo').onclick=invGo;
