@@ -1,1 +1,1 @@
-{ "functions": { "api/ai.js": { "maxDuration": 60 }, "api/wd.js": { "includeFiles": "data/*.json" } } }
+{ "functions": { "api/wd.js": { "includeFiles": "data/*.json" }, "api/judge.js": { "maxDuration": 30, "includeFiles": "{index.html,uk.js,data/players.json,data/ratings.json,data/tags.json}" } } }
