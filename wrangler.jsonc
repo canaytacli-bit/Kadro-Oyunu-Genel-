@@ -10,6 +10,6 @@
     "SUPABASE_URL": "https://rwslyiwtimlifcckaivq.supabase.co",
     "SUPABASE_ANON_KEY": "sb_publishable_moFG7kzZhgZky7EmwC679w_QHil8BPJ",
     // Google Cloud Run sunucusunun adresi (kurulumdan sonra yazılır)
-    "API_URL": ""
+    "API_URL": "https://kadro-api-231929521174.europe-west1.run.app"
   }
 }
