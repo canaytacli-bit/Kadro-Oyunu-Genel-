@@ -569,6 +569,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <button class="ghost" id="profOut" style="width:100%;margin-top:8px">Çıkış yap</button>
     <button class="ghost" id="profSup" style="width:100%;margin-top:8px">💬 Destek</button>
     <p style="text-align:center;margin-top:14px;font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
+    <button class="ghost" id="profAdPriv" style="width:100%;margin-top:4px;display:none">Reklam gizlilik ayarları</button>
     <button class="ghost" id="profDel" style="width:100%;margin-top:4px;color:#ff8a80;border-color:rgba(255,138,128,.4)">Hesabımı sil</button>
   </div>
 </section>
@@ -3186,7 +3187,7 @@ async function pushInit(){
 function pushOff(){if(PUSH.fcm)rpc('kd_push_register',{p_token:'',p_fcm:PUSH.fcm,p_on:false}).catch(()=>{});PUSH.on=0;}
 // ---- profil
 var PROF={color:'',kit:''};
-function openProfile(){if(!ACC.me){openAcc('login');return;}PROF={color:ACC.me.color,kit:ACC.me.kit};$('profName').textContent=ACC.me.username;$('profEmail').value=ACC.me.email||'';accMsg('profMsg','');profRender();show('prof');}
+function openProfile(){if(!ACC.me){openAcc('login');return;}adPrivBtn();PROF={color:ACC.me.color,kit:ACC.me.kit};$('profName').textContent=ACC.me.username;$('profEmail').value=ACC.me.email||'';accMsg('profMsg','');profRender();show('prof');}
 function profRender(){
   const k=parseKit(PROF.kit);
   $('profShirt').innerHTML=shirtSVG(PROF,120);
@@ -3668,9 +3669,9 @@ function watchMatch(m){markSeen(m.id);S.mode='async';S.asy={role:m.role,view:m};
 // =====================================================================
 // TOKEN VE MARKET
 // Davet 2 token. Günlük 10 hediye token (devretmez), video +2 (kalıcı), market 1 token = 1 TL; İngiltere sürümünde 25 token = 1 £ (kalıcı).
-// Hesaplar sunucuda (kd_wallet, kd_ad_start, kd_ad_reward, kd_buy_tokens) tutulur.
-// ŞİMDİLİK: video reklam ve satın alma DENEME (gerçek reklam / ödeme yok). Android sürümünde
-// AdMob ödüllü reklam ve Google Play ödemesi bu iki noktaya bağlanacak (watchAd, buyPack).
+// Hesaplar sunucuda (kd_wallet, kd_ad_start, kd_ad_ssv (sunucu), kd_buy_tokens) tutulur.
+// ŞİMDİLİK: satın alma DENEME (gerçek ödeme yok).
+// Video: Android uygulamasında gerçek AdMob ödüllü reklam, jetonu sunucu verir (watchAd). Ödeme: buyPack (Play Billing bekliyor).
 // =====================================================================
 var WAL=null,INVITE_COST=2,MKT={back:'setup',busy:false};
 // marketteki ürünler: ileride yeni ürün grupları buraya eklenir
@@ -3721,7 +3722,7 @@ function noTokenBox(id,after,back,cost){cost=cost||INVITE_COST;const e=$(id);if(
   e.innerHTML=`<span style="color:#ff8a80">${cost===INVITE_COST?'Davet':'Maç'} için ${cost} token gerekiyor, sende ${WAL?WAL.total:0} var.</span><div style="display:flex;gap:8px;margin-top:8px"><button class="sm" data-nt="ad" style="flex:1">🎬 Video izle (+2)</button><button class="ghost sm" data-nt="mkt" style="flex:1">🛒 Markete git</button></div>`;
   e.querySelector('[data-nt=ad]').onclick=()=>watchAd(()=>{if(after)after();else e.innerHTML=`<span style="color:#3fcf6b">+2 token eklendi ✓ Toplam: ${WAL?WAL.total:''}</span>`;});
   e.querySelector('[data-nt=mkt]').onclick=()=>openMarket(back);}
-// ödüllü video (DENEME: gerçek reklam yerine 15 saniyelik bekleme)
+// ödüllü video: Android uygulamasında gerçek reklam (watchAd), webde ek süre için 15 sn deneme videosu
 
 // ---- TEK KİŞİLİK EK SÜRE: süre bitince reklam izle, +2 dk (maç başına 1 kez)
 // Sunucu, süresi bitenin kadrosunu 3 dk sonra boş sayar; teklif 20 sn + reklam 15 sn + 2 dk bu payın içinde kalır.
@@ -3740,30 +3741,90 @@ function extOffer(){
   $('extGo').onclick=()=>{if(gone)return;gone=true;clearInterval(iv);LS.set('kd-ext-'+v.id,String(Date.now()+(EXT_AD+EXT_SEC)*1000));extAd(v.id);};
   return true;
 }
-function extAd(id){let a=EXT_AD;
+function extAd(id){
+  if(IS_APP){extAdApp(id);return;}
+  let a=EXT_AD;
   ovl(`<div class="demoTag">DENEME VİDEOSU</div><div class="adScreen"><span>Reklam burada oynayacak</span><b id="adLeft">${a}</b><span style="font-size:13px;opacity:.7">Gerçek reklamlar mobil uygulamada gelecek</span><div class="adBar" id="adBar"></div></div><p style="color:var(--mute);font-size:14px">Video bitince <b>+2 dakika</b> ek süren başlayacak.</p>`);
   requestAnimationFrame(()=>{const b=$('adBar');if(b){b.style.transition=`width ${a}s linear`;b.style.width='100%';}});
   const iv=setInterval(()=>{a--;const l=$('adLeft');if(l)l.textContent=Math.max(0,a);if(a>0)return;clearInterval(iv);ovlClose();
-    LS.set('kd-ext-'+id,String(Date.now()+EXT_SEC*1000));
+    extStart(id);},1000);
+}
+// ek süreyi başlat (reklam bitti)
+function extStart(id,sec){sec=sec||EXT_SEC;
+    LS.set('kd-ext-'+id,String(Date.now()+sec*1000));
     if(!$('build').classList.contains('on')||!S.asy||!S.asy.view||S.asy.view.id!==id)return;
     locked=false;$('ed').disabled=false;document.querySelectorAll('#slots button,.edNav button').forEach(x=>x.disabled=false);
-    $('buildMsg').textContent='+2 dakika ek süre! Kadronu tamamla.';left=EXT_SEC;drawClock();clearInterval(timer);
+    $('buildMsg').textContent='+2 dakika ek süre! Kadronu tamamla.';left=sec;drawClock();clearInterval(timer);
     timer=setInterval(()=>{left--;drawClock();if(left<=0){clearInterval(timer);timeUp();}},1000);
-    if(typeof toastMsg==='function')toastMsg('+2 dakika ek süre başladı');},1000);
+    if(typeof toastMsg==='function')toastMsg('+2 dakika ek süre başladı');
 }
+// Android uygulamasında gerçek ödüllü reklam (jeton vermez, sadece +2 dk). Reklam bulunamazsa oyuncu cezalandırılmaz, ek süre yine verilir.
+async function extAdApp(id){
+  ovl(`<div style="font-size:44px">📺</div><h3>Reklam yükleniyor...</h3>`);
+  let got=true;const t0=Date.now();
+  try{got=await nativeAd('');}catch(e){got=true;}
+  ovlClose();
+  // sunucunun süre payı (3 dk) aşılmasın: reklam 15 saniyeden uzun sürdüyse fazlası ek süreden düşülür
+  if(got){extStart(id,Math.max(45,Math.round(EXT_SEC-Math.max(0,(Date.now()-t0)/1000-EXT_AD))));return;}
+  LS.set('kd-ext-'+id,'1');
+  $('buildMsg').textContent='Süre bitti! Kadro kilitlendi.';setTimeout(()=>finish(true),600);
+}
+// ---- ÖDÜLLÜ REKLAM (AdMob, sadece Android uygulamasında)
+// Jetonu telefon değil sunucu verir: video açılırken kd_ad_start tek kullanımlık bir kod (ad_nonce) üretir, kod reklama eklenir.
+// Oyuncu videoyu bitirince Google sunucumuza (/api/reklam) imzalı haber yollar, sunucu da kodun sahibine +2 jeton yazar (kd_ad_ssv).
+// Telefon sadece cüzdanı yeniden okuyup jetonun geldiğini görür. Deneme (debug) paketinde Google'ın test reklamı açılır.
+// İngiltere/AB'deki oyunculara reklamdan önce Google'ın izin (gizlilik) formu gösterilir (UMP).
+const ADMOB_UNIT='ca-app-pub-7334539276966440/9722500123';
+const AD_TEST=/KDDebug/.test(navigator.userAgent);
+var ADM={ready:null,privacy:false};
+function admobReady(){
+  if(!IS_APP)return Promise.resolve(false);
+  if(ADM.ready)return ADM.ready;
+  const C=window.Capacitor;
+  ADM.ready=(async()=>{
+    let ci=await C.nativePromise('AdMob','requestConsentInfo',{});
+    if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')ci=await C.nativePromise('AdMob','showConsentForm',{});
+    ADM.privacy=!!(ci&&ci.privacyOptionsRequirementStatus==='REQUIRED');adPrivBtn();
+    if(!ci||!ci.canRequestAds){ADM.ready=null;return false;}
+    await C.nativePromise('AdMob','initialize',{});
+    return true;
+  })().catch(e=>{ADM.ready=null;return false;});
+  return ADM.ready;
+}
+// profilde "Reklam gizlilik ayarları" düğmesi (sadece izin formu gereken ülkelerde)
+function adPrivBtn(){const b=$('profAdPriv');if(b)b.style.display=ADM.privacy?'':'none';}
+async function adPrivOpen(){try{const ci=await window.Capacitor.nativePromise('AdMob','showPrivacyOptionsForm',{});ADM.privacy=!!(ci&&ci.privacyOptionsRequirementStatus==='REQUIRED');}catch(e){toastMsg('Gizlilik ayarları açılamadı.');}}
+// reklamı yükle ve göster. true: video sonuna kadar izlendi, false: yarıda kapatıldı. Yüklenemezse hata atar.
+async function nativeAd(nonce){
+  const C=window.Capacitor;
+  if(!await admobReady())throw new Error('Reklam izni verilmedi.');
+  const o={adId:ADMOB_UNIT,isTesting:AD_TEST,immersiveMode:true};
+  if(nonce)o.ssv={customData:nonce};
+  await C.nativePromise('AdMob','prepareRewardVideoAd',o);
+  try{await C.nativePromise('AdMob','showRewardVideoAd',{});return true;}
+  catch(e){if(/CANCELLED|dismissed/i.test(String(e&&(e.code||'')+' '+(e&&e.message||''))))return false;throw e;}
+}
+if(IS_APP)setTimeout(()=>admobReady(),2500);
 async function watchAd(done){
-  if(MKT.busy)return;MKT.busy=true;
-  try{WAL=await rpc('kd_ad_start',{p_token:ACC.token});}catch(e){MKT.busy=false;ovl(`<h3>Video açılamadı</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;return;}
-  const SEC=15;let left=SEC,cancelled=false;
-  ovl(`<div class="demoTag">DENEME VİDEOSU</div><div class="adScreen"><span>Reklam burada oynayacak</span><b id="adLeft">${SEC}</b><span style="font-size:13px;opacity:.7">Gerçek reklamlar mobil uygulamada gelecek</span><div class="adBar" id="adBar"></div></div><p style="color:var(--mute);font-size:14px">Video bitince <b>2 token</b> kazanacaksın.</p><button class="ghost" id="adX" style="width:100%">Kapat (token kazanmazsın)</button>`);
-  $('adX').onclick=()=>{cancelled=true;clearInterval(iv);MKT.busy=false;ovlClose();};
-  requestAnimationFrame(()=>{const b=$('adBar');if(b){b.style.transition=`width ${SEC}s linear`;b.style.width='100%';}});
-  const iv=setInterval(async()=>{left--;const l=$('adLeft');if(l)l.textContent=Math.max(0,left);if(left>0||cancelled)return;clearInterval(iv);
-    $('adX').disabled=true;$('adX').textContent='Token ekleniyor...';
-    try{WAL=await rpc('kd_ad_reward',{p_token:ACC.token});walRender();
-      ovl(`<div style="font-size:54px"><i class="tok"></i></div><h2>+2 token!</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Harika</button>`);}
-    catch(e){ovl(`<h3>Token eklenemedi</h3><p style="color:var(--mute)">${esc(e.message)}</p><button id="ovX" style="width:100%">Tamam</button>`);}
-    MKT.busy=false;$('ovX').onclick=()=>{ovlClose();if(done)done();};},1000);
+  if(MKT.busy)return;
+  if(!IS_APP){ovl(`<div style="font-size:50px">📱</div><h3>Video sadece uygulamada</h3><p style="color:var(--mute)">Video izleyerek token kazanmak Android uygulamasında var. Uygulamayı Google Play'den indirip aynı Google hesabıyla girersen tokenlerin orada da görünür.</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;return;}
+  MKT.busy=true;
+  const fail=t=>{MKT.busy=false;ovl(`<h3>Video açılamadı</h3><p style="color:var(--mute)">${esc(t)}</p><button id="ovX" style="width:100%">Tamam</button>`);$('ovX').onclick=ovlClose;};
+  let w0;
+  try{w0=await rpc('kd_ad_start',{p_token:ACC.token});WAL=w0;}catch(e){fail(e.message);return;}
+  ovl(`<div style="font-size:44px">📺</div><h3>Reklam yükleniyor...</h3><p style="color:var(--mute)">Videoyu sonuna kadar izlersen 2 token kazanırsın.</p>`);
+  let got=false;
+  try{got=await nativeAd(w0.ad_nonce);}catch(e){fail('Şu an gösterilecek reklam yok. Biraz sonra tekrar dene.');return;}
+  if(!got){MKT.busy=false;ovlClose();toastMsg('Video yarıda kaldı, token eklenmedi.');return;}
+  ovl(`<div style="font-size:44px"><i class="tok"></i></div><h3>Token ekleniyor...</h3><p style="color:var(--mute)">Google videoyu onaylıyor, birkaç saniye sürer.</p>`);
+  // Google'ın sunucumuza haber vermesini bekle (genelde 1-5 saniye)
+  let ok=false;
+  for(let i=0;i<14&&!ok;i++){await sleep(i<5?1000:2000);
+    try{const w=await rpc('kd_wallet',{p_token:ACC.token});if(w.ads_left<w0.ads_left){WAL=w;ok=true;}}catch(e){}}
+  walRender();MKT.busy=false;
+  if(ok)ovl(`<div style="font-size:54px"><i class="tok"></i></div><h2>+2 token!</h2><p style="color:var(--mute)">Toplam tokenin: <b>${WAL.total}</b></p><button id="ovX" style="width:100%">Harika</button>`);
+  else ovl(`<div style="font-size:44px">⏳</div><h3>Token yolda</h3><p style="color:var(--mute)">Google onayı biraz gecikti. 2 token birkaç dakika içinde hesabına eklenecek.</p><button id="ovX" style="width:100%">Tamam</button>`);
+  $('ovX').onclick=()=>{ovlClose();if(done)done();};
 }
 // token paketi satın alma (DENEME: gerçek para çekilmez)
 function buyPack(id){
@@ -3857,6 +3918,7 @@ function accInit(){
   seg($('kitSeg'),v=>{PROF.kit=v+'_'+parseKit(PROF.kit).c2n;profRender();});
   $('profSave').onclick=profSave;$('profBack').onclick=()=>{show('setup');renderSetup();};
   // Hesabımı sil (Google Play kuralı): kullanıcı adını yazarak onaylar; ad, e-posta, şifre, oturumlar ve arkadaşlıklar silinir
+  $('profAdPriv').onclick=adPrivOpen;
   $('profDel').onclick=()=>{if(!ACC.me)return;
     ovl(`<div style="font-size:46px">🗑️</div><h2>Hesabını sil</h2><div class="warnBox">• Kullanıcı adın, e-postan, şifren, arkadaşlıkların ve tokenlerin silinir. Bu işlem <b>geri alınamaz</b>.<br>• Eski maçlarda adın yerine "silinmiş oyuncu" görünür.<br>• Premium süren varsa iade edilmez.</div>
       <div class="lbl">Onaylamak için kullanıcı adını yaz: <b>${esc(ACC.me.username)}</b></div><input type="text" id="delIn" maxlength="20" autocapitalize="off" spellcheck="false"><div id="delMsg" class="lbl"></div>
