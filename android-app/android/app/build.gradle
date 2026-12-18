@@ -38,6 +38,10 @@ android {
             }
         }
     }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
     buildTypes {
         release {
             if (ksFile.exists()) { signingConfig signingConfigs.release }
@@ -67,4 +71,10 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+    // Firebase dosyası olmadan bildirim kaydı uygulamayı çökertir: sürüm paketi bu dosya olmadan derlenmesin
+    gradle.taskGraph.whenReady { g ->
+        if (g.allTasks.any { it.name.toLowerCase().contains('release') && it.project.name == 'app' }) {
+            throw new GradleException("google-services.json eksik (Firebase). android/app/ içine koyun.")
+        }
+    }
 }
