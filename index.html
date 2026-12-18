@@ -339,7 +339,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .faq details{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin:8px 0}
 .faq summary{cursor:pointer;font-weight:700}
 .faq details p{margin:8px 0 2px;color:var(--mute);font-size:14px;line-height:1.5}
-#supMsg{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
+#supMsg,#umNote{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}
 .refCode{text-align:center;background:linear-gradient(135deg,rgba(242,201,76,.16),rgba(242,201,76,.04));border:1.5px dashed rgba(242,201,76,.6);border-radius:14px;padding:12px;margin:10px 0}
 .refCode b{display:block;font:800 30px/1.1 'Saira Condensed',sans-serif;letter-spacing:.04em;color:#f2c94c;word-break:break-all}
 .refStat{display:flex;gap:8px;margin:10px 0}.refStat div{flex:1;text-align:center;background:var(--bg2);border-radius:12px;padding:8px}.refStat b{display:block;font-size:22px}.refStat small{color:var(--mute)}
@@ -407,6 +407,9 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
 .srow .g:empty{display:none}
 .srow .g s{opacity:.55;margin-right:3px;font-weight:600}
 .tgBox{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:rgba(242,201,76,.14);color:#f2c94c;font-weight:800}
+[data-um]{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
+.umReasons{display:flex;flex-direction:column;gap:6px;margin:10px 0}.umReasons button{text-align:left}
+.umReasons button.on{outline:2px solid #ffd54f}
 </style>
 </head>
 <body>
@@ -500,7 +503,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <p>4. Oyuncuyu kendi mevkisi dışında oynatabilirsin ama gücü düşer. Boş bıraktığın mevkiye zayıf bir amatör oyuncu girer.</p>
     <p>5. İki kadro da bitince maç, oyuncuların gücüne ve kadronun dengesine göre oynanır. Sonucu sunucu hesaplar, kimse değiştiremez.</p>
     <p>6. Maç oynamak token ister. Her gün hediye token gelir, video izleyerek de token kazanabilirsin.</p>
-    <p><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
+    <p><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a> · <a href="/kosullar.html" target="_blank" rel="noopener" style="color:var(--mute)">Kullanım Koşulları</a></p>
   </details>
 </section>
 
@@ -537,7 +540,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
         <button id="gNameGo" style="width:100%;margin-top:10px">Devam et</button>
       </div>
       <div id="gMsg" class="lbl"></div>
-      <p class="tokNote">Giriş yaparsan gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a></p>
+      <p class="tokNote">Giriş yaparsan kullanım koşullarını ve gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a> · <a href="/kosullar.html" target="_blank" rel="noopener" style="color:inherit">Kullanım Koşulları</a></p>
     </div>
     <div id="accOld" style="display:none">
     <div class="seg" id="accSeg"><button data-v="login" class="on">Giriş yap</button><button data-v="reg">Kayıt ol</button></div>
@@ -546,7 +549,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div class="lbl">Şifre</div>
     <input type="password" id="accPass" maxlength="60" autocomplete="current-password" placeholder="en az 6 karakter">
     <div id="accEmailBox" style="display:none"><div class="lbl">E-posta (isteğe bağlı, şifreni unutursan diye)</div><input type="email" id="accEmail" maxlength="80" autocomplete="email">
-      <p class="tokNote">Hesap oluşturursan gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a></p></div>
+      <p class="tokNote">Hesap oluşturursan kullanım koşullarını ve gizlilik politikamızı kabul etmiş olursun: <a href="/gizlilik.html" target="_blank" rel="noopener" style="color:inherit">Gizlilik Politikası</a> · <a href="/kosullar.html" target="_blank" rel="noopener" style="color:inherit">Kullanım Koşulları</a></p></div>
     <div id="accMsg" class="lbl"></div>
     <button id="accGo" style="width:100%;margin-top:10px">Giriş yap</button>
     </div>
@@ -568,7 +571,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <button class="ghost" id="profBack" style="width:100%;margin-top:8px">Geri</button>
     <button class="ghost" id="profOut" style="width:100%;margin-top:8px">Çıkış yap</button>
     <button class="ghost" id="profSup" style="width:100%;margin-top:8px">💬 Destek</button>
-    <p style="text-align:center;margin-top:14px;font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
+    <p style="text-align:center;margin-top:14px;font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a> · <a href="/kosullar.html" target="_blank" rel="noopener" style="color:var(--mute)">Kullanım Koşulları</a></p>
     <button class="ghost" id="profAdPriv" style="width:100%;margin-top:4px;display:none">Reklam gizlilik ayarları</button>
     <button class="ghost" id="profDel" style="width:100%;margin-top:4px;color:#ff8a80;border-color:rgba(255,138,128,.4)">Hesabımı sil</button>
   </div>
@@ -606,7 +609,10 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
   <div class="card">
     <h3>Bize ulaş</h3>
     <p id="supMailP" style="margin-top:6px">E-posta: <span id="supMail"></span></p>
-    <p style="font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>
+    <p style="font-size:13px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a> · <a href="/kosullar.html" target="_blank" rel="noopener" style="color:var(--mute)">Kullanım Koşulları</a></p>
+    <p class="tokNote" style="margin-top:10px">Oyunda geçen futbolcu, kulüp ve lig adları yalnızca bilgi yarışması amacıyla, herkese açık bilgilere dayanarak kullanılır. Kadro Düellosu bu kişi ve kuruluşlarla resmi olarak bağlantılı değildir; onlar tarafından desteklenmez veya onaylanmaz.</p>
+    <p class="tokNote">Futbolcu bilgileri: <a href="https://www.wikidata.org" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> (CC0) ve <a href="https://www.wikipedia.org" target="_blank" rel="noopener" style="color:inherit">Wikipedia</a> (CC BY-SA 4.0). Oyuncu puanları bu bilgilerden oyunun kendi formülüyle hesaplanır, resmi bir değerlendirme değildir.</p>
+    <p class="tokNote">Bir bilginin kaldırılmasını ya da düzeltilmesini istersen "Bize yaz" bölümünden bize ulaş.</p>
     <button class="ghost" id="supBack" style="width:100%;margin-top:8px">Geri</button>
   </div>
 </section>
@@ -643,6 +649,7 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <button id="ioGo" style="width:100%;margin-top:12px">Daveti aç ve kadromu kur</button>
     <button class="ghost" id="ioNo" style="width:100%;margin-top:8px">Reddet</button>
     <button class="ghost" id="ioBack" style="width:100%;margin-top:8px">Sonra</button>
+    <button class="ghost sm" id="ioRep" style="width:100%;margin-top:14px;opacity:.8">⚑ Şikâyet et / Engelle</button>
   </div>
 </section>
 
@@ -682,6 +689,8 @@ input[type=text],input[type=password],input[type=email]{background:rgba(0,0,0,.2
     <div id="frSug" class="chips"></div>
     <div id="frMsg" class="lbl"></div>
     <div id="frList"></div>
+    <div id="frBlk"></div>
+    <p class="tokNote" style="margin-top:10px">Bir oyuncunun adına dokunarak onu şikâyet edebilir ya da engelleyebilirsin.</p>
     <button class="ghost" id="frBack" style="width:100%;margin-top:12px">Geri</button>
   </div>
 </section>
@@ -3076,7 +3085,7 @@ function renderAsyncBox(){
   if(!ACC.me){box.innerHTML=`<h3>Arkadaşınla Oyna</h3><p style="color:var(--mute)">Arkadaşına maç daveti atarsın. Aynı anda online olmanız gerekmez: sen kadronu kurarsın, o istediği zaman kendi kadrosunu kurar ve maç oynanır. Sonucu ikiniz de istediğiniz zaman izlersiniz.</p><p style="color:var(--mute)">Bunun için bir hesap gerekiyor: Google hesabınla tek dokunuşla girersin.</p><button id="abIn" style="width:100%">Google ile giriş yap</button>`;
     $('abIn').onclick=()=>openAcc('reg');return;}
   const L=(ACC.list||[]).filter(m=>!!m.random===RM),mine=m=>m.role==='inviter'?0:1,OPP=m=>m.opponent||{username:'Rakip aranıyor',color:'#5f7468',kit:'duz'};
-  const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
+  const row=(m,right,sub)=>`<div class="mrow">${shirtSVG(OPP(m),34)}<div><b${m.opponent?umLink(m.opponent.username):''}>${esc(OPP(m).username)}</b><small>${sub}</small></div>${right}</div>`;
   const dk=m=>m.time_limit?Math.round(m.time_limit/60)+' dk':'süresiz';
   const turn=myTurnList().filter(m=>!!m.random===RM),wait=L.filter(m=>(m.status==='pending'&&m.my_done)||(m.status==='judging'&&!m.score&&m.watched)),done=L.filter(m=>m.status==='done'||(m.status==='judging'&&m.score));
   let h=RM?`<p class="modeDesc">Tanımadığın, gerçek bir rakiple oyna. Puanı sana yakın biriyle eşleşirsin.</p><p class="tokNote" style="margin:6px 0 12px">⏱️ Kadro kurma süresi herkes için <b>5 dakika</b>. Süren biterse bir reklam izleyip <b>+2 dakika</b> alabilirsin (maç başına 1 kez).</p><button id="rbGo" style="width:100%">🎲 Oyun bul · 1 <i class="tok"></i></button><div id="rbMsg" class="lbl"></div><div id="rkBox" style="margin-top:14px"></div>`
@@ -3250,6 +3259,7 @@ function showInviteCard(m){
   $('ioTitle').textContent=m.opponent.username+' seni maça davet etti';
   $('ioInfo').innerHTML=`Kadro kurma süren: <b>${m.time_limit?Math.round(m.time_limit/60)+' dakika':'süresiz'}</b>.<br>Soru (kısıt) daveti açınca görünür ve süren o an başlar. ${esc(m.opponent.username)} ${m.opp_done?'kadrosunu çoktan kurdu':'aynı soruyla kadrosunu kuruyor'}.`;
   accMsg('ioMsg','');show('invOpen');
+  $('ioRep').onclick=()=>userMenu(m.opponent.username,{after:()=>{show('setup');selectMode(homeMode());accLoad();}});
 }
 async function ioOpen(){
   const m0=S.asy&&S.asy.view;if(!m0)return;$('ioGo').disabled=true;
@@ -3308,13 +3318,13 @@ async function ligLoad(){if(!HAS_ACC||!ACC.me)return null;try{LIG=await rpc('kd_
 function rkRender(){const el=$('rkBox');if(!el)return;const me=LIG&&LIG.me;
   const top=(LIG&&LIG.top||[]).slice(0,3),md=['🥇','🥈','🥉'];
   el.innerHTML=`<div class="rkCard"><div style="font-size:30px">🏆</div><div><small>Puanın</small><div class="rkN">${me?me.rating:'…'}</div><small>${me&&me.rank?`Sıran: <b>${me.rank}</b> / ${me.total} · ${me.won}G ${me.lost}M`:'İlk maçından sonra lige girersin'}</small></div><button class="sm ghost" id="rkLig">Lig listesi</button></div>`
-    +(top.length?`<div class="rkTop">${top.map((t,i)=>`<span>${md[i]} <b>${esc(t.username)}</b> ${t.rating}</span>`).join('')}</div>`:'');
+    +(top.length?`<div class="rkTop">${top.map((t,i)=>`<span>${md[i]} <b${umLink(t.username)}>${esc(t.username)}</b> ${t.rating}</span>`).join('')}</div>`:'');
   $('rkLig').onclick=openLig;}
 function openLig(){if(!ACC.me){openAcc('login');return;}ligRender();show('lig');ligLoad();}
 function ligRender(){const L=LIG&&LIG.top||[],me=LIG&&LIG.me,md=['🥇','🥈','🥉'];
   $('ligMe').innerHTML=me?`<div class="rkCard" style="margin-top:6px"><div style="font-size:30px">⭐</div><div><small>Senin puanın</small><div class="rkN">${me.rating}</div><small>${me.rank?`Sıran: <b>${me.rank}</b> / ${me.total} · ${me.played} maç, ${me.won} galibiyet`:'Henüz tek kişilik maç oynamadın'}</small></div><span></span></div>`:'';
   $('ligList').innerHTML=!LIG?'<p class="lbl">Yükleniyor...</p>':!L.length?'<p class="lbl" style="text-align:center">Henüz kimse tek kişilik maç bitirmedi. İlk sen ol!</p>'
-    :L.map(t=>`<div class="lgRow ${t.rank<=3?'g'+t.rank:''} ${t.me?'meR':''}"><div class="rk">${t.rank<=3?md[t.rank-1]:t.rank}</div>${shirtSVG(t,30)}<div><b>${esc(t.username)}</b><small>${t.played} maç · ${t.won}G ${t.lost}M</small></div><div class="pt">${t.rating}</div></div>`).join('');}
+    :L.map(t=>`<div class="lgRow ${t.rank<=3?'g'+t.rank:''} ${t.me?'meR':''}"><div class="rk">${t.rank<=3?md[t.rank-1]:t.rank}</div>${shirtSVG(t,30)}<div><b${umLink(t.username)}>${esc(t.username)}</b><small>${t.played} maç · ${t.won}G ${t.lost}M</small></div><div class="pt">${t.rating}</div></div>`).join('');}
 
 // =====================================================================
 // ARKADAŞLAR VE KENDİ LİGİNİ KUR
@@ -3352,9 +3362,9 @@ async function frLoad(){if(!HAS_ACC||!ACC.me)return null;try{FR.data=await rpc('
   if($('frd').classList.contains('on'))frRender();if($('lgNew').classList.contains('on'))lnRender();badgeLg();if(FR.data){PING.on=FR.data.friends.filter(u=>u.online).length;PING.req=FR.data.incoming.length;frTopSync();}
   if($('setup').classList.contains('on')&&S.mode==='async'&&$('abFr'))$('abFr').innerHTML=frBtnTxt();return FR.data;}
 function frBtnTxt(){const n=FR.data&&FR.data.incoming.length;return '👥 Arkadaş listem'+(n?`<span class="badge">${n}</span>`:'');}
-function openFriends(back){if(!ACC.me){openAcc('login');return;}FR.back=back||'setup';$('frUser').value='';$('frSug').innerHTML='';accMsg('frMsg','');frRender();show('frd');frLoad();}
+function openFriends(back){if(!ACC.me){openAcc('login');return;}FR.back=back||'setup';$('frUser').value='';$('frSug').innerHTML='';accMsg('frMsg','');frRender();show('frd');frLoad();blkLoad();}
 function frRender(){const D=FR.data,el=$('frList');if(!D){el.innerHTML='<p class="lbl">Yükleniyor...</p>';return;}
-  const row=(u,right,sub,on)=>`<div class="mrow${on?' online':''}">${shirtSVG(u,32)}<div><b>${esc(u.username)}</b>${sub?`<small>${sub}</small>`:''}</div><div style="display:flex;gap:6px">${right}</div></div>`;
+  const row=(u,right,sub,on)=>`<div class="mrow${on?' online':''}">${shirtSVG(u,32)}<div><b${umLink(u.username)}>${esc(u.username)}</b>${sub?`<small>${sub}</small>`:''}</div><div style="display:flex;gap:6px">${right}</div></div>`;
   let h='';
   if(D.incoming.length)h+=`<div class="lbl" style="margin-top:12px">Arkadaşlık istekleri</div><div class="mlist">`+D.incoming.map(u=>row(u,`<button class="sm" data-acc="${esc(u.username)}">Kabul</button><button class="sm ghost" data-rej="${esc(u.username)}">✕</button>`,'Seni arkadaş olarak eklemek istiyor')).join('')+'</div>';
   h+=`<div class="lbl" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>Arkadaş listen (${D.friends.length})${D.friends.some(u=>u.online)?` · <span style="color:#7ee2a8">${D.friends.filter(u=>u.online).length} çevrimiçi</span>`:''}</span>${D.friends.length?`<button class="frEdit" id="frEditT">${FR.edit?'Bitti':'Düzenle'}</button>`:''}</div>`;
@@ -3366,6 +3376,56 @@ function frRender(){const D=FR.data,el=$('frList');if(!D){el.innerHTML='<p class
   el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>frAct('kd_friend_answer',{p_username:b.dataset.rej,p_accept:false},''));
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure!=='1'&&b.classList.contains('dangerBtn')){b.dataset.sure='1';b.textContent='Emin misin? Tekrar bas';return;}frAct('kd_friend_remove',{p_username:b.dataset.del},'');});
   if($('frEditT'))$('frEditT').onclick=()=>{FR.edit=!FR.edit;frRender();};
+}
+// ---- ŞİKÂYET ET / ENGELLE (Google Play kullanıcı içeriği kuralı, 18 Ara)
+// Bir oyuncunun adına dokununca menü açılır. Şikâyetler kd_reports'a gider (Supabase > kd_reports_oku).
+// Engellenen oyuncu arkadaş isteği / maç daveti / lig daveti gönderemez, Tek Kişilik'te eşleşmezsiniz (kontrol sunucuda).
+var BLK={list:null};
+function umLink(name){return name&&HAS_ACC&&ACC&&ACC.me&&normN(name)!==normN(ACC.me.username)&&!/^silinmis_/.test(name)?` data-um="${esc(name)}"`:'';}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-um]');if(!el)return;e.preventDefault();e.stopPropagation();userMenu(el.dataset.um);},true);
+async function blkLoad(){if(!HAS_ACC||!ACC.me)return;try{BLK.list=await rpc('kd_blocks_list',{p_token:ACC.token});}catch(e){BLK.list=null;}blkRender();}
+function isBlk(name){return !!(BLK.list&&BLK.list.some(u=>normN(u.username)===normN(name)));}
+function blkRender(){const el=$('frBlk');if(!el)return;const L=BLK.list||[];
+  if(!L.length){el.innerHTML='';return;}
+  el.innerHTML=`<div class="lbl" style="margin-top:12px">Engellediklerin (${L.length})</div><div class="mlist">`+L.map(u=>`<div class="mrow">${shirtSVG(u,30)}<div><b>${esc(u.username)}</b></div><button class="sm ghost" data-unb="${esc(u.username)}">Engeli kaldır</button></div>`).join('')+'</div>';
+  el.querySelectorAll('[data-unb]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{BLK.list=await rpc('kd_unblock',{p_token:ACC.token,p_username:b.dataset.unb});accMsg('frMsg',b.dataset.unb+' artık engelli değil.');}catch(e){accMsg('frMsg',e.message,1);}blkRender();});}
+function userMenu(name,o){o=o||{};if(!HAS_ACC||!ACC.me){openAcc('login');return;}
+  const blk=isBlk(name);
+  ovl(`<h2 style="margin-bottom:4px">${esc(name)}</h2><p style="color:var(--mute)">Bu oyuncuyla ilgili bir sorun mu var?</p>
+   <div id="umMsg" class="lbl"></div>
+   <button id="umRep" style="width:100%">⚑ Şikâyet et</button>
+   <button class="ghost" id="umBlk" style="width:100%;margin-top:8px">${blk?'Engeli kaldır':'🚫 Engelle'}</button>
+   <button class="ghost" id="umX" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  $('umX').onclick=ovlClose;
+  $('umRep').onclick=()=>umReport(name,o);
+  $('umBlk').onclick=blk?async()=>{try{BLK.list=await rpc('kd_unblock',{p_token:ACC.token,p_username:name});ovlClose();blkRender();}catch(e){accMsg('umMsg',e.message,1);}}:()=>umBlock(name,o);
+}
+function umReport(name,o){
+  const R=[['ad','Uygunsuz kullanıcı adı'],['lig','Uygunsuz lig adı'],['soru','Uygunsuz soru / davet'],['hile','Hile yapıyor'],['diger','Diğer']];let why='';
+  ovl(`<h2 style="margin-bottom:4px">⚑ ${esc(name)} şikâyet et</h2><p style="color:var(--mute)">Sebebi seç. Şikâyetini oyunun ekibi okur, kimseye adın söylenmez.</p>
+   <div class="umReasons">${R.map(r=>`<button class="ghost sm" data-why="${r[0]}">${r[1]}</button>`).join('')}</div>
+   <textarea id="umNote" maxlength="500" rows="3" placeholder="İstersen kısaca açıkla (isteğe bağlı)"></textarea>
+   <div id="umMsg" class="lbl"></div>
+   <button id="umSend" style="width:100%;margin-top:8px">Gönder</button><button class="ghost" id="umX" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  $('umX').onclick=ovlClose;
+  document.querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{why=b.dataset.why;document.querySelectorAll('[data-why]').forEach(x=>x.classList.toggle('on',x===b));});
+  $('umSend').onclick=async()=>{if(!why){accMsg('umMsg','Önce bir sebep seç.',1);return;}const b=$('umSend');b.disabled=true;
+    try{await rpc('kd_report',{p_token:ACC.token,p_username:name,p_reason:why,p_note:$('umNote').value.trim()});
+      ovl(`<div style="font-size:46px">✅</div><h2>Şikâyetin bize ulaştı</h2><p style="color:var(--mute)">Teşekkürler. İnceleyip gerekirse oyuncunun hesabını kapatacağız. İstersen bu oyuncuyu engelleyebilirsin: sana davet ve arkadaşlık isteği gönderemez.</p>
+       ${isBlk(name)?'':'<button id="umBlk2" style="width:100%">🚫 Engelle</button>'}<button class="ghost" id="umX" style="width:100%;margin-top:8px">Tamam</button>`);
+      $('umX').onclick=ovlClose;if($('umBlk2'))$('umBlk2').onclick=()=>umBlock(name,o);}
+    catch(e){b.disabled=false;accMsg('umMsg',e.message,1);}};
+}
+function umBlock(name,o){
+  ovl(`<h2 style="margin-bottom:4px">🚫 ${esc(name)} engellensin mi?</h2>
+   <p style="color:var(--mute)">Engellersen arkadaşlığınız silinir, sana maç daveti, lig daveti ve arkadaşlık isteği gönderemez, Tek Kişilik'te eşleşmezsiniz. Ondan gelen açılmamış davetler reddedilir. Engeli Arkadaşlarım ekranından kaldırabilirsin.</p>
+   <div id="umMsg" class="lbl"></div><button id="umGo" style="width:100%">🚫 Engelle</button><button class="ghost" id="umX" style="width:100%;margin-top:8px">Vazgeç</button>`);
+  $('umX').onclick=ovlClose;
+  $('umGo').onclick=async()=>{const b=$('umGo');b.disabled=true;
+    try{BLK.list=await rpc('kd_block',{p_token:ACC.token,p_username:name});blkRender();
+      ovl(`<div style="font-size:46px">🚫</div><h2>${esc(name)} engellendi</h2><button id="umX" style="width:100%">Tamam</button>`);
+      $('umX').onclick=()=>{ovlClose();if(o.after)o.after();};frLoad();if(typeof accLoad==='function')accLoad();}
+    catch(e){b.disabled=false;accMsg('umMsg',e.message,1);}};
 }
 async function frAct(fn,args,okMsg){try{FR.data=await rpc(fn,Object.assign({p_token:ACC.token},args));accMsg('frMsg',okMsg);}catch(e){accMsg('frMsg',e.message,1);}frRender();badgeLg();}
 async function frAdd(){const u=$('frUser').value.trim();if(!u)return;$('frGo').disabled=true;
@@ -3441,7 +3501,7 @@ function lgVRender(){const L=LG.cur,el=$('lgVBody');if(!L||L.loading){el.innerHT
   let h=`<h2 style="text-align:center;margin-bottom:2px">🏟️ ${esc(L.name)}</h2><p class="lgInfo">Kurucu: ${esc(L.owner)} · ${lgModeTxt(L)}${L.mode==='pool'&&L.prize?`<br>Ödül: ${prizeTxt(L.prize)}`:''}<br>Herkesle ${L.legs} kez · ${tempoTxt(L.tempo)} · kadro süresi ${Math.round(L.time_limit/60)} dk · sorular: ${ZORLUK_AD[L.level]||'Karışık'}</p>`;
   if(L.status==='forming'){
     const stx={joined:'✅ Katıldı',invited:'⏳ Davet edildi',declined:'❌ Reddetti',left:'↩️ Ayrıldı'};
-    h+=`<div class="lbl">Oyuncular (${joined.length} katıldı)</div><div class="mlist">`+L.members.map(m=>`<div class="mrow">${shirtSVG(m,30)}<div><b>${esc(m.username)}</b></div><small>${stx[m.status]||''}</small></div>`).join('')+'</div>';
+    h+=`<div class="lbl">Oyuncular (${joined.length} katıldı)</div><div class="mlist">`+L.members.map(m=>`<div class="mrow">${shirtSVG(m,30)}<div><b${umLink(m.username)}>${esc(m.username)}</b></div><small>${stx[m.status]||''}</small></div>`).join('')+'</div>';
     if(L.my_status==='invited')h+=`<div class="warnBox"><b>Katılmadan önce oku:</b><br>• Giriş ücreti: <b>${L.entry?L.entry+' <i class="tok"></i> (havuza girer)':'yok'}</b><br>${L.mode==='pool'?`• Ödül dağılımı: <b>${prizeTxt(L.prize)}</b><br>`:''}• Her maçın için <b>1 <i class="tok"></i></b> ödersin. ${/_all$/.test(L.tempo)?`Her seansta herkesle oynarsın: seans başına yaklaşık <b>${Math.max(2,joined.length)} <i class="tok"></i></b>.`:/^s\d/.test(L.tempo)?'Her seansta 1 maç: seans başına <b>1 <i class="tok"></i></b>.':''}<br>• <b>Lige katıldıktan sonra ligden çıkamazsın.</b> Oynamadığın maçı hükmen 3-0 kaybedersin.</div><button id="lvJoin" style="width:100%">Lige katıl${L.entry?` · ${L.entry} <i class="tok"></i>`:''}</button><button class="ghost" id="lvNo" style="width:100%;margin-top:8px">Reddet</button>`;
     else if(L.is_owner)h+=`<div class="warnBox">⚠️ Lig başladıktan sonra <b>iptal edilemez, feshedilemez</b>. Şimdi iptal edersen herkesin giriş tokeni geri verilir.</div><p class="tokNote" style="text-align:center">${joined.length<3?'Başlatmak için en az 3 kişinin katılması gerekiyor. Arkadaşların daveti ana menüdeki "Liglerim" bölümünden kabul edebilir.':'Hazırsan ligi başlat. Katılmayanlar ligden çıkar, bütün seansların fikstürü hemen oluşur ve ilk seansın maçları açılır.'}</p><button id="lvStart" style="width:100%" ${joined.length<3?'disabled':''}>Ligi başlat</button><button class="ghost" id="lvCancel" style="width:100%;margin-top:8px">Ligi iptal et${L.pot?' (tokenler geri verilir)':''}</button>`;
     else h+=`<p class="tokNote" style="text-align:center">Lige katıldın ✅ Kurucunun ligi başlatması bekleniyor. Katılan oyuncular ligden çıkamaz.</p>`;
@@ -3885,13 +3945,13 @@ function jkGo(){
     if(t!==curTeam()||locked||String(t.players[i]||'').trim()||FORMS[t.form][i][0]!==code){ovlClose();return;}
     if(!z){$('jkMsg').innerHTML='<span style="color:#ff8a80">Bu mevki için soruya uyan uygun futbolcu bulunamadı. Token harcanmadı.</span>';ok.remove();$('jkNo').textContent='Tamam';return;}
     ok.textContent='Token harcanıyor...';
-    try{WAL=await rpc('kd_joker',{p_token:ACC.token,p_cost:cost});walRender();}
+    let jn=0;try{const v=S.asy&&S.asy.view;const w=await rpc('kd_joker',{p_token:ACC.token,p_cost:cost,p_match:v&&v.id||null});jn=+w.joker_n||0;WAL=w;walRender();}
     catch(e){const m=String(e&&e.message||'');
       if(/Yeterli token/i.test(m)){fail(`<span style="color:#ff8a80">${esc(m)}</span><div style="display:flex;gap:8px;margin-top:8px"><button class="sm" id="jkAd" style="flex:1">🎬 Video izle (+2)</button></div>`);
         const a=$('jkAd');if(a)a.onclick=()=>watchAd(()=>jkGo());}
       else fail(`<span style="color:#ff8a80">${esc(m||'Joker kullanılamadı.')}</span>`);return;}
     if(String(t.players[i]||'').trim()){ovlClose();return;}
-    t.jk=jkUsed(t)+1;{const k=jkKey();if(k)LS.set(k,String(t.jk));}
+    t.jk=Math.max(jkUsed(t)+1,jn);{const k=jkKey();if(k)LS.set(k,String(t.jk));}
     rtSave(z.P,[z.nm,z.P.name]);
     t.players[i]=z.nm;
     t.chk[i]=z.p?{v:z.nm,st:'ok',pen:z.p,nat:z.nat,msg:'🃏 Joker. Ters tarafta oynuyor. Gücü %5 düşük.',jk:1,id:z.P.id||''}:{v:z.nm,st:'ok',msg:'🃏 Joker ile eklendi',jk:1,id:z.P.id||''};
@@ -4032,6 +4092,7 @@ function supFaqList(){const uk=window.KD_REGION==='uk';return [
   ['Ligde maçımı oynamazsam ne olur?','Lig maçının süresi içinde kadronu kurmazsan maçı 3-0 hükmen kaybedersin. Rakibin de kurmazsa ikiniz de puan alamazsınız.'],
   [uk?'Neden sadece İngiltere sürümünü görüyorum?':'Neden Türkiye sürümünü görüyorum?','Oyunun sürümü bulunduğun ülkeye göre otomatik seçilir. Türkiye ve İngiltere sürümlerindeki oyuncular birbiriyle eşleşmez.'],
   ['Şifremi unuttum, ne yapmalıyım?','Aşağıdan "Soru" seçip kullanıcı adını ve hesabına yazdığın e-postayı bize yaz, yardımcı olalım.'],
+  ['Rahatsız eden bir oyuncuyu nasıl şikâyet eder ya da engellerim?','Oyuncunun adına dokun (maç listesi, arkadaşlar, lig ve sıralama ekranlarında). Açılan menüden "Şikâyet et" ya da "Engelle"yi seç. Engellediğin oyuncu sana davet ve arkadaşlık isteği gönderemez. Engeli Arkadaşlarım ekranından kaldırabilirsin.'],
   ['Hesabımı nasıl silerim?','Profil ekranının en altındaki "Hesabımı sil" düğmesiyle hesabını kalıcı olarak silebilirsin.']];}
 function supOpen(back){SUP.back=back||'setup';
   $('supFaq').innerHTML=supFaqList().map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
@@ -4136,7 +4197,7 @@ if(!LS.get('kd-intro1'))setTimeout(()=>{if(LS.get('kd-intro1')||$('ovl').classLi
     <p>📝 4-4-2, 4-3-3 ya da 4-2-3-1 dizilişini seç ve her mevkiye soruya uyan bir futbolcu yaz.</p>
     <p>🏆 İki kadro da bitince maç, oyuncuların gücüne ve kadronun dengesine göre oynanır. Sonucu sunucu hesaplar, kimse değiştiremez.</p></div>
     <p style="color:var(--mute);font-size:13px">İlk maçın için "Demo" ile bilgisayara karşı ücretsiz dene.</p>
-    <button id="ovX" style="width:100%">Başla</button><p style="margin-top:10px;font-size:12px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a></p>`);
+    <button id="ovX" style="width:100%">Başla</button><p style="margin-top:10px;font-size:12px"><a href="/gizlilik.html" target="_blank" rel="noopener" style="color:var(--mute)">Gizlilik Politikası</a> · <a href="/kosullar.html" target="_blank" rel="noopener" style="color:var(--mute)">Kullanım Koşulları</a></p>`);
   $('ovX').onclick=ovlClose;},1400);
 // ---- SUNUCU HAKEMİ (lib/hakem.mjs bu bloğu sunucuda ekransız çalıştırır)
 // Gerçek maçların sonucu artık telefonda değil sunucuda hesaplanır; telefonun gönderdiği kontrol sonuçlarına güvenilmez:
