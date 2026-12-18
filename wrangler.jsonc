@@ -1,0 +1,15 @@
+// Cloudflare ayarı. Oyun sayfası bu klasördeki dosyalardan verilir (.assetsignore'daki dosyalar hariç).
+{
+  "name": "kadroduellosu",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".", "binding": "ASSETS", "not_found_handling": "none" },
+  "keep_vars": true,
+  "vars": {
+    // herkese açık bilgiler (telefona zaten gönderiliyor)
+    "SUPABASE_URL": "https://rwslyiwtimlifcckaivq.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_moFG7kzZhgZky7EmwC679w_QHil8BPJ",
+    // Google Cloud Run sunucusunun adresi (kurulumdan sonra yazılır)
+    "API_URL": ""
+  }
+}
